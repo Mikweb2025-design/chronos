@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			<div class="chronos-detail">
 				<div class="chronos-panel">
 					<div v-if="detail.capsule.state === 'sealed'" class="chronos-seal-stage">
-						<SealStage :label="t('Sealed capsule')" />
+						<SealStage :label="t('Sealed capsule')" :title="detail.capsule.title" :soon="unlockSoon" />
 					</div>
 					<div v-else-if="detail.capsule.state === 'broken'" class="chronos-alert" role="alert">
 						{{ t('The seal of this capsule was broken by its creator before the unlock date.') }}
@@ -102,7 +102,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						</button>
 					</template>
 					<template v-else>
-						<div v-if="detail.capsule.state === 'sealed'" class="chronos-link-row">
+						<div v-if="detail.capsule.state === 'sealed' && unlockDue" class="chronos-link-row">
 							<button
 								type="button"
 								class="chronos-button"
@@ -238,7 +238,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import type { CapsuleDetail, CapsuleItem } from '@/types'
 
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import CountdownClock from '@/components/CountdownClock.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -273,6 +273,17 @@ const media = computed(() => items.value.filter((item) => item.kind !== 'letter'
 const links = computed(() => (detail.value?.recipients ?? []).filter((r) => r.token !== null))
 const letter = computed(() => detail.value?.letter?.text ?? items.value.find((i) => i.isLetter && i.text)?.text ?? '')
 const isOwner = computed(() => detail.value?.editable === true || (detail.value?.capsule as { role?: string } | undefined)?.role !== 'recipient')
+const nowSec = ref(Math.floor(Date.now() / 1000))
+const clock = window.setInterval(() => {
+	nowSec.value = Math.floor(Date.now() / 1000)
+}, 1000)
+onBeforeUnmount(() => window.clearInterval(clock))
+/** Client-side hint only; the server decides whether the capsule opens. */
+const unlockDue = computed(() => (detail.value?.capsule.unlockAt ?? Infinity) <= nowSec.value)
+const unlockSoon = computed(() => {
+	const left = (detail.value?.capsule.unlockAt ?? 0) - nowSec.value
+	return left > 0 && left < 7 * 86400
+})
 const contentVisible = computed(() => ['opened', 'draft', 'broken'].includes(detail.value?.capsule.state ?? ''))
 
 const stateClass = computed(() => 'chronos-chip--' + (detail.value?.capsule.state ?? 'draft'))

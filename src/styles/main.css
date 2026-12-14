@@ -18,6 +18,18 @@
 	--chronos-shadow-soft: 0 18px 48px rgba(0, 0, 0, 0.28);
 }
 
+/* The mount point is the app's content area: give it the same surface as
+ * any Nextcloud app (main background, container radius), otherwise the
+ * views float on the user's background image and lose contrast. */
+#chronos-app {
+	flex: 1 1 auto;
+	width: 100%;
+	background: var(--color-main-background);
+	border-radius: var(--body-container-radius, var(--border-radius-container-large, 12px));
+	min-height: calc(100vh - var(--header-height, 50px) - 2 * var(--body-container-margin, 8px));
+	overflow: auto;
+}
+
 .chronos-app {
 	display: flex;
 	flex-direction: column;
@@ -88,7 +100,7 @@
 	border-radius: var(--border-radius-large);
 	background:
 		radial-gradient(120% 150% at 8% -20%, rgba(242, 165, 65, 0.26), transparent 55%),
-		linear-gradient(160deg, var(--color-background-dark, #1b1d29), var(--chronos-dusk));
+		linear-gradient(160deg, var(--chronos-ink), var(--chronos-dusk));
 	color: #f7f3ec;
 	padding: clamp(32px, 6vw, 72px);
 	min-height: 320px;
@@ -264,9 +276,9 @@ a.chronos-card:focus-visible {
 }
 
 .chronos-chip--sealed {
-	color: var(--chronos-amber-glow);
-	border-color: rgba(242, 165, 65, 0.4);
-	background: rgba(242, 165, 65, 0.12);
+	color: #f7f3ec;
+	border-color: transparent;
+	background: #8a5a12;
 }
 
 .chronos-chip--opened {
@@ -972,4 +984,46 @@ a.chronos-card:focus-visible {
 	.chronos-ceremony__sweep {
 		display: none;
 	}
+}
+
+/* The hero is always dark, whatever the theme. */
+.chronos-hero .chronos-button--ghost {
+	color: #f7f3ec;
+	border-color: rgba(247, 243, 236, .55);
+	background: transparent;
+}
+
+.chronos-hero .chronos-button--ghost:hover {
+	background: rgba(247, 243, 236, .12);
+}
+
+/* Static sealed capsule shown on sealed capsule pages. */
+.chronos-seal-stage .chronos-ceremony__capsule {
+	transform: scale(.8);
+}
+
+.chronos-seal-stage .chronos-ceremony__seal--pulse {
+	animation: chronos-seal-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes chronos-seal-pulse {
+	0%, 100% { box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 0 rgba(255, 208, 138, 0); }
+	50% { box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 28px rgba(255, 208, 138, .7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chronos-seal-stage .chronos-ceremony__seal--pulse {
+		animation: none;
+	}
+}
+
+.chronos-empty__icon {
+	display: block;
+	width: 56px;
+	height: 56px;
+	margin: 0 auto 8px;
+}
+
+.chronos-empty p {
+	margin: 0;
 }

@@ -43,10 +43,8 @@ client.interceptors.response.use(undefined, (error) => {
 
 /**
  *
- * @param response
- * @param response.data
- * @param response.data.ocs
- * @param response.data.ocs.data
+ * @param response axios response
+ * @param response.data body: OCS envelope or plain JSON
  */
 function unwrap<T>(response: { data: { ocs?: { data?: T } } | T }): T {
 	// OCS controllers wrap the payload, plain controllers (public pages) do not.

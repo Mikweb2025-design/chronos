@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
 	<RouterLink :to="'/capsules/' + capsule.id" class="chronos-capsule">
 		<div class="chronos-capsule__cover" :class="{ 'chronos-capsule__cover--open': capsule.state === 'opened' }">
-			<SealStage v-if="capsule.state === 'sealed'" :label="t('Sealed capsule')" />
+			<SealStage v-if="capsule.state === 'sealed'" :label="t('Sealed capsule')" :title="capsule.title" />
 			<ChronosMark v-else-if="capsule.state === 'draft'" />
 			<svg
 				v-else

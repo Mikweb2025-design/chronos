@@ -3,8 +3,17 @@
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
 	<id>chronos</id>
 	<name>Chronos</name>
-	<summary>Zeitkapseln, Rückblick-Filme und Zeitraffer</summary>
-	<description><![CDATA[Chronos versammelt drei Dinge, die mit Zeit zu tun haben:
+	<summary>Time capsules that open on their day, retrospective films set to music and face-aligned timelapses</summary>
+	<summary lang="de">Zeitkapseln, die sich erst an ihrem Tag öffnen, Rückblick-Filme mit Musik und Zeitraffer, die ein Gesicht altern lassen</summary>
+	<summary lang="it">Capsule del tempo che si aprono nel loro giorno, film ricordo con musica e timelapse di un volto negli anni</summary>
+	<description><![CDATA[Chronos brings together three things about time:
+
+* **Time capsule** – seal letters, photos, videos and films that only open on a set day. For yourself or for others, also through a public link with an optional password. Before that day nobody can read the content through Chronos, not even you.
+* **Retrospective film** – turn your own photos and videos into a film with music: a year, a period, an album, a person or a place. Preview it in the browser, cuts land on the beat.
+* **Timelapse** – find every photo of a person over the years and align them so a face grows up in front of you.
+
+Everything stays on your own server. No external services, no CDN, no cloud face recognition. Rendering uses ffmpeg on the server or the optional ExApp `chronos_engine`; without either, capsules work fully and films/timelapses are browser previews.]]></description>
+	<description lang="de"><![CDATA[Chronos versammelt drei Dinge, die mit Zeit zu tun haben:
 
 * **Zeitkapsel** – Briefe, Fotos, Videos und Filme versiegeln, die sich erst an einem Stichtag öffnen. Für dich selbst oder für andere, auch mit öffentlichem Link.
 * **Rückblick-Film** – aus eigenen Fotos und Videos automatisch einen Film mit Musik erstellen: Jahresrückblick, Zeitraum, Album, Person oder Ort.
@@ -13,13 +22,17 @@
 Alles bleibt auf dem eigenen Server. Keine externen Dienste, kein CDN, keine Gesichtserkennung in der Cloud.]]></description>
 	<version>1.0.0</version>
 	<licence>agpl</licence>
-	<author mail="chronos@example.org" homepage="https://github.com/chronos-app/chronos">Chronos contributors</author>
+	<author homepage="https://github.com/Mikweb2025-design/chronos">Chronos contributors</author>
 	<namespace>Chronos</namespace>
 	<category>multimedia</category>
 	<category>organization</category>
-	<website>https://github.com/chronos-app/chronos</website>
-	<bugs>https://github.com/chronos-app/chronos/issues</bugs>
-	<repository>https://github.com/chronos-app/chronos</repository>
+	<website>https://github.com/Mikweb2025-design/chronos</website>
+	<bugs>https://github.com/Mikweb2025-design/chronos/issues</bugs>
+	<repository type="git">https://github.com/Mikweb2025-design/chronos.git</repository>
+	<screenshot small-thumbnail="https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/unseal.png">https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/unseal.png</screenshot>
+	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/capsule-sealed.png</screenshot>
+	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/home.png</screenshot>
+	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/capsules.png</screenshot>
 	<dependencies>
 		<php min-version="8.3" max-version="8.5"/>
 		<nextcloud min-version="33" max-version="35"/>
@@ -33,16 +46,17 @@ Alles bleibt auf dem eigenen Server. Keine externen Dienste, kein CDN, keine Ges
 		<command>OCA\Chronos\Command\Index</command>
 		<command>OCA\Chronos\Command\Render</command>
 	</commands>
-	<navigation>
-		<route>chronos.page.index</route>
-		<name>Chronos</name>
-		<icon>app.svg</icon>
-	</navigation>
 	<settings>
 		<admin>OCA\Chronos\Settings\Admin</admin>
-		<personal>OCA\Chronos\Settings\Personal</personal>
 		<admin-section>OCA\Chronos\Settings\AdminSection</admin-section>
+		<personal>OCA\Chronos\Settings\Personal</personal>
 		<personal-section>OCA\Chronos\Settings\PersonalSection</personal-section>
 	</settings>
-	<screenshot>https://raw.githubusercontent.com/chronos-app/chronos/main/docs/screenshots/home.png</screenshot>
+	<navigations>
+		<navigation>
+			<name>Chronos</name>
+			<route>chronos.page.index</route>
+			<icon>app.svg</icon>
+		</navigation>
+	</navigations>
 </info>

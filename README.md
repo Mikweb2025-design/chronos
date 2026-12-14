@@ -27,7 +27,7 @@ recognition.
 
 ```bash
 cd /var/www/nextcloud/custom_apps
-git clone https://github.com/chronos-app/chronos.git
+git clone https://github.com/Mikweb2025-design/chronos.git
 cd chronos
 composer install --no-dev --classmap-authoritative
 cd ../..
