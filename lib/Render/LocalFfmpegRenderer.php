@@ -85,11 +85,12 @@ class LocalFfmpegRenderer implements RendererInterface {
 					$style
 				);
 				$args = [
+					// one input frame: zoompan emits `d` frames per input frame,
+					// so a looped input would multiply the work by fps × seconds
 					$this->ffmpeg->ffmpeg(), '-y', '-hide_banner', '-loglevel', 'error',
-					'-loop', '1', '-framerate', (string)$fps,
-					'-t', (string)round($durationMs / 1000, 3),
 					'-i', $path,
 					'-vf', $filter,
+					'-frames:v', (string)$frames,
 					'-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21',
 					'-r', (string)$fps, '-pix_fmt', 'yuv420p',
 					$segment,

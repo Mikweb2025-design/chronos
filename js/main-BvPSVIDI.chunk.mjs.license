@@ -51,7 +51,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 1.22.0
 	- license: MIT
 - chronos
-	- version: 1.0.2
+	- version: 1.0.3
 	- license: AGPL-3.0-or-later
 - dompurify
 	- version: 3.5.1

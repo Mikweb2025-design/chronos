@@ -20,7 +20,7 @@ Everything stays on your own server. No external services, no CDN, no cloud face
 * **Zeitraffer** – alle Fotos einer Person über Jahre finden und zu einem Zeitraffer ausrichten, der ein Gesicht altern lässt.
 
 Alles bleibt auf dem eigenen Server. Keine externen Dienste, kein CDN, keine Gesichtserkennung in der Cloud.]]></description>
-	<version>1.0.2</version>
+	<version>1.0.3</version>
 	<licence>agpl</licence>
 	<author homepage="https://github.com/Mikweb2025-design/chronos">Chronos contributors</author>
 	<namespace>Chronos</namespace>

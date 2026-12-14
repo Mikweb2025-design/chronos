@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.3 — 2026-12-14
+
+- Fix: rendered films could land in Files as empty (0 byte) files; the output
+  is now checked and written in one step, and an empty render fails visibly.
+- Fix: photo clips rendered quadratically slow (zoompan received a looped
+  input and emitted every frame for each input frame); renders are now many
+  times faster.
+
 ## 1.0.2 — 2026-12-14
 
 - Fix: creating a film failed with HTTP 400 for every template (the first

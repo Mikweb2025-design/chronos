@@ -192,15 +192,28 @@ class RenderService {
 		if ($target->nodeExists($name)) {
 			$name = $target->getNonExistingName($name);
 		}
-		$file = $target->newFile($name);
-		$in = fopen($outputPath, 'r');
-		$out = $file->fopen('w');
-		if (!is_resource($in) || !is_resource($out)) {
-			throw new RuntimeException('Cannot copy render output');
+		clearstatcache(true, $outputPath);
+		$size = is_file($outputPath) ? (int)filesize($outputPath) : 0;
+		if ($size <= 0) {
+			throw new RuntimeException('The renderer produced an empty file');
 		}
-		stream_copy_to_stream($in, $out);
-		fclose($in);
-		fclose($out);
+		$in = fopen($outputPath, 'rb');
+		if (!is_resource($in)) {
+			throw new RuntimeException('Cannot read render output');
+		}
+		try {
+			// newFile() with a stream lets the storage write and update the
+			// file cache (size, mtime) in one step
+			$file = $target->newFile($name, $in);
+		} finally {
+			if (is_resource($in)) {
+				fclose($in);
+			}
+		}
+		if ($file->getSize() <= 0) {
+			$file->delete();
+			throw new RuntimeException('Saving the film into Files failed');
+		}
 		return (int)$file->getId();
 	}
 
