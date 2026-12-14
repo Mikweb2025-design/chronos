@@ -1,6 +1,6 @@
 {
   "name": "chronos",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Zeitkapseln, Rückblick-Filme und Zeitraffer für Nextcloud",
   "license": "AGPL-3.0-or-later",
   "private": true,

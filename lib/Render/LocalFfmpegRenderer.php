@@ -60,7 +60,7 @@ class LocalFfmpegRenderer implements RendererInterface {
 			$next = isset($clips[$i + 1]) ? (int)($clips[$i + 1]['startMs'] ?? 0) : $start + (int)($clip['durationMs'] ?? 1000);
 			$slots[$i] = max(300, $next - $start) / 1000;
 			if ($i > 0) {
-				$transitions[$i] = $this->graph->transition($clip['transitionIn'] ?? [], $style, $slots[$i - 1]);
+				$transitions[$i] = $this->graph->transition($clip['transitionIn'] ?? [], $style, $slots[$i - 1], $i);
 			}
 		}
 
@@ -99,10 +99,11 @@ class LocalFfmpegRenderer implements RendererInterface {
 						$canvasH,
 						$frames,
 						$seconds,
-						$style
+						$style,
+						$this->displayAspect($path)
 					),
 					'-frames:v', (string)$frames,
-					'-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18',
+					'-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14',
 					'-r', (string)$fps, '-pix_fmt', 'yuv420p',
 					$segment,
 				];
@@ -177,9 +178,8 @@ class LocalFfmpegRenderer implements RendererInterface {
 					array_push($args, '-c:a', 'libopus', '-b:a', '160k');
 				}
 			} else {
-				// capped like a 1080p streaming file: film grain would otherwise push
-				// the bitrate past 30 Mbit/s
-				array_push($args, '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart');
+				// high quality 1080p, capped so a 3 minute film stays below ~450 MB
+				array_push($args, '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-maxrate', '20M', '-bufsize', '40M', '-tune', 'film', '-pix_fmt', 'yuv420p', '-movflags', '+faststart');
 				if ($hasMusic) {
 					array_push($args, '-c:a', 'aac', '-b:a', '192k');
 				}
@@ -388,16 +388,16 @@ class LocalFfmpegRenderer implements RendererInterface {
 			file_put_contents($file, $type === 'title' ? mb_strtoupper($text) : $text);
 			if ($type === 'title') {
 				$filters[] = sprintf(
-					"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.96:fontsize=%d:x=(w-text_w)/2:y=(h-text_h)/2-%d:shadowcolor=black@0.45:shadowx=0:shadowy=3:alpha='%s'",
-					$fontArg, $this->escapeFilterPath($file), (int)round($h * 0.072), (int)round($h * 0.03), $alpha
+					"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.97:fontsize=%d:x=(w-text_w)/2:y=(h-text_h)/2-%d:borderw=1:bordercolor=black@0.25:shadowcolor=black@0.6:shadowx=0:shadowy=4:alpha='%s'",
+					$fontArg, $this->escapeFilterPath($file), (int)round($h * 0.13), (int)round($h * 0.04), $alpha
 				);
 				$subtitle = trim((string)($overlay['subtitle'] ?? ''));
 				if ($subtitle !== '') {
 					$sub = $workDir . '/text-' . ($n++) . '.txt';
 					file_put_contents($sub, $subtitle);
 					$filters[] = sprintf(
-						"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.8:fontsize=%d:x=(w-text_w)/2:y=h/2+%d:alpha='%s'",
-						$fontArg, $this->escapeFilterPath($sub), (int)round($h * 0.03), (int)round($h * 0.04), $this->graph->fadeAlpha($start + 0.4, $dur - 0.4, 0.9)
+						"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.8:fontsize=%d:x=(w-text_w)/2:y=h/2+%d:shadowcolor=black@0.5:shadowx=0:shadowy=2:alpha='%s'",
+						$fontArg, $this->escapeFilterPath($sub), (int)round($h * 0.038), (int)round($h * 0.07), $this->graph->fadeAlpha($start + 0.4, $dur - 0.4, 0.9)
 					);
 				}
 			} else {
@@ -408,6 +408,24 @@ class LocalFfmpegRenderer implements RendererInterface {
 			}
 		}
 		return $filters;
+	}
+
+	/**
+	 * Width/height of a photo as displayed (EXIF orientation 5–8 swaps them).
+	 */
+	private function displayAspect(string $path): float {
+		$size = @getimagesize($path);
+		if (!is_array($size) || ($size[0] ?? 0) <= 0 || ($size[1] ?? 0) <= 0) {
+			return 0.0;
+		}
+		[$w, $h] = [(int)$size[0], (int)$size[1]];
+		if (function_exists('exif_read_data') && in_array($size[2] ?? 0, [IMAGETYPE_JPEG, IMAGETYPE_TIFF_II, IMAGETYPE_TIFF_MM], true)) {
+			$exif = @exif_read_data($path);
+			if (is_array($exif) && (int)($exif['Orientation'] ?? 1) >= 5) {
+				[$w, $h] = [$h, $w];
+			}
+		}
+		return $w / $h;
 	}
 
 	private function escapeFilterPath(string $path): string {

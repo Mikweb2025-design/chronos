@@ -25,7 +25,7 @@ class FfmpegGraphBuilder {
 	 *
 	 * @param array<string, mixed> $motion from/to {x, y, scale}
 	 */
-	public function imageClipFilter(array $motion, int $canvasW, int $canvasH, int $frames, float $durationSeconds, string $style): string {
+	public function imageClipFilter(array $motion, int $canvasW, int $canvasH, int $frames, float $durationSeconds, string $style, float $sourceAspect = 0.0): string {
 		$from = is_array($motion['from'] ?? null) ? $motion['from'] : ['scale' => 1.0];
 		$to = is_array($motion['to'] ?? null) ? $motion['to'] : ['scale' => 1.1];
 
@@ -42,9 +42,33 @@ class FfmpegGraphBuilder {
 		// eased progress 0..1 (smoothstep of on/den)
 		$e = sprintf('(((on/%1$d)*(on/%1$d))*(3-2*(on/%1$d)))', $den);
 
-		$filters = [
-			sprintf('scale=%d:%d:force_original_aspect_ratio=increase:flags=lanczos', $w2, $h2),
-			sprintf('crop=%d:%d', $w2, $h2),
+		$canvasAspect = $canvasW / max(1, $canvasH);
+		if ($sourceAspect > 0 && $sourceAspect < $canvasAspect * 0.8) {
+			// portrait / square photo: show it whole over a blurred, darkened
+			// copy of itself instead of cropping heads and feet away
+			$filters = [
+				sprintf(
+					'split[bgsrc][fgsrc];[bgsrc]scale=%1$d:%2$d:force_original_aspect_ratio=increase,crop=%1$d:%2$d,boxblur=18:2,eq=brightness=-0.12:saturation=0.85,scale=%3$d:%4$d:flags=bicubic[bg];[fgsrc]scale=-2:%4$d:flags=lanczos[fg];[bg][fg]overlay=(W-w)/2:0',
+					(int)round($canvasW / 4),
+					(int)round($canvasH / 4),
+					$w2,
+					$h2
+				),
+				'setsar=1',
+			];
+			// gentler move: the whole photo should stay readable
+			$z1 = 1.0 + ($z1 - 1.0) * 0.5;
+			$tx = 0.5 + ($tx - 0.5) * 0.3;
+			$ty = 0.5 + ($ty - 0.5) * 0.3;
+			$cx = 0.5;
+			$cy = 0.5;
+		} else {
+			$filters = [
+				sprintf('scale=%d:%d:force_original_aspect_ratio=increase:flags=lanczos', $w2, $h2),
+				sprintf('crop=%d:%d', $w2, $h2),
+			];
+		}
+		$filters[] =
 			sprintf(
 				"zoompan=z='%s+(%s)*%s':x='(iw-iw/zoom)*(%s+(%s)*%s)':y='(ih-ih/zoom)*(%s+(%s)*%s)':d=%d:s=%dx%d:fps=%d",
 				$this->num($z0), $this->num($z1 - $z0), $e,
@@ -54,8 +78,9 @@ class FfmpegGraphBuilder {
 				$canvasW,
 				$canvasH,
 				self::FPS
-			),
-		];
+			);
+		// zoompan scales with bilinear; a light unsharp brings the detail back
+		$filters[] = 'unsharp=5:5:0.45:5:5:0';
 
 		$filters = array_merge($filters, $this->gradeFilters($style));
 		$filters[] = 'format=yuv420p';
@@ -119,21 +144,20 @@ class FfmpegGraphBuilder {
 	 * @return string[]
 	 */
 	public function gradeFilters(string $style): array {
+		// gentle on purpose: the photo must still look like the photo
 		return match ($style) {
 			'nostalgia' => [
-				'colorbalance=rs=0.05:gs=0.01:bs=-0.05:rm=0.04:bm=-0.04:rh=0.03:bh=-0.05',
-				"curves=all='0/0.07 0.3/0.31 0.7/0.72 1/0.93'",
-				'eq=saturation=0.8:gamma=1.03',
+				'colorbalance=rs=0.03:bs=-0.03:rm=0.025:bm=-0.025:rh=0.02:bh=-0.03',
+				"curves=all='0/0.03 0.5/0.51 1/0.97'",
+				'eq=saturation=0.9',
 			],
 			'energy' => [
-				"curves=all='0/0 0.25/0.2 0.75/0.82 1/1'",
-				'eq=contrast=1.05:saturation=1.22',
-				'colorbalance=rh=0.03:bh=-0.02:bs=0.03',
+				'eq=contrast=1.04:saturation=1.12',
 			],
 			default => [
-				'colorbalance=rs=-0.05:gs=-0.01:bs=0.06:rm=0.02:bm=-0.01:rh=0.06:gh=0.01:bh=-0.06',
-				"curves=all='0/0.035 0.25/0.21 0.5/0.5 0.75/0.8 1/0.97'",
-				'eq=saturation=1.06',
+				'colorbalance=rs=-0.025:bs=0.03:rh=0.03:bh=-0.03',
+				"curves=all='0/0 0.25/0.235 0.75/0.77 1/1'",
+				'eq=saturation=1.05',
 			],
 		};
 	}
@@ -146,9 +170,9 @@ class FfmpegGraphBuilder {
 	 */
 	public function finishFilters(string $style, int $w, int $h, float $totalSec): array {
 		$filters = match ($style) {
-			'nostalgia' => ['vignette=angle=PI/3.6', 'noise=alls=7:allf=t+u'],
-			'energy' => ['vignette=angle=PI/6', 'noise=alls=3:allf=t+u'],
-			default => ['vignette=angle=PI/4.5', 'noise=alls=4:allf=t+u'],
+			'nostalgia' => ['vignette=angle=PI/4.5', 'noise=alls=3:allf=t+u'],
+			'energy' => ['vignette=angle=PI/7'],
+			default => ['vignette=angle=PI/5.5'],
 		};
 		$bar = $this->letterboxHeight($style, $w, $h);
 		if ($bar > 0) {
@@ -180,13 +204,18 @@ class FfmpegGraphBuilder {
 	 * @param array<string, mixed> $transitionIn
 	 * @return array{type: string, duration: float}
 	 */
-	public function transition(array $transitionIn, string $style, float $previousSlot): array {
+	public function transition(array $transitionIn, string $style, float $previousSlot, int $index = 0): array {
 		$type = (string)($transitionIn['type'] ?? 'crossfade');
 		$ms = (int)($transitionIn['durationMs'] ?? 0);
+		$pushes = ['smoothleft', 'smoothup', 'smoothright', 'smoothdown'];
 		[$xfade, $default] = match ($type) {
 			'cut' => ['fade', 0.12],
 			'dipToBlack' => ['fadeblack', 1.2],
-			'lightLeak' => ['fadewhite', 0.4],
+			'lightLeak', 'flash' => ['fadewhite', 0.45],
+			'push' => [$pushes[$index % 4], $style === 'energy' ? 0.45 : 0.9],
+			'zoom' => ['zoomin', $style === 'energy' ? 0.5 : 0.9],
+			'iris' => [$index % 2 === 0 ? 'circleopen' : 'radial', 0.8],
+			'zoomPunch' => ['zoomin', 0.3],
 			default => ['fade', $style === 'nostalgia' ? 1.4 : 1.0],
 		};
 		$seconds = $type === 'cut' ? $default : max($default, $ms / 1000);

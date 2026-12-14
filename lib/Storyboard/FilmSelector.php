@@ -378,11 +378,17 @@ class FilmSelector {
 		if ($index === 0) {
 			return 'cut';
 		}
-		return match ($style) {
-			'energy' => $index % 6 === 0 ? 'lightLeak' : 'cut',
-			'nostalgia' => $index % 7 === 0 ? 'dipToBlack' : 'crossfade',
-			default => $index % 6 === 0 ? 'dipToBlack' : 'crossfade',
+		// a varied but tasteful rhythm: mostly dissolves, with a movement
+		// transition every few shots and a dip to black at the big moments
+		$cinema = ['crossfade', 'push', 'crossfade', 'zoom', 'crossfade', 'dipToBlack', 'crossfade', 'iris'];
+		$nostalgia = ['crossfade', 'crossfade', 'push', 'crossfade', 'dipToBlack', 'crossfade', 'zoom'];
+		$energy = ['push', 'cut', 'zoom', 'flash', 'push', 'cut', 'iris', 'zoomPunch'];
+		$cycle = match ($style) {
+			'energy' => $energy,
+			'nostalgia' => $nostalgia,
+			default => $cinema,
 		};
+		return $cycle[($index - 1) % count($cycle)];
 	}
 
 	private function transitionDuration(string $style): int {

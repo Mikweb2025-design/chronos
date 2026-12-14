@@ -36,9 +36,9 @@ class FfmpegGraphBuilderTest extends TestCase {
 
 		self::assertNotSame($cinema, $nostalgia);
 		self::assertNotSame($cinema, $energy);
-		self::assertStringContainsString('saturation=0.8', $nostalgia);
-		self::assertStringContainsString('saturation=1.22', $energy);
-		self::assertStringContainsString('colorbalance=rs=-0.05', $cinema);
+		self::assertStringContainsString('saturation=0.9', $nostalgia);
+		self::assertStringContainsString('saturation=1.12', $energy);
+		self::assertStringContainsString('colorbalance=rs=-0.025', $cinema);
 	}
 
 	public function testMotionIsEased(): void {
@@ -79,5 +79,25 @@ class FfmpegGraphBuilderTest extends TestCase {
 
 		self::assertStringContainsString('pad=6000:4500:1000:750', $filter);
 		self::assertStringContainsString('scale=1080:1350', $filter);
+	}
+
+	public function testPortraitPhotosKeepTheWholeFrameOverABlurredBackdrop(): void {
+		$builder = new FfmpegGraphBuilder();
+		$motion = ['zoomStart' => 1.0, 'zoomEnd' => 1.12, 'panStart' => [0.5, 0.5], 'panEnd' => [0.6, 0.4]];
+		$portrait = $builder->imageClipFilter($motion, 1920, 1080, 60, 2.0, 'cinema', 0.75);
+		self::assertStringContainsString('boxblur', $portrait);
+		self::assertStringContainsString('overlay=(W-w)/2:0', $portrait);
+		$landscape = $builder->imageClipFilter($motion, 1920, 1080, 60, 2.0, 'cinema', 1.5);
+		self::assertStringNotContainsString('boxblur', $landscape);
+		self::assertStringContainsString('unsharp', $landscape);
+	}
+
+	public function testMovementTransitionsMapToXfadeEffects(): void {
+		$builder = new FfmpegGraphBuilder();
+		self::assertSame('smoothleft', $builder->transition(['type' => 'push'], 'cinema', 4.0, 0)['type']);
+		self::assertSame('smoothup', $builder->transition(['type' => 'push'], 'cinema', 4.0, 1)['type']);
+		self::assertSame('zoomin', $builder->transition(['type' => 'zoom'], 'cinema', 4.0)['type']);
+		self::assertSame('circleopen', $builder->transition(['type' => 'iris'], 'cinema', 4.0, 0)['type']);
+		self::assertSame('fadewhite', $builder->transition(['type' => 'flash'], 'energy', 4.0)['type']);
 	}
 }

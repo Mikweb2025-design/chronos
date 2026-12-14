@@ -285,7 +285,8 @@ export class FilmCompositor {
 		}
 		const image = new Image()
 		image.decoding = 'async'
-		image.src = frameUrl(fileId, 1280, 720)
+		// 2560 px: the Ken Burns zoom must never upscale a small preview
+		image.src = frameUrl(fileId, 2560, 1440)
 		const entry: Texture = { image, texture: null, ready: false, failed: false, aspect: 16 / 9 }
 		image.onload = () => {
 			entry.ready = true
@@ -470,9 +471,11 @@ function transitionFor(clip: Clip, style: string, previousMs: number): { kind: n
 	} else if (type === 'dipToBlack') {
 		kind = 1
 		ms = Math.max(1200, requested)
-	} else if (type === 'lightLeak') {
+	} else if (type === 'lightLeak' || type === 'flash') {
 		kind = 2
 		ms = Math.max(400, requested)
+	} else if (type === 'push' || type === 'zoom' || type === 'iris') {
+		ms = Math.max(700, requested)
 	}
 	return { kind, ms: Math.min(ms, Math.max(80, previousMs * 0.4)) }
 }

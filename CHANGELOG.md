@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.5 — 2026-12-14
+
+- Photo quality: gentler colour grade, almost no grain, a light sharpen after
+  the Ken Burns move, higher-quality encode (CRF 17, up to 20 Mbit/s) and a
+  2560 px preview so zooming never blurs the picture.
+- Portrait and square photos are shown whole over a blurred copy of
+  themselves instead of having heads and feet cropped away.
+- More spectacular cuts: push/slide, zoom-through, iris and flash
+  transitions mixed with dissolves and dips to black.
+
 ## 1.0.4 — 2026-12-14
 
 - Fix: photos were upside down in the browser preview (WebGL texture rows).

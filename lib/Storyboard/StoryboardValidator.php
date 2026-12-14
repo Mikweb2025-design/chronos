@@ -19,7 +19,7 @@ use InvalidArgumentException;
  * authoritative one, because renders must never start on a broken contract.
  */
 class StoryboardValidator {
-	public const TRANSITIONS = ['cut', 'crossfade', 'dipToBlack', 'zoomPunch', 'lightLeak'];
+	public const TRANSITIONS = ['cut', 'crossfade', 'dipToBlack', 'zoomPunch', 'lightLeak', 'push', 'zoom', 'iris', 'flash'];
 	public const OVERLAYS = ['title', 'chapter', 'credits'];
 	public const STYLES = ['cinema', 'energy', 'nostalgia'];
 
