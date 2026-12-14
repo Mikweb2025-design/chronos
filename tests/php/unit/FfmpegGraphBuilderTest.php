@@ -109,4 +109,38 @@ class FfmpegGraphBuilderTest extends TestCase {
 		self::assertStringEndsWith('[b]', $graph[3]);
 		self::assertSame([], $builder->curtainGraph('a', 'b', 'energy', 1920, 1080));
 	}
+
+	public function testGlowBlendsABlurredHighlightLayerInRgb(): void {
+		$graph = (new FfmpegGraphBuilder())->glowGraph('in', 'out', 'cinema', 1920, 1080);
+		self::assertCount(3, $graph);
+		self::assertStringContainsString('format=gbrp,split=2', $graph[0]);
+		self::assertStringContainsString('gblur=sigma=11', $graph[1]);
+		self::assertStringContainsString('scale=480:270', $graph[1]);
+		self::assertStringContainsString('blend=all_mode=screen:all_opacity=0.26', $graph[2]);
+		self::assertStringEndsWith('[out]', $graph[2]);
+	}
+
+	public function testLeakSweepsAtTheTitleAndEverySecondTransitionButNotOnCuts(): void {
+		$builder = new FfmpegGraphBuilder();
+		$slots = [4.0, 4.0, 4.0, 4.0, 4.0];
+		$transitions = [
+			1 => ['type' => 'fade', 'duration' => 1.0],
+			2 => ['type' => 'fade', 'duration' => 0.12],
+			3 => ['type' => 'fade', 'duration' => 1.0],
+			4 => ['type' => 'fadewhite', 'duration' => 0.45],
+		];
+		// title, transition 1 (4.5), transition 3 skipped (2nd real), flash always
+		self::assertSame([1.6, 4.5, 16.225], $builder->leakMoments($transitions, $slots, 'cinema'));
+		self::assertSame([4.5, 16.225], $builder->leakMoments($transitions, $slots, 'energy'));
+	}
+
+	public function testLeakWaitsOffScreenBetweenSweeps(): void {
+		$x = (new FfmpegGraphBuilder())->leakSweepX([2.0], 1000, 1920, 1.8);
+		self::assertSame('if(between(t\\,1.1\\,2.9)\\,-1000+(t-1.1)/1.8*2920\\,1920)', $x);
+		self::assertSame(['[a]null[b]'], (new FfmpegGraphBuilder())->leakGraph('a', '3:v', 'b', [], 'cinema', 1000, 1920));
+	}
+
+	public function testTitleGrowsSlowlyWhileOnScreen(): void {
+		self::assertSame('130*(1+0.09*min(max(t-0.6,0)/3.6,1))', (new FfmpegGraphBuilder())->pushInSize(130, 0.6, 3.6));
+	}
 }

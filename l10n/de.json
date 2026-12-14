@@ -1,6 +1,5 @@
 {
     "translations": {
-        "%n clips": "%n Clips",
         "%n frames": "%n Bilder",
         "%n items": "%n Elemente",
         "1 item": "1 Element",
@@ -294,6 +293,10 @@
         "Your own songs from Files are listed first.": "Deine eigenen Songs aus Dateien stehen oben.",
         "Your time capsule “%s” can be opened": "Deine Zeitkapsel „%s“ kann geöffnet werden",
         "Your whole Files folder": "Dein gesamter Dateien-Ordner",
+        "_%n clip_::_%n clips_": [
+            "%n Clip",
+            "%n Clips"
+        ],
         "_%n file was copied to %s_::_%n files were copied to %s_": [
             "%n Datei wurde nach %s kopiert",
             "%n Dateien wurden nach %s kopiert"

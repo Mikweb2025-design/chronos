@@ -22,7 +22,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			<h1>{{ info.title || t('A time capsule') }}</h1>
 			<p class="chronos-public__meta">
 				{{ t('From %s', { s: info.owner }) }} ·
-				{{ info.itemCount === 1 ? t('1 item') : t('%n items', { n: info.itemCount }) }}
+				{{ n('%n item', '%n items', info.itemCount) }}
 			</p>
 
 			<div v-if="!inner" class="chronos-link-row">
@@ -118,7 +118,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import CountdownClock from '@/components/CountdownClock.vue'
 import UnsealCeremony from '@/components/UnsealCeremony.vue'
 import { api } from '@/api/client'
-import { t } from '@/i18n'
+import { n, t } from '@/i18n'
 
 const props = defineProps<{ token: string }>()
 const info = ref<PublicInfo | null>(null)

@@ -134,6 +134,17 @@ class LocalFfmpegRenderer implements RendererInterface {
 			$graph[] = sprintf('[%s][%d:v]xfade=transition=%s:duration=%s:offset=%s[%s]', $label, $i, $t['type'], $this->graph->num($t['duration']), $this->graph->num($offset), $out);
 			$label = $out;
 		}
+		// light on film: bloom on the highlights, then a warm light leak that
+		// sweeps across at the opening title and on every second transition
+		array_push($graph, ...$this->graph->glowGraph($label, 'glowed', $style, $canvasW, $canvasH));
+		$label = 'glowed';
+		$leakW = (int)round($canvasW * 0.57);
+		$leakPng = $this->leakImage($style, $leakW, $canvasH, $workDir);
+		$moments = $leakPng !== null ? $this->graph->leakMoments($transitions, $slots, $style) : [];
+		if ($moments !== []) {
+			array_push($graph, ...$this->graph->leakGraph($label, $count . ':v', 'leaked', $moments, $style, $leakW, $canvasW));
+			$label = 'leaked';
+		}
 		$finish = $this->graph->finishFilters($style, $canvasW, $canvasH, $totalSec);
 		$text = $this->textFilters($storyboard, $options, $canvasW, $canvasH, $totalSec, $workDir);
 		$curtain = $this->graph->curtainGraph('graded', 'opened', $style, $canvasW, $canvasH);
@@ -150,6 +161,11 @@ class LocalFfmpegRenderer implements RendererInterface {
 			$args[] = '-i';
 			$args[] = $segment;
 		}
+		$musicIndex = $count;
+		if ($moments !== []) {
+			array_push($args, '-loop', '1', '-i', (string)$leakPng);
+			$musicIndex++;
+		}
 		$music = (string)($options['musicPath'] ?? '');
 		$hasMusic = $music !== '' && is_file($music) && $format !== 'gif';
 		if ($hasMusic) {
@@ -157,7 +173,7 @@ class LocalFfmpegRenderer implements RendererInterface {
 			$fadeOut = min(4.0, max(1.5, $totalSec * 0.08));
 			$graph[] = sprintf(
 				'[%d:a]atrim=0:%s,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=1.2,afade=t=out:st=%s:d=%s,aresample=48000[aout]',
-				$count,
+				$musicIndex,
 				$this->graph->num($totalSec),
 				$this->graph->num(max(0, $totalSec - $fadeOut)),
 				$this->graph->num($fadeOut)
@@ -476,8 +492,8 @@ class LocalFfmpegRenderer implements RendererInterface {
 			}
 			if ($type === 'title') {
 				$filters[] = sprintf(
-					"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.97:fontsize=%d:x=(w-text_w)/2:y=(h-text_h)/2-%d:borderw=1:bordercolor=black@0.25:shadowcolor=black@0.6:shadowx=0:shadowy=4:alpha='%s'",
-					$fontArg, $this->escapeFilterPath($file), (int)round($h * 0.13), (int)round($h * 0.04), $alpha
+					"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.97:fontsize='%s':x=(w-text_w)/2:y=(h-text_h)/2-%d:borderw=1:bordercolor=black@0.25:shadowcolor=black@0.6:shadowx=0:shadowy=4:alpha='%s'",
+					$fontArg, $this->escapeFilterPath($file), $this->graph->pushInSize((int)round($h * 0.12), $start, $dur), (int)round($h * 0.04), $alpha
 				);
 				$subtitle = trim((string)($overlay['subtitle'] ?? ''));
 				if ($subtitle !== '') {
@@ -496,6 +512,31 @@ class LocalFfmpegRenderer implements RendererInterface {
 			}
 		}
 		return $filters;
+	}
+
+	/**
+	 * A soft vertical band of warm light with an alpha falloff, rendered once
+	 * and swept over the film. Null when ffmpeg could not draw it.
+	 */
+	private function leakImage(string $style, int $w, int $h, string $workDir): ?string {
+		[$r, $g0, $g1, $b0, $b1] = $this->graph->leakPalette($style);
+		$png = $workDir . '/leak.png';
+		$sigma = (int)round($w * 0.19);
+		$cx = intdiv($w, 2);
+		$geq = sprintf(
+			"geq=r='%d':g='%d+%d*Y/H':b='%d+%d*Y/H':a='255*exp(-pow(X-%d\\,2)/(2*pow(%d\\,2)))*(0.55+0.45*sin(PI*Y/H))'",
+			$r, $g0, $g1 - $g0, $b0, $b1 - $b0, $cx, $sigma
+		);
+		try {
+			$this->execute([
+				$this->ffmpeg->ffmpeg(), '-y', '-hide_banner', '-loglevel', 'error',
+				'-f', 'lavfi', '-i', sprintf('color=c=black@0:s=%dx%d,format=rgba,%s', $w, $h, $geq),
+				'-frames:v', '1', $png,
+			], $workDir . '/ffmpeg-leak.log');
+		} catch (\Throwable) {
+			return null;
+		}
+		return is_file($png) && filesize($png) > 0 ? $png : null;
 	}
 
 	/**

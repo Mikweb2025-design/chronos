@@ -55,6 +55,11 @@ uniform int uTransition;  // 0 dissolve, 1 through black, 2 through white
 uniform float uLetterbox; // bar height as a fraction of the frame
 uniform float uFade;      // 0 = black, 1 = picture (opening / ending)
 uniform float uTime;
+uniform float uLeak;       // light-leak band centre in frame widths, < -1 = none
+uniform vec4 uLeakColor;   // rgb top colour + max alpha (same palette as the render)
+uniform vec3 uLeakBottom;  // rgb bottom colour
+uniform float uGlow;       // bloom opacity
+uniform vec3 uGlowTint;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -97,6 +102,24 @@ vec4 sampleClip(sampler2D tex, vec2 uv, float imageAspect, vec3 transform) {
 	return color;
 }
 
+vec3 brightPart(vec3 c) {
+	return c * smoothstep(0.58, 1.0, dot(c, vec3(0.299, 0.587, 0.114)));
+}
+
+vec3 halo(vec2 uv) {
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < 8; i++) {
+		float a = float(i) * 0.7853982;
+		vec2 o = vec2(cos(a), sin(a) * uCanvasAspect) * 0.018;
+		vec3 ca = brightPart(sampleClip(uA, uv + o, uAspectA, uTransformA).rgb);
+		if (uHasB == 1) {
+			ca = mix(ca, brightPart(sampleClip(uB, uv + o, uAspectB, uTransformB).rgb), uMix);
+		}
+		sum += ca;
+	}
+	return sum / 8.0;
+}
+
 void main() {
 	vec2 uv = vUv;
 	vec4 color = sampleClip(uA, uv, uAspectA, uTransformA);
@@ -109,6 +132,17 @@ void main() {
 			color.rgb = uMix < 0.5 ? mix(color.rgb, via, uMix * 2.0) : mix(via, second.rgb, uMix * 2.0 - 1.0);
 		}
 	}
+	if (uGlow > 0.0) {
+		// screen blend of the blurred highlights, like the render's bloom
+		vec3 h = halo(uv) * uGlowTint;
+		color.rgb = 1.0 - (1.0 - color.rgb) * (1.0 - h * uGlow * 1.6);
+	}
+	if (uLeak > -1.0) {
+		float dx = uv.x - uLeak;
+		float band = exp(-(dx * dx) / (2.0 * 0.108 * 0.108)) * (0.55 + 0.45 * sin(3.1415927 * uv.y));
+		vec3 leak = mix(uLeakBottom, uLeakColor.rgb, uv.y);
+		color.rgb = mix(color.rgb, leak, band * uLeakColor.a);
+	}
 	float d = distance(uv, vec2(0.5));
 	color.rgb *= 1.0 - uVignette * smoothstep(0.32, 0.82, d);
 	float grain = (hash(uv * 1200.0 + fract(uTime * 7.31)) - 0.5) * uGrain;
@@ -120,6 +154,63 @@ void main() {
 	outColor = vec4(color.rgb, 1.0);
 }
 `
+
+/* Same numbers as FfmpegGraphBuilder::glowGraph() / leakPalette(): the
+ * preview should look like the file the server renders. */
+const FILM_LOOK: { glow: number, tint: [number, number, number], leakTop: [number, number, number], leakBottom: [number, number, number], leakAlpha: number }[] = [
+	{ glow: 0.26, tint: [1, 0.86, 0.72], leakTop: [1, 150 / 255, 70 / 255], leakBottom: [1, 210 / 255, 120 / 255], leakAlpha: 0.4 },
+	{ glow: 0.34, tint: [1, 0.72, 0.48], leakTop: [1, 120 / 255, 50 / 255], leakBottom: [1, 175 / 255, 90 / 255], leakAlpha: 0.48 },
+	{ glow: 0.22, tint: [1, 0.92, 1], leakTop: [1, 120 / 255, 200 / 255], leakBottom: [1, 210 / 255, 1], leakAlpha: 0.36 },
+]
+
+const LEAK_WIDTH = 0.57
+const LEAK_SWEEP_MS = 1800
+const leakCache = new WeakMap<object, number[]>()
+
+/**
+ * Moments (ms) where the light leak crosses the frame: the opening title and
+ * every second real transition, like FfmpegGraphBuilder::leakMoments().
+ *
+ * @param storyboard the film
+ * @param style 0 cinema, 1 nostalgia, 2 energy
+ */
+function leakMoments(storyboard: Storyboard, style: number): number[] {
+	const cached = leakCache.get(storyboard)
+	if (cached) {
+		return cached
+	}
+	const moments: number[] = style === 2 ? [] : [1600]
+	let n = 0
+	for (let i = 1; i < storyboard.clips.length; i++) {
+		const info = transitionFor(storyboard.clips[i], storyboard.style, storyboard.clips[i - 1].durationMs)
+		if (info.ms >= 300) {
+			if (n % 2 === 0 || info.kind === 2) {
+				moments.push(storyboard.clips[i].startMs + info.ms / 2)
+			}
+			n++
+		}
+	}
+	const capped = moments.slice(0, 40)
+	leakCache.set(storyboard, capped)
+	return capped
+}
+
+/**
+ * Band centre in frame widths at time ms, or -2 when no sweep is running.
+ *
+ * @param ms playhead
+ * @param moments sweep centres
+ */
+function leakCentre(ms: number, moments: number[]): number {
+	for (const centre of moments) {
+		const start = Math.max(0, centre - LEAK_SWEEP_MS / 2)
+		if (ms >= start && ms <= start + LEAK_SWEEP_MS) {
+			const p = (ms - start) / LEAK_SWEEP_MS
+			return -LEAK_WIDTH + p * (1 + LEAK_WIDTH) + LEAK_WIDTH / 2
+		}
+	}
+	return -2
+}
 
 export class FilmCompositor {
 	private gl: WebGL2RenderingContext | null = null
@@ -273,7 +364,7 @@ export class FilmCompositor {
 		gl.enableVertexAttribArray(position)
 		gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
 
-		for (const name of ['uA', 'uB', 'uHasB', 'uMix', 'uCanvasAspect', 'uAspectA', 'uAspectB', 'uTransformA', 'uTransformB', 'uVignette', 'uWarmth', 'uGrain', 'uStyle', 'uTransition', 'uLetterbox', 'uFade', 'uTime']) {
+		for (const name of ['uA', 'uB', 'uHasB', 'uMix', 'uCanvasAspect', 'uAspectA', 'uAspectB', 'uTransformA', 'uTransformB', 'uVignette', 'uWarmth', 'uGrain', 'uStyle', 'uTransition', 'uLetterbox', 'uFade', 'uTime', 'uLeak', 'uLeakColor', 'uLeakBottom', 'uGlow', 'uGlowTint']) {
 			this.uniforms[name] = gl.getUniformLocation(program, name)
 		}
 	}
@@ -378,6 +469,12 @@ export class FilmCompositor {
 		gl.uniform1f(this.uniforms.uLetterbox, bar + curtain)
 		gl.uniform1f(this.uniforms.uFade, filmFade(ms, totalMs(storyboard), style === 2 ? 400 : 1200))
 		gl.uniform1f(this.uniforms.uTime, ms / 1000)
+		const look = FILM_LOOK[style]
+		gl.uniform1f(this.uniforms.uGlow, look.glow)
+		gl.uniform3f(this.uniforms.uGlowTint, ...look.tint)
+		gl.uniform4f(this.uniforms.uLeakColor, look.leakTop[0], look.leakTop[1], look.leakTop[2], look.leakAlpha)
+		gl.uniform3f(this.uniforms.uLeakBottom, ...look.leakBottom)
+		gl.uniform1f(this.uniforms.uLeak, leakCentre(ms, leakMoments(storyboard, style)))
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 	}
 

@@ -186,6 +186,110 @@ class FfmpegGraphBuilder {
 	}
 
 	/**
+	 * Bloom / halation: the bright parts of the picture glow softly, like
+	 * light on film. Works in RGB so the screen blend keeps the colours.
+	 * Graph segments from [$in] to [$out].
+	 *
+	 * @return list<string>
+	 */
+	public function glowGraph(string $in, string $out, string $style, int $w, int $h): array {
+		[$opacity, $tint, $sigma] = match ($style) {
+			'nostalgia' => [0.34, 'colorchannelmixer=rr=1:gg=0.72:bb=0.48', 14],
+			'energy' => [0.22, 'colorchannelmixer=rr=1:gg=0.92:bb=1', 8],
+			default => [0.26, 'colorchannelmixer=rr=1:gg=0.86:bb=0.72', 11],
+		};
+		$sw = max(2, intdiv($w, 4) & ~1);
+		$sh = max(2, intdiv($h, 4) & ~1);
+		return [
+			sprintf('[%s]format=gbrp,split=2[glowBase][glowSrc]', $in),
+			sprintf("[glowSrc]scale=%d:%d,curves=all='0/0 0.58/0 1/1',gblur=sigma=%d,%s,scale=%d:%d[glowHalo]", $sw, $sh, $sigma, $tint, $w, $h),
+			sprintf('[glowBase][glowHalo]blend=all_mode=screen:all_opacity=%s,format=yuv420p[%s]', $this->num($opacity), $out),
+		];
+	}
+
+	/**
+	 * Colours of the light-leak band per style: [r, g-top, g-bottom, b-top, b-bottom, max alpha].
+	 *
+	 * @return array{0: int, 1: int, 2: int, 3: int, 4: int, 5: float}
+	 */
+	public function leakPalette(string $style): array {
+		return match ($style) {
+			'nostalgia' => [255, 120, 175, 50, 90, 0.48],
+			'energy' => [255, 120, 210, 200, 255, 0.36],
+			default => [255, 150, 210, 70, 120, 0.4],
+		};
+	}
+
+	/**
+	 * Seconds where a light leak sweeps across the frame: the opening title
+	 * and every second real transition (never on hard cuts).
+	 *
+	 * @param array<int, array{type: string, duration: float}> $transitions keyed by clip index
+	 * @param array<int, float> $slots
+	 * @return list<float>
+	 */
+	public function leakMoments(array $transitions, array $slots, string $style): array {
+		$moments = $style === 'energy' ? [] : [1.6];
+		$offset = 0.0;
+		$n = 0;
+		foreach ($slots as $i => $slot) {
+			if ($i === 0) {
+				$offset += $slot;
+				continue;
+			}
+			$t = $transitions[$i] ?? null;
+			if ($t !== null && $t['duration'] >= 0.3) {
+				if ($n % 2 === 0 || $t['type'] === 'fadewhite') {
+					$moments[] = round($offset + $t['duration'] / 2, 3);
+				}
+				$n++;
+			}
+			$offset += $slot;
+		}
+		return array_slice($moments, 0, 40);
+	}
+
+	/**
+	 * overlay x expression: the leak band (width $leakW) crosses the frame
+	 * in $sweep seconds centred on each moment, and waits off-screen.
+	 *
+	 * @param list<float> $moments
+	 */
+	public function leakSweepX(array $moments, int $leakW, int $w, float $sweep = 1.8): string {
+		$expr = (string)$w;
+		foreach (array_reverse($moments) as $centre) {
+			$start = max(0.0, $centre - $sweep / 2);
+			$expr = sprintf(
+				'if(between(t\,%1$s\,%2$s)\,-%3$d+(t-%1$s)/%4$s*%5$d\,%6$s)',
+				$this->num($start),
+				$this->num($start + $sweep),
+				$leakW,
+				$this->num($sweep),
+				$w + $leakW,
+				$expr
+			);
+		}
+		return $expr;
+	}
+
+	/**
+	 * Graph segments that sweep the leak image (input [$leak]) over [$in].
+	 *
+	 * @param list<float> $moments
+	 * @return list<string>
+	 */
+	public function leakGraph(string $in, string $leak, string $out, array $moments, string $style, int $leakW, int $w): array {
+		if ($moments === []) {
+			return [sprintf('[%s]null[%s]', $in, $out)];
+		}
+		$alpha = $this->leakPalette($style)[5];
+		return [
+			sprintf('[%s]format=rgba,colorchannelmixer=aa=%s[leakBand]', $leak, $this->num($alpha)),
+			sprintf('[%s][leakBand]overlay=x=%s:y=0:eval=frame:shortest=1[%s]', $in, $this->leakSweepX($moments, $leakW, $w), $out),
+		];
+	}
+
+	/**
 	 * Finish after the dissolves: vignette, moving film grain, cinema
 	 * letterbox, fade up from black and down to black.
 	 *
@@ -259,6 +363,14 @@ class FfmpegGraphBuilder {
 			$this->num($end - $fade),
 			$this->num($end)
 		);
+	}
+
+	/**
+	 * drawtext fontsize expression: the title slowly grows by 9 % while it
+	 * is on screen, like a camera pushing in.
+	 */
+	public function pushInSize(int $base, float $start, float $duration): string {
+		return sprintf('%d*(1+0.09*min(max(t-%s,0)/%s,1))', $base, $this->num($start), $this->num(max(0.1, $duration)));
 	}
 
 	private function clamp01(float $value): float {

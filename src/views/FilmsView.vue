@@ -207,7 +207,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					{{ building ? t('Building the storyboard…') : t('Build the film') }}
 				</button>
 				<span v-if="lastProject?.storyboard && 'clips' in lastProject.storyboard" class="chronos-chip">
-					{{ t('%n clips', { n: (lastProject.storyboard as Storyboard).clips.length }) }}
+					{{ n('%n clip', '%n clips', (lastProject.storyboard as Storyboard).clips.length) }}
 				</span>
 			</div>
 		</form>
@@ -290,7 +290,7 @@ import EmptyState from '@/components/EmptyState.vue'
 import StoryboardPlayer from '@/components/StoryboardPlayer.vue'
 import { api, fileUrl } from '@/api/client'
 import { projectStatusLabel } from '@/composables/projectStatus'
-import { t } from '@/i18n'
+import { n, t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useProjectsStore } from '@/stores/projects'
 

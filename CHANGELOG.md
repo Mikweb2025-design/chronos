@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1 — 2026-12-14
+
+- More cinematic films: a soft bloom makes the highlights glow like light on
+  film (warm halation for "nostalgia"), and a warm light leak sweeps across
+  the frame at the opening title and on every second transition.
+- The opening title slowly grows while it is on screen, like a camera
+  pushing in.
+- The browser preview shows the same bloom and light leaks as the render.
+- Fix: "undefined Clips" next to the storyboard, and the item count on the
+  public capsule page, now use proper plurals.
+
 ## 1.1.0 — 2026-12-14
 
 - New look: sticky glass navigation with an amber segmented control, larger
