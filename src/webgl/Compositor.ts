@@ -26,7 +26,9 @@ const VERTEX = `#version 300 es
 in vec2 aPos;
 out vec2 vUv;
 void main() {
-	vUv = aPos * 0.5 + 0.5;
+	// image rows start at the top, clip space starts at the bottom: flip y
+	// so photos are upright and motion y (0 = top) matches the ffmpeg render
+	vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
 	gl_Position = vec4(aPos, 0.0, 1.0);
 }
 `
@@ -48,6 +50,11 @@ uniform vec3 uTransformB;
 uniform float uVignette;
 uniform float uWarmth;
 uniform float uGrain;
+uniform int uStyle;       // 0 cinema, 1 nostalgia, 2 energy (same grades as the ffmpeg render)
+uniform int uTransition;  // 0 dissolve, 1 through black, 2 through white
+uniform float uLetterbox; // bar height as a fraction of the frame
+uniform float uFade;      // 0 = black, 1 = picture (opening / ending)
+uniform float uTime;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -58,14 +65,35 @@ vec2 cover(vec2 uv, float imageAspect) {
 	return (uv - 0.5) * size + 0.5;
 }
 
+vec3 grade(vec3 c) {
+	float luma = dot(c, vec3(0.299, 0.587, 0.114));
+	if (uStyle == 1) {
+		// nostalgia: warm, faded blacks, softer colour
+		c = mix(vec3(luma), c, 0.8);
+		c *= vec3(1.06, 1.01, 0.9);
+		c = 0.07 + c * 0.86;
+	} else if (uStyle == 2) {
+		// energy: punchy contrast and colour
+		c = mix(vec3(luma), c, 1.22);
+		c = (c - 0.5) * 1.12 + 0.5;
+	} else {
+		// cinema: teal shadows, warm highlights, soft film contrast
+		vec3 teal = vec3(-0.035, 0.005, 0.05);
+		vec3 warm = vec3(0.055, 0.012, -0.05);
+		c += mix(teal, warm, smoothstep(0.15, 0.75, luma));
+		c = mix(vec3(luma), c, 1.06);
+		c = 0.035 + c * 0.935;
+	}
+	return clamp(c, 0.0, 1.0);
+}
+
 vec4 sampleClip(sampler2D tex, vec2 uv, float imageAspect, vec3 transform) {
 	vec2 p = cover(uv, imageAspect);
 	p = (p - 0.5) / max(transform.x, 0.0001) + 0.5;
-	p += transform.yz;
+	// pan only inside the zoomed picture, like ffmpeg's (iw - iw/zoom) * x
+	p += transform.yz * (1.0 - 1.0 / max(transform.x, 1.0));
 	vec4 color = texture(tex, clamp(p, 0.001, 0.999));
-	float luma = dot(color.rgb, vec3(0.299, 0.587, 0.114));
-	color.rgb = mix(color.rgb, color.rgb * vec3(1.06, 1.0, 0.92), uWarmth);
-	color.rgb = mix(color.rgb, vec3(luma), 0.04);
+	color.rgb = grade(color.rgb);
 	return color;
 }
 
@@ -74,12 +102,21 @@ void main() {
 	vec4 color = sampleClip(uA, uv, uAspectA, uTransformA);
 	if (uHasB == 1) {
 		vec4 second = sampleClip(uB, uv, uAspectB, uTransformB);
-		color = mix(color, second, uMix);
+		if (uTransition == 0) {
+			color = mix(color, second, uMix);
+		} else {
+			vec3 via = uTransition == 1 ? vec3(0.0) : vec3(1.0);
+			color.rgb = uMix < 0.5 ? mix(color.rgb, via, uMix * 2.0) : mix(via, second.rgb, uMix * 2.0 - 1.0);
+		}
 	}
 	float d = distance(uv, vec2(0.5));
 	color.rgb *= 1.0 - uVignette * smoothstep(0.32, 0.82, d);
-	float grain = (hash(uv * 1200.0) - 0.5) * uGrain;
+	float grain = (hash(uv * 1200.0 + fract(uTime * 7.31)) - 0.5) * uGrain;
 	color.rgb += grain;
+	color.rgb *= uFade;
+	if (uv.y < uLetterbox || uv.y > 1.0 - uLetterbox) {
+		color.rgb = vec3(0.0);
+	}
 	outColor = vec4(color.rgb, 1.0);
 }
 `
@@ -236,7 +273,7 @@ export class FilmCompositor {
 		gl.enableVertexAttribArray(position)
 		gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
 
-		for (const name of ['uA', 'uB', 'uHasB', 'uMix', 'uCanvasAspect', 'uAspectA', 'uAspectB', 'uTransformA', 'uTransformB', 'uVignette', 'uWarmth', 'uGrain']) {
+		for (const name of ['uA', 'uB', 'uHasB', 'uMix', 'uCanvasAspect', 'uAspectA', 'uAspectB', 'uTransformA', 'uTransformB', 'uVignette', 'uWarmth', 'uGrain', 'uStyle', 'uTransition', 'uLetterbox', 'uFade', 'uTime']) {
 			this.uniforms[name] = gl.getUniformLocation(program, name)
 		}
 	}
@@ -290,14 +327,15 @@ export class FilmCompositor {
 		}
 		const current = clips[index]
 		const previous = index > 0 ? clips[index - 1] : null
-		const transition = current.transitionIn?.durationMs ?? 0
+		const transitionInfo = previous ? transitionFor(current, storyboard.style, previous.durationMs) : { kind: 0, ms: 0 }
+		const transition = transitionInfo.ms
 		const transitionStart = current.startMs
 		const inTransition = previous !== null && transition > 0 && ms >= transitionStart && ms < transitionStart + transition
 		const mix = inTransition ? Math.max(0, Math.min(1, (ms - transitionStart) / transition)) : 0
 
 		const a = inTransition ? previous : current
 		const b = inTransition ? current : null
-		const localA = Math.max(0, ms - a.startMs) / Math.max(1, a.durationMs)
+		const localA = Math.min(1, Math.max(0, ms - a.startMs) / Math.max(1, a.durationMs))
 		const localB = b ? Math.max(0, ms - b.startMs) / Math.max(1, b.durationMs) : 0
 		const transformA = this.transform(a, localA)
 		const transformB = b ? this.transform(b, localB) : { scale: 1, x: 0, y: 0 }
@@ -329,6 +367,12 @@ export class FilmCompositor {
 		gl.uniform1f(this.uniforms.uVignette, storyboard.grade?.vignette ?? 0.12)
 		gl.uniform1f(this.uniforms.uWarmth, storyboard.grade?.warmth ?? 0)
 		gl.uniform1f(this.uniforms.uGrain, storyboard.grade?.grain ?? 0)
+		const style = storyboard.style === 'nostalgia' ? 1 : storyboard.style === 'energy' ? 2 : 0
+		gl.uniform1i(this.uniforms.uStyle, style)
+		gl.uniform1i(this.uniforms.uTransition, inTransition ? transitionInfo.kind : 0)
+		gl.uniform1f(this.uniforms.uLetterbox, style === 2 ? 0 : Math.max(0, (1 - (this.canvas.width / 2.39) / Math.max(1, this.canvas.height)) / 2))
+		gl.uniform1f(this.uniforms.uFade, filmFade(ms, totalMs(storyboard), style === 2 ? 400 : 1200))
+		gl.uniform1f(this.uniforms.uTime, ms / 1000)
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 	}
 
@@ -406,4 +450,48 @@ export class FilmCompositor {
 			ctx.fillRect(0, 0, width, height)
 		}
 	}
+}
+
+/**
+ * Same transition rule as FfmpegGraphBuilder::transition(): type mapping,
+ * minimum length per style, never more than 40 % of the clip it leaves.
+ *
+ * @param clip the incoming clip
+ * @param style storyboard style
+ * @param previousMs length of the outgoing clip
+ */
+function transitionFor(clip: Clip, style: string, previousMs: number): { kind: number, ms: number } {
+	const type = clip.transitionIn?.type ?? 'crossfade'
+	const requested = clip.transitionIn?.durationMs ?? 0
+	let kind = 0
+	let ms = Math.max(style === 'nostalgia' ? 1400 : 1000, requested)
+	if (type === 'cut') {
+		ms = 120
+	} else if (type === 'dipToBlack') {
+		kind = 1
+		ms = Math.max(1200, requested)
+	} else if (type === 'lightLeak') {
+		kind = 2
+		ms = Math.max(400, requested)
+	}
+	return { kind, ms: Math.min(ms, Math.max(80, previousMs * 0.4)) }
+}
+
+/**
+ * @param storyboard the film
+ */
+function totalMs(storyboard: Storyboard): number {
+	return storyboard.clips.reduce((max, clip) => Math.max(max, clip.startMs + clip.durationMs), 0)
+}
+
+/**
+ * Fade up from black at the start and down to black at the end.
+ *
+ * @param ms current time
+ * @param total film length
+ * @param fadeIn fade-in length
+ */
+function filmFade(ms: number, total: number, fadeIn: number): number {
+	const fadeOut = Math.min(2500, Math.max(1000, total * 0.06))
+	return Math.min(Math.min(1, ms / fadeIn), Math.min(1, Math.max(0, (total - ms) / fadeOut)))
 }

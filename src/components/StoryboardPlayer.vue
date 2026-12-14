@@ -87,7 +87,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Storyboard } from '@/types'
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { musicUrl } from '@/api/client'
+import { fileUrl, musicUrl } from '@/api/client'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
@@ -220,7 +220,7 @@ function syncAudio(play: boolean): void {
 		return
 	}
 	if (!audio) {
-		audio = new Audio(musicUrl(track.value.file))
+		audio = new Audio(track.value.fileId ? fileUrl(track.value.fileId) : musicUrl(track.value.file))
 		audio.preload = 'auto'
 		audio.loop = false
 	}

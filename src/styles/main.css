@@ -1122,3 +1122,8 @@ a.chronos-card:focus-visible {
 .chronos-muted {
 	color: var(--color-text-maxcontrast);
 }
+
+.chronos-field__hint {
+	margin: 4px 0 0;
+	font-size: 0.85rem;
+}

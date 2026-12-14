@@ -45,53 +45,64 @@ class LocalFfmpegRenderer implements RendererInterface {
 		$output = (string)$options['outputPath'];
 		$resolver = $options['resolve'];
 		$progress = $options['onProgress'] ?? null;
-		$clips = $storyboard['clips'] ?? [];
+		$clips = array_values($storyboard['clips'] ?? []);
 		if ($clips === []) {
 			throw new RuntimeException('Storyboard has no clips');
 		}
 
+		// Timeline: slot = time a clip owns on screen; each segment is rendered
+		// longer by the following transition so xfade can overlap them.
+		$count = count($clips);
+		$slots = [];
+		$transitions = [];
+		foreach ($clips as $i => $clip) {
+			$start = (int)($clip['startMs'] ?? 0);
+			$next = isset($clips[$i + 1]) ? (int)($clips[$i + 1]['startMs'] ?? 0) : $start + (int)($clip['durationMs'] ?? 1000);
+			$slots[$i] = max(300, $next - $start) / 1000;
+			if ($i > 0) {
+				$transitions[$i] = $this->graph->transition($clip['transitionIn'] ?? [], $style, $slots[$i - 1]);
+			}
+		}
+
 		$segments = [];
-		$total = count($clips);
 		foreach ($clips as $index => $clip) {
 			$fileId = (int)($clip['fileId'] ?? 0);
 			$path = (string)$resolver($fileId);
 			if ($path === '' || !is_file($path)) {
 				throw new RuntimeException('Source file ' . $fileId . ' is not readable');
 			}
-			$durationMs = max(300, (int)($clip['durationMs'] ?? 1000));
-			$frames = max(2, (int)round($durationMs / 1000 * $fps));
+			$seconds = $slots[$index] + ($transitions[$index + 1]['duration'] ?? 0.0);
+			$frames = max(2, (int)round($seconds * $fps));
 			$segment = $workDir . '/clip-' . $index . '.mp4';
 
 			if (($clip['kind'] ?? 'image') === 'video') {
 				$sourceIn = max(0, (float)($clip['video']['sourceInMs'] ?? 0) / 1000);
-				$filter = $this->graph->videoClipFilter($canvasW, $canvasH, $style);
 				$args = [
 					$this->ffmpeg->ffmpeg(), '-y', '-hide_banner', '-loglevel', 'error',
 					'-ss', (string)$sourceIn,
-					'-t', (string)round($durationMs / 1000, 3),
 					'-i', $path,
-					'-vf', $filter,
-					'-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21',
+					'-vf', $this->graph->videoClipFilter($canvasW, $canvasH, $style) . ',tpad=stop_mode=clone:stop_duration=' . $this->graph->num($seconds),
+					'-frames:v', (string)$frames,
+					'-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18',
 					'-r', (string)$fps, '-pix_fmt', 'yuv420p',
 					$segment,
 				];
 			} else {
-				$filter = $this->graph->imageClipFilter(
-					is_array($clip['motion'] ?? null) ? $clip['motion'] : [],
-					$canvasW,
-					$canvasH,
-					$frames,
-					$durationMs / 1000,
-					$style
-				);
 				$args = [
 					// one input frame: zoompan emits `d` frames per input frame,
 					// so a looped input would multiply the work by fps × seconds
 					$this->ffmpeg->ffmpeg(), '-y', '-hide_banner', '-loglevel', 'error',
 					'-i', $path,
-					'-vf', $filter,
+					'-vf', $this->graph->imageClipFilter(
+						is_array($clip['motion'] ?? null) ? $clip['motion'] : [],
+						$canvasW,
+						$canvasH,
+						$frames,
+						$seconds,
+						$style
+					),
 					'-frames:v', (string)$frames,
-					'-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21',
+					'-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18',
 					'-r', (string)$fps, '-pix_fmt', 'yuv420p',
 					$segment,
 				];
@@ -100,93 +111,89 @@ class LocalFfmpegRenderer implements RendererInterface {
 			$this->execute($args, $workDir . '/ffmpeg-clip-' . $index . '.log');
 			$segments[] = $segment;
 			if (is_callable($progress)) {
-				$progress((int)round(($index + 1) / max(1, $total) * 85), 'clip ' . ($index + 1) . '/' . $total);
+				$progress((int)round(($index + 1) / max(1, $count) * 80), 'clip ' . ($index + 1) . '/' . $count);
 			}
 		}
 
-		$concatList = $workDir . '/concat.txt';
-		$lines = array_map(static fn (string $path): string => "file '" . str_replace("'", "'\\''", $path) . "'", $segments);
-		file_put_contents($concatList, implode("\n", $lines) . "\n");
-
-		$music = (string)($options['musicPath'] ?? '');
-		$hasMusic = $music !== '' && is_file($music);
-		$totalMs = 0;
-		foreach ($clips as $clip) {
-			$totalMs = max($totalMs, (int)($clip['startMs'] ?? 0) + (int)($clip['durationMs'] ?? 0));
-		}
-
-		$args = [
-			$this->ffmpeg->ffmpeg(), '-y', '-hide_banner', '-loglevel', 'error',
-			'-f', 'concat', '-safe', '0', '-i', $concatList,
-		];
-		if ($hasMusic) {
-			$args[] = '-i';
-			$args[] = $music;
-			$args[] = '-map';
-			$args[] = '0:v:0';
-			$args[] = '-map';
-			$args[] = '1:a:0';
-		} else {
-			$args[] = '-map';
-			$args[] = '0:v:0';
-		}
-
-		$overlayFilter = $this->titleFilter($storyboard, $options, $canvasW, $canvasH, $fps);
-		if ($overlayFilter !== null) {
-			$args[] = '-vf';
-			$args[] = $overlayFilter;
-		}
-
+		$totalSec = array_sum($slots);
 		$format = (string)($options['format'] ?? 'mp4');
+
+		// Video graph: dissolve chain, then the "film" finish (grain, vignette,
+		// letterbox, fade from/to black, titles).
+		$graph = [];
+		$label = '0:v';
+		$offset = 0.0;
+		for ($i = 1; $i < $count; $i++) {
+			$offset += $slots[$i - 1];
+			$t = $transitions[$i];
+			$out = 'x' . $i;
+			$graph[] = sprintf('[%s][%d:v]xfade=transition=%s:duration=%s:offset=%s[%s]', $label, $i, $t['type'], $this->graph->num($t['duration']), $this->graph->num($offset), $out);
+			$label = $out;
+		}
+		$finish = $this->graph->finishFilters($style, $canvasW, $canvasH, $totalSec);
+		$text = $this->textFilters($storyboard, $options, $canvasW, $canvasH, $totalSec, $workDir);
+		$graph[] = sprintf('[%s]%s[vout]', $label, implode(',', array_merge($finish, $text, ['format=yuv420p'])));
+
+		$args = [$this->ffmpeg->ffmpeg(), '-y', '-hide_banner', '-loglevel', 'error'];
+		foreach ($segments as $segment) {
+			$args[] = '-i';
+			$args[] = $segment;
+		}
+		$music = (string)($options['musicPath'] ?? '');
+		$hasMusic = $music !== '' && is_file($music) && $format !== 'gif';
+		if ($hasMusic) {
+			array_push($args, '-stream_loop', '-1', '-i', $music);
+			$fadeOut = min(4.0, max(1.5, $totalSec * 0.08));
+			$graph[] = sprintf(
+				'[%d:a]atrim=0:%s,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=1.2,afade=t=out:st=%s:d=%s,aresample=48000[aout]',
+				$count,
+				$this->graph->num($totalSec),
+				$this->graph->num(max(0, $totalSec - $fadeOut)),
+				$this->graph->num($fadeOut)
+			);
+		}
+
+		$graphFile = $workDir . '/graph.txt';
+		file_put_contents($graphFile, implode(";\n", $graph));
+		array_push($args, '-filter_complex_script', $graphFile, '-map', '[vout]');
+		if ($hasMusic) {
+			array_push($args, '-map', '[aout]');
+		}
+		array_push($args, '-t', $this->graph->num($totalSec));
+
 		if ($format === 'gif') {
-			$args = [
-				$this->ffmpeg->ffmpeg(), '-y', '-hide_banner', '-loglevel', 'error',
-				'-f', 'concat', '-safe', '0', '-i', $concatList,
-				'-vf', 'fps=12,scale=' . $canvasW . ':-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse',
+			$gif = $workDir . '/film.mp4';
+			array_push($args, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', $gif);
+			$this->execute($args, $workDir . '/ffmpeg-final.log');
+			$this->execute([
+				$this->ffmpeg->ffmpeg(), '-y', '-hide_banner', '-loglevel', 'error', '-i', $gif,
+				'-vf', 'fps=12,scale=' . min(960, $canvasW) . ':-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse',
 				$output,
-			];
-		} elseif ($format === 'webm') {
-			$args[] = '-c:v';
-			$args[] = 'libvpx-vp9';
-			$args[] = '-crf';
-			$args[] = '32';
-			$args[] = '-b:v';
-			$args[] = '0';
-			if ($hasMusic) {
-				$args[] = '-c:a';
-				$args[] = 'libopus';
-			}
-			$args[] = $output;
+			], $workDir . '/ffmpeg-gif.log');
 		} else {
-			$args[] = '-c:v';
-			$args[] = 'libx264';
-			$args[] = '-preset';
-			$args[] = 'veryfast';
-			$args[] = '-crf';
-			$args[] = '20';
-			$args[] = '-pix_fmt';
-			$args[] = 'yuv420p';
-			$args[] = '-movflags';
-			$args[] = '+faststart';
-			if ($hasMusic) {
-				$args[] = '-af';
-				$args[] = 'afade=t=in:st=0:d=0.6,afade=t=out:st=' . max(0, $totalMs / 1000 - 1.5) . ':d=1.5';
-				$args[] = '-c:a';
-				$args[] = 'aac';
-				$args[] = '-b:a';
-				$args[] = '192k';
-				$args[] = '-shortest';
+			if ($format === 'webm') {
+				array_push($args, '-c:v', 'libvpx-vp9', '-crf', '30', '-b:v', '0', '-row-mt', '1');
+				if ($hasMusic) {
+					array_push($args, '-c:a', 'libopus', '-b:a', '160k');
+				}
 			} else {
+				// capped like a 1080p streaming file: film grain would otherwise push
+				// the bitrate past 30 Mbit/s
+				array_push($args, '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart');
+				if ($hasMusic) {
+					array_push($args, '-c:a', 'aac', '-b:a', '192k');
+				}
+			}
+			if (!$hasMusic) {
 				$args[] = '-an';
 			}
 			$args[] = $output;
+			$this->execute($args, $workDir . '/ffmpeg-final.log');
 		}
 
-		$this->execute($args, $workDir . '/ffmpeg-final.log');
 		if (is_callable($progress)) {
 			$progress(100, 'done');
 		}
-
 		if (!is_file($output) || filesize($output) === 0) {
 			throw new RuntimeException('ffmpeg produced no output');
 		}
@@ -344,36 +351,66 @@ class LocalFfmpegRenderer implements RendererInterface {
 		return rtrim($dir, '/');
 	}
 
-	private function titleFilter(array $storyboard, array $options, int $w, int $h, int $fps): ?string {
+	/**
+	 * Opening title (with subtitle) and chapter labels, burned in with the
+	 * app's serif font. Every text goes through a file, never the command line.
+	 *
+	 * @return string[]
+	 */
+	private function textFilters(array $storyboard, array $options, int $w, int $h, float $totalSec, string $workDir): array {
 		if (empty($options['burnOverlays'])) {
-			return null;
+			return [];
 		}
 		$font = (string)($options['fontPath'] ?? '');
 		if ($font === '' || !is_file($font)) {
-			return null;
+			return [];
 		}
-		$title = '';
+		$fontArg = $this->escapeFilterPath($font);
+		$filters = [];
+		$n = 0;
 		foreach ($storyboard['overlays'] ?? [] as $overlay) {
-			if (($overlay['type'] ?? '') === 'title') {
-				$title = (string)($overlay['text'] ?? '');
-				break;
+			$text = trim((string)($overlay['text'] ?? ''));
+			$type = (string)($overlay['type'] ?? '');
+			if ($text === '' || !in_array($type, ['title', 'chapter'], true)) {
+				continue;
+			}
+			$start = max(0.0, (int)($overlay['startMs'] ?? 0) / 1000);
+			$dur = max(1.0, (int)($overlay['durationMs'] ?? 2000) / 1000);
+			if ($start >= $totalSec) {
+				continue;
+			}
+			if ($type === 'title') {
+				$start = max(0.6, $start);
+				$dur = max($dur, 3.6);
+			}
+			$alpha = $this->graph->fadeAlpha($start, $dur, $type === 'title' ? 0.9 : 0.5);
+			$file = $workDir . '/text-' . ($n++) . '.txt';
+			file_put_contents($file, $type === 'title' ? mb_strtoupper($text) : $text);
+			if ($type === 'title') {
+				$filters[] = sprintf(
+					"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.96:fontsize=%d:x=(w-text_w)/2:y=(h-text_h)/2-%d:shadowcolor=black@0.45:shadowx=0:shadowy=3:alpha='%s'",
+					$fontArg, $this->escapeFilterPath($file), (int)round($h * 0.072), (int)round($h * 0.03), $alpha
+				);
+				$subtitle = trim((string)($overlay['subtitle'] ?? ''));
+				if ($subtitle !== '') {
+					$sub = $workDir . '/text-' . ($n++) . '.txt';
+					file_put_contents($sub, $subtitle);
+					$filters[] = sprintf(
+						"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.8:fontsize=%d:x=(w-text_w)/2:y=h/2+%d:alpha='%s'",
+						$fontArg, $this->escapeFilterPath($sub), (int)round($h * 0.03), (int)round($h * 0.04), $this->graph->fadeAlpha($start + 0.4, $dur - 0.4, 0.9)
+					);
+				}
+			} else {
+				$filters[] = sprintf(
+					"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.9:fontsize=%d:x=%d:y=h-%d-text_h:shadowcolor=black@0.5:shadowx=0:shadowy=2:alpha='%s'",
+					$fontArg, $this->escapeFilterPath($file), (int)round($h * 0.036), (int)round($w * 0.06), (int)round($h * ($this->graph->letterboxHeight((string)($storyboard['style'] ?? 'cinema'), $w, $h) / $h + 0.05)), $alpha
+				);
 			}
 		}
-		if ($title === '') {
-			return null;
-		}
+		return $filters;
+	}
 
-		$textFile = dirname((string)$options['outputPath']) . '/title.txt';
-		file_put_contents($textFile, $title);
-		$escaped = str_replace(['\\', ':', "'"], ['\\\\', '\\:', "\\'"], $textFile);
-
-		return sprintf(
-			"scale=%d:%d,drawtext=fontfile='%s':textfile='%s':fontcolor=white:fontsize=%d:x=(w-text_w)/2:y=h*0.42:alpha='if(lt(t,0.5),t/0.5,if(lt(t,2.6),1,max(0,(3-t)/0.4)))'",
-			$w,
-			$h,
-			str_replace(':', '\\:', $font),
-			$escaped,
-			max(28, (int)round($h * 0.07))
-		);
+	private function escapeFilterPath(string $path): string {
+		return str_replace(['\\', ':', "'", ','], ['\\\\', '\\:', "\\'", '\\,'], $path);
 	}
 }

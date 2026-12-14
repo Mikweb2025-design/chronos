@@ -45,6 +45,9 @@ export interface MusicTrack {
 	source: string
 	mood: string
 	file: string
+	/** set for the user's own songs from Files */
+	fileId?: number
+	path?: string
 }
 
 export interface MotionPoint {

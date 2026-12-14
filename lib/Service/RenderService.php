@@ -13,6 +13,7 @@ use OCA\Chronos\AppInfo\Application;
 use OCA\Chronos\Db\Project;
 use OCA\Chronos\Db\ProjectMapper;
 use OCA\Chronos\Music\MusicLibrary;
+use OCA\Chronos\Music\UserMusic;
 use OCA\Chronos\Render\ExAppRenderer;
 use OCA\Chronos\Render\LocalFfmpegRenderer;
 use OCA\Chronos\Render\RendererInterface;
@@ -40,6 +41,7 @@ class RenderService {
 		private ExAppRenderer $exAppRenderer,
 		private SettingsService $settings,
 		private MusicLibrary $music,
+		private UserMusic $userMusic,
 		private IRootFolder $rootFolder,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
@@ -75,7 +77,7 @@ class RenderService {
 				if ($plan === null) {
 					throw new RuntimeException('Project has no timelapse plan');
 				}
-				$musicPath = $this->musicPath((string)($project->getParams()['trackId'] ?? ''));
+				$musicPath = $this->musicPath((string)($project->getParams()['trackId'] ?? ''), $project->getUserId(), $workDir);
 				$renderer->renderTimelapse($plan, [
 					'outW' => (int)($plan['canvas']['w'] ?? 1080),
 					'outH' => (int)($plan['canvas']['h'] ?? 1350),
@@ -104,7 +106,7 @@ class RenderService {
 					'outputPath' => $outputPath,
 					'workDir' => $workDir,
 					'resolve' => $resolver,
-					'musicPath' => $this->musicPath($trackId),
+					'musicPath' => $this->musicPath($trackId, $project->getUserId(), $workDir),
 					'fontPath' => $this->fontPath(),
 					'burnOverlays' => true,
 					'onProgress' => function (int $percent, string $stage) use ($project, $progress): void {
@@ -224,16 +226,19 @@ class RenderService {
 		return $title . ' – ' . $project->getId() . '.' . $extension;
 	}
 
-	private function musicPath(string $trackId): string {
+	private function musicPath(string $trackId, string $userId, string $workDir): string {
 		if ($trackId === '') {
 			return '';
+		}
+		if (UserMusic::isUserTrack($trackId)) {
+			return $this->userMusic->localCopy($userId, $trackId, $workDir) ?? '';
 		}
 		return $this->music->pathOf($trackId) ?? '';
 	}
 
 	private function fontPath(): string {
 		$candidates = [
-			dirname(__DIR__, 2) . '/fonts/Fraunces.ttf',
+			dirname(__DIR__, 2) . '/fonts/Fraunces-SemiBold.ttf',
 			'/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
 			'/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
 		];

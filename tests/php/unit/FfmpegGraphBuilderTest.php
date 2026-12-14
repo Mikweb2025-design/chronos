@@ -36,8 +36,31 @@ class FfmpegGraphBuilderTest extends TestCase {
 
 		self::assertNotSame($cinema, $nostalgia);
 		self::assertNotSame($cinema, $energy);
-		self::assertStringContainsString('saturation=0.86', $nostalgia);
-		self::assertStringContainsString('saturation=1.12', $energy);
+		self::assertStringContainsString('saturation=0.8', $nostalgia);
+		self::assertStringContainsString('saturation=1.22', $energy);
+		self::assertStringContainsString('colorbalance=rs=-0.05', $cinema);
+	}
+
+	public function testMotionIsEased(): void {
+		$filter = (new FfmpegGraphBuilder())->imageClipFilter(['from' => ['scale' => 1.0], 'to' => ['scale' => 1.2]], 1920, 1080, 90, 3.0, 'cinema');
+		self::assertStringContainsString('(3-2*(on/89))', $filter);
+	}
+
+	public function testFinishHasLetterboxAndFadesExceptEnergy(): void {
+		$builder = new FfmpegGraphBuilder();
+		$cinema = implode(',', $builder->finishFilters('cinema', 1920, 1080, 60.0));
+		self::assertStringContainsString('drawbox=x=0:y=0:w=iw:h=138', $cinema);
+		self::assertStringContainsString('fade=t=in:st=0', $cinema);
+		self::assertStringContainsString('fade=t=out:st=57.5:d=2.5', $cinema);
+		self::assertStringNotContainsString('drawbox', implode(',', $builder->finishFilters('energy', 1920, 1080, 60.0)));
+	}
+
+	public function testTransitionsMapAndAreCappedByClipLength(): void {
+		$builder = new FfmpegGraphBuilder();
+		self::assertSame(['type' => 'fade', 'duration' => 1.0], $builder->transition(['type' => 'crossfade', 'durationMs' => 1000], 'cinema', 4.0));
+		self::assertSame(['type' => 'fadeblack', 'duration' => 1.2], $builder->transition(['type' => 'dipToBlack'], 'cinema', 4.0));
+		self::assertSame(['type' => 'fade', 'duration' => 0.8], $builder->transition(['type' => 'crossfade', 'durationMs' => 1000], 'cinema', 2.0));
+		self::assertSame('fadewhite', $builder->transition(['type' => 'lightLeak'], 'energy', 3.0)['type']);
 	}
 
 	public function testVideoFilterCoversCanvas(): void {

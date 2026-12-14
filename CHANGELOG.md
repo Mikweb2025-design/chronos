@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.4 — 2026-12-14
+
+- Fix: photos were upside down in the browser preview (WebGL texture rows).
+- Cinematic films: dissolves between every shot (dip to black at chapter
+  moments), eased Ken Burns moves that alternate push-in and pull-out,
+  colour grade per style (cinema: teal & orange with soft film contrast;
+  nostalgia: warm faded print; energy: punchy), 2.39:1 letterbox, moving film
+  grain, vignette, fade up from and down to black. The browser preview uses
+  the same grade, letterbox, transitions and fades.
+- Every film opens with a title card; chapter labels (month) are burned in;
+  the serif title font was not found by the renderer before.
+- Use your own songs from Files as film music (listed first in the studio);
+  music loops if the film is longer and fades out with the picture.
+
 ## 1.0.3 — 2026-12-14
 
 - Fix: rendered films could land in Files as empty (0 byte) files; the output

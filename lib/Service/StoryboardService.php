@@ -15,6 +15,7 @@ use OCA\Chronos\Db\Media;
 use OCA\Chronos\Db\MediaMapper;
 use OCA\Chronos\Integration\RecognizeFaceProvider;
 use OCA\Chronos\Music\MusicLibrary;
+use OCA\Chronos\Music\UserMusic;
 use OCA\Chronos\Storyboard\BeatGrid;
 use OCA\Chronos\Storyboard\FilmSelector;
 use OCA\Chronos\Storyboard\StoryboardValidator;
@@ -47,6 +48,7 @@ class StoryboardService {
 		private QualityScorer $qualityScorer,
 		private FilmSelector $selector,
 		private MusicLibrary $music,
+		private UserMusic $userMusic,
 		private StoryboardValidator $validator,
 		private TimelapsePlanner $timelapsePlanner,
 		private ITimeFactory $time,
@@ -89,7 +91,7 @@ class StoryboardService {
 		$prepared = $this->prepareCandidates($candidates, $faces);
 		$prepared = $this->refineQuality($userId, $prepared);
 
-		$track = $this->chooseTrack($params);
+		$track = $this->chooseTrack($userId, $params);
 		$grid = $track !== null
 			? new BeatGrid($track['beats'])
 			: new BeatGrid(BeatGrid::synthetic($durationMs));
@@ -98,7 +100,8 @@ class StoryboardService {
 			'durationMs' => $durationMs,
 			'style' => $style,
 			'locale' => $locale,
-			'title' => (string)($params['title'] ?? ''),
+			// every film opens with a title card: the user's title or the template's
+			'title' => $this->title($template, $range, $params),
 			'subtitle' => (string)($params['subtitle'] ?? ''),
 			'from' => $range['from'],
 			'to' => $range['to'],
@@ -438,8 +441,14 @@ class StoryboardService {
 	 * @param array<string, mixed> $params
 	 * @return array<string, mixed>|null
 	 */
-	private function chooseTrack(array $params): ?array {
+	private function chooseTrack(string $userId, array $params): ?array {
 		$trackId = (string)($params['trackId'] ?? '');
+		if (UserMusic::isUserTrack($trackId)) {
+			$own = $this->userMusic->find($userId, $trackId);
+			if ($own !== null) {
+				return $own;
+			}
+		}
 		if ($trackId !== '') {
 			$track = $this->music->find($trackId);
 			if ($track !== null) {
@@ -447,7 +456,7 @@ class StoryboardService {
 			}
 		}
 		$style = (string)($params['style'] ?? 'cinema');
-		$defaults = ['cinema' => 'golden-hour', 'energy' => 'breakwater', 'nostalgia' => 'paper-moon'];
+		$defaults = ['cinema' => 'golden-hour', 'energy' => 'horizon', 'nostalgia' => 'quiet-morning'];
 		$fallback = $defaults[$style] ?? 'golden-hour';
 		$track = $this->music->find($fallback);
 		if ($track !== null) {

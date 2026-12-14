@@ -336,10 +336,19 @@ class FilmSelector {
 
 		$direction = $index % 2 === 0 ? 1 : -1;
 		$zoom = match ($style) {
-			'energy' => 1.22,
-			'nostalgia' => 1.06,
-			default => 1.14,
+			'energy' => 1.2,
+			'nostalgia' => 1.08,
+			default => 1.12,
 		};
+		// alternate push-in and pull-out, drifting towards / away from the
+		// subject, so consecutive shots never move the same way
+		$pullOut = $style !== 'energy' && $index % 3 === 1;
+		$near = [
+			'x' => round(min(0.8, max(0.2, $focus['x'] + 0.06 * $direction)), 4),
+			'y' => round(min(0.8, max(0.2, $focus['y'] - 0.04 * $direction)), 4),
+			'scale' => $zoom,
+		];
+		$wide = ['x' => 0.5, 'y' => 0.5, 'scale' => 1.0];
 
 		return [
 			'id' => 'c' . $index,
@@ -349,12 +358,8 @@ class FilmSelector {
 			'durationMs' => $durationMs,
 			'motion' => [
 				'type' => $style === 'energy' ? 'punch' : 'kenburns',
-				'from' => ['x' => 0.5, 'y' => 0.5, 'scale' => 1.0],
-				'to' => [
-					'x' => round(min(0.85, max(0.15, $focus['x'] + 0.08 * $direction)), 4),
-					'y' => round(min(0.85, max(0.15, $focus['y'] - 0.05 * $direction)), 4),
-					'scale' => $zoom,
-				],
+				'from' => $pullOut ? $near : $wide,
+				'to' => $pullOut ? $wide : $near,
 				'ease' => 'easeInOutSine',
 			],
 			'focus' => $focus,
@@ -374,17 +379,17 @@ class FilmSelector {
 			return 'cut';
 		}
 		return match ($style) {
-			'energy' => $index % 5 === 0 ? 'lightLeak' : 'cut',
-			'nostalgia' => 'crossfade',
-			default => $index % 4 === 0 ? 'dipToBlack' : 'crossfade',
+			'energy' => $index % 6 === 0 ? 'lightLeak' : 'cut',
+			'nostalgia' => $index % 7 === 0 ? 'dipToBlack' : 'crossfade',
+			default => $index % 6 === 0 ? 'dipToBlack' : 'crossfade',
 		};
 	}
 
 	private function transitionDuration(string $style): int {
 		return match ($style) {
-			'energy' => 80,
-			'nostalgia' => 900,
-			default => 600,
+			'energy' => 120,
+			'nostalgia' => 1400,
+			default => 1000,
 		};
 	}
 

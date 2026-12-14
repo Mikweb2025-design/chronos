@@ -172,10 +172,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						<option value="">
 							{{ t('Automatic') }}
 						</option>
-						<option v-for="track in tracks" :key="track.id" :value="track.id">
-							{{ track.title }}
-						</option>
+						<optgroup v-if="ownTracks.length" :label="t('Your music')">
+							<option v-for="track in ownTracks" :key="track.id" :value="track.id">
+								{{ track.title }}
+							</option>
+						</optgroup>
+						<optgroup :label="t('Chronos music')">
+							<option v-for="track in bundledTracks" :key="track.id" :value="track.id">
+								{{ track.title }}
+							</option>
+						</optgroup>
 					</select>
+					<p class="chronos-muted chronos-field__hint">
+						{{ ownTracks.length ? t('Your own songs from Files are listed first.') : t('Tip: put your own songs (MP3, M4A) anywhere in Files and they appear here.') }}
+					</p>
 				</div>
 
 				<div class="chronos-field chronos-field--wide">
@@ -308,7 +318,8 @@ const form = reactive({
 	radiusKm: 25,
 })
 
-const tracks = computed(() => app.tracks)
+const ownTracks = computed(() => app.tracks.filter((track) => track.source === 'files'))
+const bundledTracks = computed(() => app.tracks.filter((track) => track.source !== 'files'))
 
 /**
  *

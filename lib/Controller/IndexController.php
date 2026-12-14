@@ -15,6 +15,7 @@ use OCA\Chronos\Integration\ContactsBirthdayProvider;
 use OCA\Chronos\Integration\MemoriesMetadataProvider;
 use OCA\Chronos\Integration\RecognizeFaceProvider;
 use OCA\Chronos\Music\MusicLibrary;
+use OCA\Chronos\Music\UserMusic;
 use OCA\Chronos\Service\CapabilityService;
 use OCA\Chronos\Service\MediaIndexService;
 use OCA\Chronos\Service\SettingsService;
@@ -43,6 +44,7 @@ class IndexController extends OCSController {
 		private CapabilityService $capabilities,
 		private IJobList $jobList,
 		private SettingsService $settings,
+		private UserMusic $userMusic,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -156,7 +158,8 @@ class IndexController extends OCSController {
 
 	#[NoAdminRequired]
 	public function tracks(): DataResponse {
-		return new DataResponse(['tracks' => $this->music->listForClient()]);
+		// the user's own songs first, then the bundled beds
+		return new DataResponse(['tracks' => array_merge($this->userMusic->listForUser($this->userId()), $this->music->listForClient())]);
 	}
 
 	#[NoAdminRequired]
