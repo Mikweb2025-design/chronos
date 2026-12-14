@@ -199,16 +199,10 @@ class MediaMapper extends QBMapper {
 		$qb->select('*')
 			->from($this->tableName)
 			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
-			->andWhere($qb->expr()->between(
-				'lat',
-				$qb->createNamedParameter($lat - $latDelta),
-				$qb->createNamedParameter($lat + $latDelta)
-			))
-			->andWhere($qb->expr()->between(
-				'lon',
-				$qb->createNamedParameter($lon - $lonDelta),
-				$qb->createNamedParameter($lon + $lonDelta)
-			))
+			->andWhere($qb->expr()->gte('lat', $qb->createNamedParameter($lat - $latDelta)))
+			->andWhere($qb->expr()->lte('lat', $qb->createNamedParameter($lat + $latDelta)))
+			->andWhere($qb->expr()->gte('lon', $qb->createNamedParameter($lon - $lonDelta)))
+			->andWhere($qb->expr()->lte('lon', $qb->createNamedParameter($lon + $lonDelta)))
 			->orderBy('taken_at', 'ASC')
 			->setMaxResults($limit);
 		return $this->findEntities($qb);

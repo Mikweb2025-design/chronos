@@ -71,6 +71,43 @@ class StoryboardSelectionTest extends TestCase {
 		self::assertNotEmpty($built['overlays']);
 	}
 
+	/**
+	 * Regression: the first cut used to be preceded by cuts at -6000/-2000 ms,
+	 * so every film built on the server was rejected with HTTP 400.
+	 */
+	public function testCutsStartAtZeroAndNeverGoNegative(): void {
+		$selector = new FilmSelector();
+		foreach (['cinema', 'energetic', 'calm', 'documentary'] as $style) {
+			foreach ([new BeatGrid([]), new BeatGrid(BeatGrid::synthetic(60000))] as $grid) {
+				$cuts = $selector->clipStarts($grid, $style, 60000);
+				self::assertSame(0, $cuts[0], $style);
+				$previous = -1;
+				foreach ($cuts as $cut) {
+					self::assertGreaterThan($previous, $cut);
+					self::assertLessThanOrEqual(6000, $previous < 0 ? 0 : $cut - $previous, $style);
+					$previous = $cut;
+				}
+			}
+		}
+	}
+
+	public function testBuiltClipsPassTheValidatorTimeline(): void {
+		$candidates = [];
+		for ($i = 0; $i < 80; $i++) {
+			$candidates[] = $this->candidate($i + 1, 1700000000 + $i * 86400, 0.5, 0.0);
+		}
+		$built = (new FilmSelector())->build($candidates, ['durationMs' => 60000, 'style' => 'cinema', 'locale' => 'de'], new BeatGrid([]));
+		$errors = (new \OCA\Chronos\Storyboard\StoryboardValidator())->validate([
+			'version' => 1,
+			'canvas' => ['w' => 1920, 'h' => 1080, 'fps' => 30],
+			'style' => 'cinema',
+			'clips' => $built['clips'],
+			'overlays' => $built['overlays'],
+		]);
+		self::assertSame([], array_values(array_filter($errors, static fn (string $e) => str_starts_with($e, 'clips'))));
+		self::assertSame(0, $built['clips'][0]['startMs']);
+	}
+
 	public function testBurstPhotosAreDeduplicated(): void {
 		$candidates = [];
 		for ($i = 0; $i < 8; $i++) {

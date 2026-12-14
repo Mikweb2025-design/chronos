@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2 — 2026-12-14
+
+- Fix: creating a film failed with HTTP 400 for every template (the first
+  clip started at a negative time and the storyboard was rejected).
+- Fix: the "place" template crashed on Nextcloud 35 (`between()` is not part
+  of the query builder there).
+- Errors from the API now carry their message, so the app shows what went
+  wrong instead of a bare status code.
+
 ## 1.0.1 — 2026-12-14
 
 - Photo index starts on its own the first time Chronos is opened, and the

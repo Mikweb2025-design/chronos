@@ -13,10 +13,12 @@ use OCA\Chronos\Exception\CapsuleNotFoundException;
 use OCA\Chronos\Exception\ForbiddenException;
 use OCA\Chronos\Exception\SealedException;
 use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
+use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\AppFramework\OCSController;
 
 /**
@@ -37,9 +39,15 @@ class ExceptionMiddleware extends Middleware {
 		if ($status === null) {
 			throw $exception;
 		}
-		$payload = ['error' => $exception->getMessage()];
-		return $controller instanceof OCSController
-			? new DataResponse($payload, $status)
-			: new JSONResponse($payload, $status);
+		if ($controller instanceof OCSController) {
+			// OCS empties `data` on error responses; an OCSException keeps the
+			// message in ocs.meta.message, where the frontend reads it.
+			throw match ($status) {
+				Http::STATUS_NOT_FOUND => new OCSNotFoundException($exception->getMessage(), $exception),
+				Http::STATUS_FORBIDDEN => new OCSForbiddenException($exception->getMessage(), $exception),
+				default => new OCSBadRequestException($exception->getMessage(), $exception),
+			};
+		}
+		return new JSONResponse(['error' => $exception->getMessage()], $status);
 	}
 }

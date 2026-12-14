@@ -69,7 +69,7 @@ class FilmSelector {
 	/**
 	 * @return int[]
 	 */
-	private function clipStarts(BeatGrid $grid, string $style, int $targetMs): array {
+	public function clipStarts(BeatGrid $grid, string $style, int $targetMs): array {
 		$cuts = $grid->isEmpty()
 			? BeatGrid::fromArray(BeatGrid::synthetic($targetMs))->cutsForStyle($style)
 			: $grid->cutsForStyle($style);
@@ -81,9 +81,9 @@ class FilmSelector {
 
 		// Cut at least every 6 seconds, even if the beat map has a gap.
 		$fixed = [];
-		$last = -10000;
+		$last = null;
 		foreach ($cuts as $cut) {
-			while ($cut - $last > 6000) {
+			while ($last !== null && $cut - $last > 6000) {
 				$last += 4000;
 				$fixed[] = $last;
 			}
