@@ -1,0 +1,163 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://chronos.example/schemas/storyboard.v1.json",
+	"title": "Chronos storyboard",
+	"description": "The single contract between selection, browser preview and every renderer. A film and a timelapse share the envelope; `type` tells them apart.",
+	"oneOf": [
+		{ "$ref": "#/$defs/film" },
+		{ "$ref": "#/$defs/timelapse" }
+	],
+	"$defs": {
+		"canvas": {
+			"type": "object",
+			"required": ["w", "h", "fps"],
+			"properties": {
+				"w": { "type": "integer", "minimum": 16, "maximum": 7680 },
+				"h": { "type": "integer", "minimum": 16, "maximum": 4320 },
+				"fps": { "type": "integer", "minimum": 1, "maximum": 120 }
+			},
+			"additionalProperties": false
+		},
+		"point": {
+			"type": "object",
+			"required": ["x", "y", "scale"],
+			"properties": {
+				"x": { "type": "number", "minimum": 0, "maximum": 1 },
+				"y": { "type": "number", "minimum": 0, "maximum": 1 },
+				"scale": { "type": "number", "minimum": 1, "maximum": 3 }
+			},
+			"additionalProperties": false
+		},
+		"motion": {
+			"type": "object",
+			"required": ["type", "from", "to", "ease"],
+			"properties": {
+				"type": { "enum": ["kenburns", "still", "video"] },
+				"from": { "$ref": "#/$defs/point" },
+				"to": { "$ref": "#/$defs/point" },
+				"ease": { "enum": ["linear", "easeInOutCubic", "easeOutQuint", "easeInQuad"] }
+			},
+			"additionalProperties": false
+		},
+		"clip": {
+			"type": "object",
+			"required": ["id", "fileId", "kind", "startMs", "durationMs", "motion", "transitionIn"],
+			"properties": {
+				"id": { "type": "string" },
+				"fileId": { "type": "integer", "minimum": 1 },
+				"kind": { "enum": ["image", "video"] },
+				"startMs": { "type": "integer", "minimum": 0 },
+				"durationMs": { "type": "integer", "minimum": 1 },
+				"motion": { "$ref": "#/$defs/motion" },
+				"focus": { "$ref": "#/$defs/point" },
+				"transitionIn": {
+					"type": "object",
+					"required": ["type", "durationMs"],
+					"properties": {
+						"type": { "enum": ["cut", "crossfade", "dip"] },
+						"durationMs": { "type": "integer", "minimum": 0, "maximum": 3000 }
+					},
+					"additionalProperties": false
+				},
+				"video": { "type": ["object", "null"] },
+				"alt": { "type": "string" }
+			},
+			"additionalProperties": false
+		},
+		"grade": {
+			"type": "object",
+			"required": ["lut", "grain", "vignette", "warmth"],
+			"properties": {
+				"lut": { "type": ["string", "null"] },
+				"grain": { "type": "number", "minimum": 0, "maximum": 1 },
+				"vignette": { "type": "number", "minimum": 0, "maximum": 1 },
+				"warmth": { "type": "number", "minimum": -1, "maximum": 1 }
+			},
+			"additionalProperties": false
+		},
+		"film": {
+			"type": "object",
+			"required": ["version", "canvas", "style", "music", "clips", "overlays", "grade"],
+			"properties": {
+				"version": { "const": 1 },
+				"canvas": { "$ref": "#/$defs/canvas" },
+				"style": { "enum": ["cinema", "nostalgia", "energy"] },
+				"music": {
+					"type": ["object", "null"],
+					"required": ["trackId", "startMs", "gainDb"],
+					"properties": {
+						"trackId": { "type": "string" },
+						"startMs": { "type": "integer", "minimum": 0 },
+						"gainDb": { "type": "number", "minimum": -60, "maximum": 0 }
+					},
+					"additionalProperties": false
+				},
+				"clips": {
+					"type": "array",
+					"items": { "$ref": "#/$defs/clip" }
+				},
+				"overlays": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": ["type", "text", "startMs", "durationMs"],
+						"properties": {
+							"type": { "enum": ["title", "chapter", "credits"] },
+							"text": { "type": "string", "maxLength": 240 },
+							"subtitle": { "type": "string", "maxLength": 240 },
+							"startMs": { "type": "integer", "minimum": 0 },
+							"durationMs": { "type": "integer", "minimum": 1 },
+							"anim": { "type": "string" }
+						},
+						"additionalProperties": false
+					}
+				},
+				"grade": { "$ref": "#/$defs/grade" },
+				"meta": { "type": "object" }
+			},
+			"additionalProperties": false
+		},
+		"timelapse": {
+			"type": "object",
+			"required": ["version", "type", "canvas", "frames", "holdMs", "interval", "generatedAt"],
+			"properties": {
+				"version": { "const": 1 },
+				"type": { "const": "timelapse" },
+				"canvas": { "$ref": "#/$defs/canvas" },
+				"frames": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": ["fileId", "takenAt", "transform"],
+						"properties": {
+							"fileId": { "type": "integer", "minimum": 1 },
+							"takenAt": { "type": "integer", "minimum": 0 },
+							"age": { "type": "string" },
+							"label": { "type": "string" },
+							"transform": {
+								"type": "object",
+								"required": ["cropX", "cropY", "cropW", "cropH", "scale"],
+								"properties": {
+									"cropX": { "type": "number" },
+									"cropY": { "type": "number" },
+									"cropW": { "type": "number", "exclusiveMinimum": 0 },
+									"cropH": { "type": "number", "exclusiveMinimum": 0 },
+									"scale": { "type": "number", "exclusiveMinimum": 0 }
+								},
+								"additionalProperties": false
+							}
+						},
+						"additionalProperties": true
+					}
+				},
+				"holdMs": { "type": "integer", "minimum": 40, "maximum": 5000 },
+				"interval": { "enum": ["week", "month", "year"] },
+				"skipped": { "type": "integer", "minimum": 0 },
+				"precise": { "type": "boolean" },
+				"birthdayTs": { "type": ["integer", "null"] },
+				"generatedAt": { "type": "integer", "minimum": 0 }
+			},
+			"additionalProperties": false
+		}
+	}
+}

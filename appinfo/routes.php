@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-FileCopyrightText: 2026 Chronos contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+return [
+	'routes' => [
+		['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
+		['name' => 'page#films', 'url' => '/films', 'verb' => 'GET'],
+		['name' => 'page#timelapse', 'url' => '/timelapse', 'verb' => 'GET'],
+		['name' => 'page#capsules', 'url' => '/capsules', 'verb' => 'GET'],
+		['name' => 'publicCapsule#page', 'url' => '/s/{token}', 'verb' => 'GET'],
+		['name' => 'publicCapsule#downloadFile', 'url' => '/s/{token}/items/{itemId}', 'verb' => 'GET'],
+		['name' => 'capsule#downloadFile', 'url' => '/download/{id}/{itemId}', 'verb' => 'GET'],
+		['name' => 'stream#frame', 'url' => '/api/stream/{fileId}/frame', 'verb' => 'GET'],
+		['name' => 'stream#file', 'url' => '/api/stream/{fileId}', 'verb' => 'GET'],
+		['name' => 'stream#music', 'url' => '/api/stream/music/{file}', 'verb' => 'GET'],
+		['name' => 'settings#saveAdmin', 'url' => '/admin', 'verb' => 'POST'],
+		['name' => 'settings#savePersonal', 'url' => '/personal', 'verb' => 'POST'],
+	],
+	'ocs' => [
+		// Capabilities & settings
+		['name' => 'capabilities#index', 'url' => '/api/v1/capabilities', 'verb' => 'GET'],
+		['name' => 'capabilities#settings', 'url' => '/api/v1/settings', 'verb' => 'GET'],
+		['name' => 'capabilities#saveSettings', 'url' => '/api/v1/settings', 'verb' => 'POST'],
+
+		// Media index
+		['name' => 'index#status', 'url' => '/api/v1/index/status', 'verb' => 'GET'],
+		['name' => 'index#rebuild', 'url' => '/api/v1/index/rebuild', 'verb' => 'POST'],
+		['name' => 'index#people', 'url' => '/api/v1/people', 'verb' => 'GET'],
+		['name' => 'index#albums', 'url' => '/api/v1/albums', 'verb' => 'GET'],
+		['name' => 'index#tracks', 'url' => '/api/v1/music', 'verb' => 'GET'],
+		['name' => 'index#contacts', 'url' => '/api/v1/contacts', 'verb' => 'GET'],
+
+		// Media helpers
+		['name' => 'media#frame', 'url' => '/api/v1/media/{fileId}/frame', 'verb' => 'GET'],
+		['name' => 'media#candidates', 'url' => '/api/v1/media/candidates', 'verb' => 'GET'],
+		['name' => 'media#searchFiles', 'url' => '/api/v1/files/search', 'verb' => 'GET'],
+		['name' => 'media#file', 'url' => '/api/v1/files/{fileId}', 'verb' => 'GET'],
+		['name' => 'media#music', 'url' => '/api/v1/music/{file}', 'verb' => 'GET'],
+
+		// Projects (films & timelapses)
+		['name' => 'project#index', 'url' => '/api/v1/projects', 'verb' => 'GET'],
+		['name' => 'project#create', 'url' => '/api/v1/projects', 'verb' => 'POST'],
+		['name' => 'project#show', 'url' => '/api/v1/projects/{id}', 'verb' => 'GET'],
+		['name' => 'project#update', 'url' => '/api/v1/projects/{id}', 'verb' => 'PATCH'],
+		['name' => 'project#destroy', 'url' => '/api/v1/projects/{id}', 'verb' => 'DELETE'],
+		['name' => 'project#render', 'url' => '/api/v1/projects/{id}/render', 'verb' => 'POST'],
+		['name' => 'project#progress', 'url' => '/api/v1/projects/{id}/progress', 'verb' => 'GET'],
+		['name' => 'project#cancel', 'url' => '/api/v1/projects/{id}/cancel', 'verb' => 'POST'],
+		['name' => 'project#rescue', 'url' => '/api/v1/projects/{id}/rescue', 'verb' => 'POST'],
+
+		// Capsules
+		['name' => 'capsule#index', 'url' => '/api/v1/capsules', 'verb' => 'GET'],
+		['name' => 'capsule#create', 'url' => '/api/v1/capsules', 'verb' => 'POST'],
+		['name' => 'capsule#show', 'url' => '/api/v1/capsules/{id}', 'verb' => 'GET'],
+		['name' => 'capsule#update', 'url' => '/api/v1/capsules/{id}', 'verb' => 'PATCH'],
+		['name' => 'capsule#destroy', 'url' => '/api/v1/capsules/{id}', 'verb' => 'DELETE'],
+		['name' => 'capsule#addItem', 'url' => '/api/v1/capsules/{id}/items', 'verb' => 'POST'],
+		['name' => 'capsule#upload', 'url' => '/api/v1/capsules/{id}/upload', 'verb' => 'POST'],
+		['name' => 'capsule#addLetter', 'url' => '/api/v1/capsules/{id}/letter', 'verb' => 'POST'],
+		['name' => 'capsule#deleteItem', 'url' => '/api/v1/capsules/{id}/items/{itemId}', 'verb' => 'DELETE'],
+		['name' => 'capsule#seal', 'url' => '/api/v1/capsules/{id}/seal', 'verb' => 'POST'],
+		['name' => 'capsule#breakSeal', 'url' => '/api/v1/capsules/{id}/break', 'verb' => 'POST'],
+		['name' => 'capsule#open', 'url' => '/api/v1/capsules/{id}/open', 'verb' => 'GET'],
+		['name' => 'capsule#downloadItem', 'url' => '/api/v1/capsules/{id}/items/{itemId}/download', 'verb' => 'GET'],
+		['name' => 'capsule#adopt', 'url' => '/api/v1/capsules/{id}/adopt', 'verb' => 'POST'],
+		['name' => 'capsule#createLink', 'url' => '/api/v1/capsules/{id}/link', 'verb' => 'POST'],
+		['name' => 'capsule#revokeLink', 'url' => '/api/v1/capsules/{id}/link/{recipientId}', 'verb' => 'DELETE'],
+
+		// Public capsule access (token based, no session required)
+		['name' => 'publicCapsule#info', 'url' => '/api/v1/public/{token}', 'verb' => 'GET'],
+		['name' => 'publicCapsule#unlock', 'url' => '/api/v1/public/{token}/unlock', 'verb' => 'POST'],
+		['name' => 'publicCapsule#download', 'url' => '/api/v1/public/{token}/items/{itemId}', 'verb' => 'GET'],
+	],
+];

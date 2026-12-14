@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>chronos</id>
+	<name>Chronos</name>
+	<summary>Zeitkapseln, Rückblick-Filme und Zeitraffer</summary>
+	<description><![CDATA[Chronos versammelt drei Dinge, die mit Zeit zu tun haben:
+
+* **Zeitkapsel** – Briefe, Fotos, Videos und Filme versiegeln, die sich erst an einem Stichtag öffnen. Für dich selbst oder für andere, auch mit öffentlichem Link.
+* **Rückblick-Film** – aus eigenen Fotos und Videos automatisch einen Film mit Musik erstellen: Jahresrückblick, Zeitraum, Album, Person oder Ort.
+* **Zeitraffer** – alle Fotos einer Person über Jahre finden und zu einem Zeitraffer ausrichten, der ein Gesicht altern lässt.
+
+Alles bleibt auf dem eigenen Server. Keine externen Dienste, kein CDN, keine Gesichtserkennung in der Cloud.]]></description>
+	<version>1.0.0</version>
+	<licence>agpl</licence>
+	<author mail="chronos@example.org" homepage="https://github.com/chronos-app/chronos">Chronos contributors</author>
+	<namespace>Chronos</namespace>
+	<category>multimedia</category>
+	<category>organization</category>
+	<website>https://github.com/chronos-app/chronos</website>
+	<bugs>https://github.com/chronos-app/chronos/issues</bugs>
+	<repository>https://github.com/chronos-app/chronos</repository>
+	<dependencies>
+		<php min-version="8.3" max-version="8.5"/>
+		<nextcloud min-version="33" max-version="35"/>
+	</dependencies>
+	<background-jobs>
+		<job>OCA\Chronos\BackgroundJob\UnlockJob</job>
+		<job>OCA\Chronos\BackgroundJob\IndexJob</job>
+	</background-jobs>
+	<commands>
+		<command>OCA\Chronos\Command\VerifyCapsules</command>
+		<command>OCA\Chronos\Command\Index</command>
+		<command>OCA\Chronos\Command\Render</command>
+	</commands>
+	<navigation>
+		<route>chronos.page.index</route>
+		<name>Chronos</name>
+		<icon>app.svg</icon>
+	</navigation>
+	<settings>
+		<admin>OCA\Chronos\Settings\Admin</admin>
+		<personal>OCA\Chronos\Settings\Personal</personal>
+		<admin-section>OCA\Chronos\Settings\AdminSection</admin-section>
+		<personal-section>OCA\Chronos\Settings\PersonalSection</personal-section>
+	</settings>
+	<screenshot>https://raw.githubusercontent.com/chronos-app/chronos/main/docs/screenshots/home.png</screenshot>
+</info>

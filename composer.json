@@ -1,0 +1,47 @@
+{
+  "name": "chronos/chronos",
+  "description": "Zeitkapseln, Rückblick-Filme und Zeitraffer für Nextcloud",
+  "type": "project",
+  "license": "AGPL-3.0-or-later",
+  "authors": [
+    {
+      "name": "Chronos contributors"
+    }
+  ],
+  "require": {
+    "php": "^8.3"
+  },
+  "require-dev": {
+    "nextcloud/ocp": "^35.0",
+    "nextcloud/coding-standard": "^1.4",
+    "phpunit/phpunit": "^11.5",
+    "psalm/phar": "^5.26"
+  },
+  "autoload": {
+    "psr-4": {
+      "OCA\\Chronos\\": "lib/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "OCA\\Chronos\\Tests\\": "tests/php/"
+    }
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true,
+    "platform": {
+      "php": "8.3.0"
+    }
+  },
+  "scripts": {
+    "lint": "php-cs-fixer fix --dry-run --diff",
+    "lint:fix": "php-cs-fixer fix",
+    "test": "phpunit -c tests/php/phpunit.xml",
+    "psalm": "psalm --no-cache --show-info=false",
+    "check": [
+      "@lint",
+      "@test"
+    ]
+  }
+}

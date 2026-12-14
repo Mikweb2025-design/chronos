@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Chronos contributors
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>chronos_engine</id>
+	<name>Chronos Engine</name>
+	<summary>Optional ffmpeg render engine for Chronos films and timelapses</summary>
+	<description><![CDATA[
+Optional AppAPI ExApp for Chronos. It renders 1920x1080 films from a
+storyboard v1 (Ken Burns motion, crossfades, overlays, grade, music) and
+face-aligned timelapses from a timelapse plan, and can return a single
+composited still frame for SSIM comparison.
+
+The service only reads absolute local paths supplied by the Nextcloud app in
+`options.files`; it never fetches remote URLs. Every route except `/health`
+requires the shared `EX-APP-AUTH` token.
+	]]></description>
+	<version>1.0.0</version>
+	<licence>agpl</licence>
+	<author mail="dev@chronos.local" homepage="https://github.com/chronos-app/chronos">Chronos contributors</author>
+	<namespace>ChronosEngine</namespace>
+	<category>multimedia</category>
+	<website>https://github.com/chronos-app/chronos</website>
+	<bugs>https://github.com/chronos-app/chronos/issues</bugs>
+	<repository type="git">https://github.com/chronos-app/chronos.git</repository>
+	<dependencies>
+		<nextcloud min-version="33" max-version="35"/>
+	</dependencies>
+	<external-app>
+		<docker-install>
+			<registry>ghcr.io</registry>
+			<image>chronos-app/chronos_engine</image>
+			<image-tag>1.0.0</image-tag>
+		</docker-install>
+		<!-- AppAPI ExApp compatibility marker requested by the Chronos contract. -->
+		<system>0.0.1</system>
+		<routes>
+			<route>
+				<url>^/health$</url>
+				<verb>GET</verb>
+				<access_level>PUBLIC</access_level>
+				<headers_to_exclude>[]</headers_to_exclude>
+			</route>
+			<route>
+				<url>^/render/(film|timelapse|still)$</url>
+				<verb>POST</verb>
+				<access_level>ADMIN</access_level>
+				<headers_to_exclude>[]</headers_to_exclude>
+				<bruteforce_protection>[401, 500]</bruteforce_protection>
+			</route>
+		</routes>
+	</external-app>
+</info>

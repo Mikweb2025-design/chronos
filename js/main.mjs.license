@@ -1,0 +1,26 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+SPDX-License-Identifier: MIT
+SPDX-FileCopyrightText: Eduardo San Martin Morote
+SPDX-FileCopyrightText: Evan You
+SPDX-FileCopyrightText: chronos developers
+SPDX-FileCopyrightText: lottie-web developers
+
+This file is generated from multiple sources. Included packages:
+- @vitejs/plugin-vue
+	- version: 6.1.1
+	- license: MIT
+- chronos
+	- version: 1.0.0
+	- license: AGPL-3.0-or-later
+- lottie-web
+	- version: 5.13.0
+	- license: MIT
+- pinia
+	- version: 4.1.0
+	- license: MIT
+- vite
+	- version: 7.3.8
+	- license: MIT
+- vue-router
+	- version: 5.7.1
+	- license: MIT

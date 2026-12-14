@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-FileCopyrightText: 2026 Chronos contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\Chronos\Listener;
+
+use OCA\Chronos\Db\CapsuleMapper;
+use OCA\Chronos\Db\CapsuleRecipientMapper;
+use OCA\Chronos\Service\MediaIndexService;
+use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventListener;
+use OCP\User\Events\UserDeletedEvent;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Account deletion must not leave media index rows or recipient links behind.
+ * Sealed capsules owned by the deleted user are kept: recipients may still be
+ * waiting for them, and the vault key stays wrapped with the instance key.
+ *
+ * @template-implements IEventListener<UserDeletedEvent>
+ */
+class UserDeletedListener implements IEventListener {
+	public function __construct(
+		private MediaIndexService $indexer,
+		private CapsuleRecipientMapper $recipients,
+		private CapsuleMapper $capsules,
+		private LoggerInterface $logger,
+	) {
+	}
+
+	public function handle(Event $event): void {
+		if (!$event instanceof UserDeletedEvent) {
+			return;
+		}
+		$userId = $event->getUser()->getUID();
+		try {
+			$this->indexer->reset($userId);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Chronos: Could not clear media index of deleted user: ' . $e->getMessage());
+		}
+
+		foreach ($this->capsules->findByOwner($userId) as $capsule) {
+			if ($capsule->isSealed()) {
+				continue;
+			}
+			try {
+				$this->capsules->delete($capsule);
+			} catch (\Throwable $e) {
+				$this->logger->warning('Chronos: Could not delete capsule of removed user: ' . $e->getMessage());
+			}
+		}
+
+		foreach ($this->recipients->orphanedCapsuleIds($userId) as $capsuleId) {
+			try {
+				$this->recipients->deleteByCapsuleAndType($capsuleId, 'self');
+			} catch (\Throwable $e) {
+				$this->logger->debug('Chronos: Could not clean recipient rows: ' . $e->getMessage());
+			}
+		}
+	}
+}

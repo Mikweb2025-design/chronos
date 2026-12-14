@@ -1,0 +1,58 @@
+{
+  "name": "chronos",
+  "version": "1.0.0",
+  "description": "Zeitkapseln, Rückblick-Filme und Zeitraffer für Nextcloud",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "ts:check": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@nextcloud/auth": "^2.5.0",
+    "@nextcloud/axios": "^2.6.0",
+    "@nextcloud/dialogs": "^8.0.0",
+    "@nextcloud/files": "^4.1.1",
+    "@nextcloud/initial-state": "^3.0.0",
+    "@nextcloud/l10n": "^3.4.0",
+    "@nextcloud/password-confirmation": "^1.0.1",
+    "@nextcloud/router": "^3.1.0",
+    "@nextcloud/vue": "^9.15.0",
+    "leaflet": "^1.9.4",
+    "lottie-web": "^5.13.0",
+    "motion": "^15.0.2",
+    "pinia": "^4.1.0",
+    "three": "^0.187.0",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.1"
+  },
+  "devDependencies": {
+    "@nextcloud/browserslist-config": "^2.2.0",
+    "@nextcloud/e2e-test-server": "^0.6.1",
+    "@nextcloud/eslint-config": "^9.1.0",
+    "@nextcloud/vite-config": "^2.5.4",
+    "@playwright/test": "^1.66.0",
+    "@types/leaflet": "^1.9.12",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@vue/test-utils": "^2.4.6",
+    "browserslist": "^4.24.0",
+    "eslint": "^10.17.0",
+    "happy-dom": "^20.0.0",
+    "sass": "^1.83.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.6",
+    "vitest": "^3.2.4",
+    "vue-tsc": "^2.2.0"
+  },
+  "browserslist": [
+    "extends @nextcloud/browserslist-config"
+  ]
+}

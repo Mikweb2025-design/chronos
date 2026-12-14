@@ -1,0 +1,89 @@
+# Chronos
+
+Time capsules, retrospective films and face-aligned timelapses for Nextcloud.
+Everything stays on your server: no external service, no CDN, no cloud face
+recognition.
+
+- **Time capsule** — seal letters, photos, videos and films that only open on a
+  chosen date. For yourself or for someone else, with an optional public link
+  and password.
+- **Retrospective film** — turn a year, a period, a person, a place or a folder
+  into a film with music. Tune the storyboard in the browser, then let the
+  server render exactly what you saw.
+- **Timelapse** — collect photos of one person over the years, align them by the
+  eyes and let a face grow up frame by frame.
+
+## Requirements
+
+- Nextcloud 33–35
+- PHP 8.3 or newer
+- Optional: `ffmpeg` on the server for rendered films and timelapses. Without
+  it, capsules work fully and films stay browser previews.
+- Optional: [Recognize](https://github.com/nextcloud/recognize) for face
+  clusters and [Memories](https://github.com/pulsejet/memories) for extra
+  metadata. Chronos works without both.
+
+## Install
+
+```bash
+cd /var/www/nextcloud/custom_apps
+git clone https://github.com/chronos-app/chronos.git
+cd chronos
+composer install --no-dev --classmap-authoritative
+cd ../..
+occ app:enable chronos
+occ chronos:index --all
+```
+
+The shipped `js/` bundle is prebuilt, so no Node.js is needed on the server.
+
+For development:
+
+```bash
+npm ci
+npm run dev
+~/bin/composer test
+npm run ts:check
+npm run build
+```
+
+## Configuration
+
+Administration → Chronos:
+
+- `ffmpeg` binary (absolute path or a name from `PATH`)
+- folder for rendered films
+- optional Chronos Engine (AppAPI ExApp) URL and token
+
+Personal settings hold the film length, the motion preference and the index
+rebuild button.
+
+## Commands
+
+```bash
+occ chronos:index [--user <uid>] [--all]   # metadata index for films
+occ chronos:capsules:verify [--repair]     # integrity check of every vault
+occ chronos:render <projectId>             # render one film/timelapse
+```
+
+## Privacy
+
+- Capsule contents are encrypted with libsodium `secretstream` before they touch
+  the disk. The owner cannot read a sealed capsule before its unlock date, and
+  neither can an administrator through the app (see `docs/security.md` for the
+  honest limits).
+- The media index stores metadata only. No pixels leave the instance.
+- Public capsule links use 192 bit tokens; only their SHA-256 hash is stored.
+
+## Documentation
+
+- `docs/security.md` — threat model, vault format, public links
+- `docs/admin.md` — operations, backups, ffmpeg, troubleshooting
+- `docs/motion-spec.md` — the storyboard contract shared by preview and renderer
+- `docs/decisions.md` — architecture decisions and their reasons
+- `THIRD_PARTY.md` — every bundled asset and dependency
+- `schemas/storyboard.v1.json` — the machine-readable storyboard schema
+
+## License
+
+AGPL-3.0-or-later. See `LICENSE`.

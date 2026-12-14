@@ -1,0 +1,22 @@
+# Dependencies
+/node_modules/
+/vendor/
+/exapp/chronos_engine/.venv/
+/exapp/chronos_engine/__pycache__/
+
+# Test and build caches
+/.phpunit.cache/
+/.phpunit.result.cache
+/.eslintcache
+/playwright-report/
+/test-results/
+
+# OS noise
+.DS_Store
+
+# The shipped bundles are committed on purpose: the app store package is
+# installed without a build step. See README.md.
+/exapp/.venv/
+/exapp/.smoke/
+/exapp/.pytest_cache/
+__pycache__/

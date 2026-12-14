@@ -1,0 +1,18 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+SPDX-License-Identifier: MIT
+SPDX-FileCopyrightText: Matt Perry
+SPDX-FileCopyrightText: chronos developers
+
+This file is generated from multiple sources. Included packages:
+- chronos
+	- version: 1.0.0
+	- license: AGPL-3.0-or-later
+- framer-motion
+	- version: 15.0.2
+	- license: MIT
+- motion-dom
+	- version: 15.0.2
+	- license: MIT
+- motion-utils
+	- version: 15.0.0
+	- license: MIT

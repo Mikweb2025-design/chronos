@@ -1,0 +1,257 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-FileCopyrightText: 2026 Chronos contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\Chronos\Db;
+
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IDBConnection;
+
+/**
+ * @extends QBMapper<Media>
+ */
+class MediaMapper extends QBMapper {
+	public function __construct(IDBConnection $db) {
+		parent::__construct($db, 'chronos_media', Media::class);
+	}
+
+	public function findByUserAndFile(string $userId, int $fileId): ?Media {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
+
+		try {
+			return $this->findEntity($qb);
+		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+			return null;
+		}
+	}
+
+	public function deleteByUserAndFile(string $userId, int $fileId): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
+		$qb->executeStatement();
+	}
+
+	public function deleteByFileId(int $fileId): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->tableName)
+			->where($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
+		$qb->executeStatement();
+	}
+
+	public function deleteByUser(string $userId): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
+		$qb->executeStatement();
+	}
+
+	public function countByUser(string $userId): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->count('id'))
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
+		$result = $qb->executeQuery();
+		$count = (int)$result->fetchOne();
+		$result->closeCursor();
+		return $count;
+	}
+
+	/**
+	 * Compact map for incremental indexing: fileId => ['etag', 'mtime', 'favorite'].
+	 *
+	 * @return array<int, array{etag: string, mtime: int, favorite: bool}>
+	 */
+	public function etagMap(string $userId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('file_id', 'etag', 'mtime', 'favorite')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
+
+		$result = $qb->executeQuery();
+		$map = [];
+		while ($row = $result->fetch()) {
+			$map[(int)$row['file_id']] = [
+				'etag' => (string)$row['etag'],
+				'mtime' => (int)$row['mtime'],
+				'favorite' => (bool)$row['favorite'],
+			];
+		}
+		$result->closeCursor();
+		return $map;
+	}
+
+	/** @return int[] */
+	public function fileIdsOfUser(string $userId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('file_id')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
+		$result = $qb->executeQuery();
+		$ids = array_map('intval', $result->fetchAll(\PDO::FETCH_COLUMN));
+		$result->closeCursor();
+		return $ids;
+	}
+
+	/**
+	 * Candidates for a film template.
+	 *
+	 * @param array{from?: int, to?: int, folder?: string, kinds?: string[], limit?: int, offset?: int, favorite?: bool, search?: string, fileIds?: int[]} $filters
+	 * @return Media[]
+	 */
+	public function findCandidates(string $userId, array $filters = []): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
+
+		if (isset($filters['from'])) {
+			$qb->andWhere($qb->expr()->gte('taken_at', $qb->createNamedParameter((int)$filters['from'], IQueryBuilder::PARAM_INT)));
+		}
+		if (isset($filters['to'])) {
+			$qb->andWhere($qb->expr()->lte('taken_at', $qb->createNamedParameter((int)$filters['to'], IQueryBuilder::PARAM_INT)));
+		}
+		if (isset($filters['folder']) && $filters['folder'] !== '') {
+			$qb->andWhere($qb->expr()->like(
+				'path',
+				$qb->createNamedParameter(rtrim((string)$filters['folder'], '/') . '/%')
+			));
+		}
+		if (!empty($filters['kinds'])) {
+			$qb->andWhere($qb->expr()->in(
+				'kind',
+				$qb->createNamedParameter($filters['kinds'], IQueryBuilder::PARAM_STR_ARRAY)
+			));
+		}
+		if (!empty($filters['fileIds'])) {
+			$qb->andWhere($qb->expr()->in(
+				'file_id',
+				$qb->createNamedParameter(array_map('intval', $filters['fileIds']), IQueryBuilder::PARAM_INT_ARRAY)
+			));
+		}
+		if (!empty($filters['favorite'])) {
+			$qb->andWhere($qb->expr()->eq('favorite', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)));
+		}
+		if (isset($filters['search']) && trim((string)$filters['search']) !== '') {
+			$qb->andWhere($qb->expr()->like(
+				'path',
+				$qb->createNamedParameter('%' . $qb->escapeLikeParameter(trim((string)$filters['search'])) . '%')
+			));
+		}
+		$qb->orderBy('taken_at', 'ASC');
+		if (isset($filters['offset']) && (int)$filters['offset'] > 0) {
+			$qb->setFirstResult((int)$filters['offset']);
+		}
+		if (isset($filters['limit'])) {
+			$qb->setMaxResults(max(1, (int)$filters['limit']));
+		}
+
+		return $this->findEntities($qb);
+	}
+
+	/**
+	 * @param int[] $fileIds
+	 * @return array<int, Media>
+	 */
+	public function findByFileIds(string $userId, array $fileIds): array {
+		if ($fileIds === []) {
+			return [];
+		}
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->in(
+				'file_id',
+				$qb->createNamedParameter(array_map('intval', $fileIds), IQueryBuilder::PARAM_INT_ARRAY)
+			));
+
+		$out = [];
+		foreach ($this->findEntities($qb) as $media) {
+			$out[(int)$media->getFileId()] = $media;
+		}
+		return $out;
+	}
+
+	/**
+	 * Media around a geo point, using a bounding box (cheap and portable).
+	 *
+	 * @return Media[]
+	 */
+	public function findNear(string $userId, float $lat, float $lon, float $radiusKm, int $limit = 5000): array {
+		$latDelta = $radiusKm / 111.0;
+		$lonDelta = $radiusKm / max(1.0, 111.0 * cos(deg2rad($lat)));
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->between(
+				'lat',
+				$qb->createNamedParameter($lat - $latDelta),
+				$qb->createNamedParameter($lat + $latDelta)
+			))
+			->andWhere($qb->expr()->between(
+				'lon',
+				$qb->createNamedParameter($lon - $lonDelta),
+				$qb->createNamedParameter($lon + $lonDelta)
+			))
+			->orderBy('taken_at', 'ASC')
+			->setMaxResults($limit);
+		return $this->findEntities($qb);
+	}
+
+	/**
+	 * @return array{count: int, min: int, max: int}
+	 */
+	public function stats(string $userId): array {		$qb = $this->db->getQueryBuilder();
+		$qb->selectAlias($qb->func()->count('id'), 'cnt')
+			->selectAlias($qb->func()->min('taken_at'), 'min_taken')
+			->selectAlias($qb->func()->max('taken_at'), 'max_taken')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
+		$result = $qb->executeQuery();
+		$row = $result->fetch();
+		$result->closeCursor();
+		return [
+			'count' => (int)($row['cnt'] ?? 0),
+			'min' => (int)($row['min_taken'] ?? 0),
+			'max' => (int)($row['max_taken'] ?? 0),
+		];
+	}
+
+	/**
+	 * Distinct year/month buckets for the home timeline.
+	 *
+	 * @return array<int, int>
+	 */
+	public function yearHistogram(string $userId): array {
+		$qb = $this->db->getQueryBuilder();
+		// Years are derived in PHP to stay portable across MySQL, PostgreSQL and SQLite.
+		$qb->select('taken_at')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->orderBy('taken_at', 'ASC');
+		$result = $qb->executeQuery();
+		$years = [];
+		while ($row = $result->fetch()) {
+			$year = (int)gmdate('Y', (int)$row['taken_at']);
+			$years[$year] = ($years[$year] ?? 0) + 1;
+		}
+		$result->closeCursor();
+		return $years;
+	}
+}
