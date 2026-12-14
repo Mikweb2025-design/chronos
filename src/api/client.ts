@@ -79,6 +79,10 @@ export const api = {
 		return unwrap(await client.post(base('/index/rebuild')))
 	},
 
+	async saveIndexFolders(folders: string[]): Promise<Record<string, unknown>> {
+		return unwrap(await client.put(base('/index/folders'), { folders }))
+	},
+
 	async albums(): Promise<{
 		stats: Record<string, number>
 		years: Array<{ year: number, count: number }>

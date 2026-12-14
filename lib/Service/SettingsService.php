@@ -27,6 +27,8 @@ class SettingsService {
 	public const KEY_SOUND = 'sound_enabled';
 	public const KEY_DEFAULT_FILM_LENGTH = 'default_film_length';
 	public const KEY_LAST_CAPABILITY_CHECK = 'capability_checked_at';
+	public const KEY_MEDIA_FOLDERS = 'media_folders';
+	public const MAX_MEDIA_FOLDERS = 20;
 
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -93,6 +95,65 @@ class SettingsService {
 	}
 
 	/**
+	 * Folders (relative to the user's home) the media index walks. Empty
+	 * means the whole home folder.
+	 *
+	 * @return list<string>
+	 */
+	public function getMediaFolders(string $userId): array {
+		$raw = $this->appConfig->getValueString(Application::APP_ID, $this->userKey(self::KEY_MEDIA_FOLDERS, $userId), '');
+		$list = $raw !== '' ? json_decode($raw, true) : [];
+		return is_array($list) ? self::normalizeFolders($list) : [];
+	}
+
+	/**
+	 * @param array<mixed> $folders
+	 * @return list<string>
+	 */
+	public function setMediaFolders(string $userId, array $folders): array {
+		$folders = self::normalizeFolders($folders);
+		$this->appConfig->setValueString(Application::APP_ID, $this->userKey(self::KEY_MEDIA_FOLDERS, $userId), json_encode($folders, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+		return $folders;
+	}
+
+	/**
+	 * Clean user input: strings only, leading slash, no traversal, no
+	 * duplicates, and a folder inside another chosen folder is dropped.
+	 *
+	 * @param array<mixed> $folders
+	 * @return list<string>
+	 */
+	public static function normalizeFolders(array $folders): array {
+		$clean = [];
+		foreach ($folders as $folder) {
+			if (!is_string($folder)) {
+				continue;
+			}
+			$folder = '/' . trim(str_replace('\\', '/', $folder), "/ \t\n");
+			$folder = preg_replace('#/+#', '/', $folder) ?? $folder;
+			if (preg_match('#(^|/)\.\.?(/|$)#', $folder) === 1) {
+				continue;
+			}
+			if ($folder === '/') {
+				return [];
+			}
+			$clean[$folder] = true;
+		}
+		$paths = array_keys($clean);
+		sort($paths);
+		$out = [];
+		foreach ($paths as $path) {
+			foreach ($out as $kept) {
+				if (str_starts_with($path . '/', $kept . '/')) {
+					continue 2;
+				}
+			}
+			$out[] = $path;
+		}
+		return array_slice($out, 0, self::MAX_MEDIA_FOLDERS);
+	}
+
+	/**
 	 * The master key protects every capsule key envelope. It is generated on
 	 * first use and must be part of backups (documented in docs/admin.md).
 	 */
@@ -127,6 +188,7 @@ class SettingsService {
 			'soundEnabled' => $this->getSoundEnabled($userId),
 			'defaultFilmLength' => $this->getDefaultFilmLength($userId),
 			'filmFolder' => $this->getFilmFolder(),
+			'mediaFolders' => $this->getMediaFolders($userId),
 		];
 	}
 }

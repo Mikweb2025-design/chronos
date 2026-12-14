@@ -31,6 +31,8 @@ return [
 		// Media index
 		['name' => 'index#status', 'url' => '/api/v1/index/status', 'verb' => 'GET'],
 		['name' => 'index#rebuild', 'url' => '/api/v1/index/rebuild', 'verb' => 'POST'],
+		['name' => 'index#folders', 'url' => '/api/v1/index/folders', 'verb' => 'GET'],
+		['name' => 'index#saveFolders', 'url' => '/api/v1/index/folders', 'verb' => 'PUT'],
 		['name' => 'index#people', 'url' => '/api/v1/people', 'verb' => 'GET'],
 		['name' => 'index#albums', 'url' => '/api/v1/albums', 'verb' => 'GET'],
 		['name' => 'index#tracks', 'url' => '/api/v1/music', 'verb' => 'GET'],

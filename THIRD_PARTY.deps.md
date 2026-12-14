@@ -1,5 +1,21 @@
 Included dependencies:
 
+@floating-ui/core
+version: 1.8.0
+license: MIT
+
+@floating-ui/dom
+version: 1.8.0
+license: MIT
+
+@floating-ui/utils
+version: 0.2.12
+license: MIT
+
+@mdi/js
+version: 7.4.47
+license: Apache-2.0
+
 @nextcloud/auth
 version: 2.6.0
 license: GPL-3.0-or-later
@@ -12,21 +28,57 @@ license: GPL-3.0-or-later
 version: 0.5.0
 license: GPL-3.0-or-later
 
+@nextcloud/capabilities
+version: 1.2.1
+license: GPL-3.0-or-later
+
+@nextcloud/dialogs
+version: 8.0.0
+license: AGPL-3.0-or-later
+
 @nextcloud/event-bus
 version: 3.3.3
+license: GPL-3.0-or-later
+
+@nextcloud/files
+version: 4.2.0
+license: AGPL-3.0-or-later
+
+@nextcloud/initial-state
+version: 3.0.0
 license: GPL-3.0-or-later
 
 @nextcloud/l10n
 version: 3.4.1
 license: GPL-3.0-or-later
 
+@nextcloud/logger
+version: 3.0.3
+license: GPL-3.0-or-later
+
 @nextcloud/password-confirmation
 version: 1.0.1
 license: MIT
 
+@nextcloud/paths
+version: 3.1.0
+license: GPL-3.0-or-later
+
 @nextcloud/router
 version: 3.2.0
 license: GPL-3.0-or-later
+
+@nextcloud/sharing
+version: 0.4.0
+license: GPL-3.0-or-later
+
+@nextcloud/vue
+version: 9.15.0
+license: AGPL-3.0-or-later
+
+@nextcloud/vue-select
+version: 4.1.0
+license: MIT
 
 @vue/reactivity
 version: 3.5.47
@@ -44,8 +96,20 @@ license: MIT
 version: 3.5.47
 license: MIT
 
+@vueuse/core
+version: 15.1.0
+license: MIT
+
+@vueuse/shared
+version: 15.1.0
+license: MIT
+
 axios
 version: 1.22.0
+license: MIT
+
+debounce
+version: 4.0.0
 license: MIT
 
 dompurify
@@ -54,6 +118,14 @@ license: (MPL-2.0 OR Apache-2.0)
 
 escape-html
 version: 1.0.3
+license: MIT
+
+floating-vue
+version: 5.4.0
+license: MIT
+
+focus-trap
+version: 8.2.6
 license: MIT
 
 framer-motion
@@ -72,6 +144,10 @@ motion-utils
 version: 15.0.0
 license: MIT
 
+p-queue
+version: 10.0.0
+license: MIT
+
 pinia
 version: 4.1.0
 license: MIT
@@ -80,10 +156,18 @@ semver
 version: 7.8.6
 license: ISC
 
+tabbable
+version: 6.5.3
+license: MIT
+
 vite-plugin-node-polyfills
 version: 0.28.0
 license: MIT
 
 vue-router
 version: 5.7.1
+license: MIT
+
+webdav
+version: 5.12.0
 license: MIT

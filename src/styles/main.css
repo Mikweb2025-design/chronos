@@ -1027,3 +1027,98 @@ a.chronos-card:focus-visible {
 .chronos-empty p {
 	margin: 0;
 }
+
+/* Library card: indexed folders and live index status */
+.chronos-library h3 {
+	margin: 12px 0 4px;
+	font-size: 0.95rem;
+}
+
+.chronos-library__status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--color-text-maxcontrast);
+}
+
+.chronos-library__status--error {
+	color: var(--color-error-text, var(--color-error));
+}
+
+.chronos-library__spinner {
+	width: 14px;
+	height: 14px;
+	flex: none;
+	border: 2px solid var(--color-border-dark);
+	border-top-color: var(--color-primary-element);
+	border-radius: 50%;
+	animation: chronos-spin 0.9s linear infinite;
+}
+
+@keyframes chronos-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chronos-library__spinner {
+		animation: none;
+	}
+}
+
+.chronos-library__folder-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chronos-library__folder-list li {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-width: 100%;
+	padding: 2px 4px 2px 10px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-pill, 999px);
+	background: var(--color-background-hover);
+}
+
+.chronos-library__path {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.chronos-library__remove {
+	min-width: 28px;
+	min-height: 28px;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--color-main-text);
+	font-size: 1.1rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.chronos-library__remove:hover,
+.chronos-library__remove:focus-visible {
+	background: var(--color-background-dark);
+}
+
+.chronos-library__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.chronos-muted {
+	color: var(--color-text-maxcontrast);
+}

@@ -37,22 +37,68 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			</RouterLink>
 		</article>
 
-		<article class="chronos-card">
+		<article class="chronos-card chronos-library">
 			<span class="chronos-chip">{{ n('%n photo indexed', '%n photos indexed', app.mediaCount) }}</span>
 			<h2>{{ t('Your library at a glance') }}</h2>
 			<p v-if="app.years.length">
 				{{ t('From %s to %s', { s: [yearRange.from, yearRange.to] }) }}
 			</p>
-			<p v-else>
-				{{ t('Run the first index so Chronos can find your photos and videos.') }}
+			<p v-else-if="!indexBusy">
+				{{ t('No photos found yet. Choose the folders with your photos or update the index.') }}
 			</p>
-			<button
-				type="button"
-				class="chronos-button"
-				:disabled="indexing"
-				@click="rebuild">
-				{{ indexing ? t('Indexing…') : t('Rebuild the index') }}
-			</button>
+
+			<p v-if="indexBusy" class="chronos-library__status" role="status">
+				<span class="chronos-library__spinner" aria-hidden="true" />
+				{{ indexStatusText }}
+			</p>
+			<p v-else-if="indexError" class="chronos-library__status chronos-library__status--error" role="alert">
+				{{ t('The last index run failed: %s', { s: indexError }) }}
+			</p>
+
+			<div class="chronos-library__folders">
+				<h3>{{ t('Indexed folders') }}</h3>
+				<p v-if="!indexFolders.length" class="chronos-muted">
+					{{ t('Your whole Files folder') }}
+				</p>
+				<ul v-else class="chronos-library__folder-list">
+					<li v-for="folder in indexFolders" :key="folder">
+						<span class="chronos-library__path" :title="folder">{{ folder }}</span>
+						<button
+							type="button"
+							class="chronos-library__remove"
+							:aria-label="t('Remove %s', { s: folder })"
+							:disabled="indexing"
+							@click="removeFolder(folder)">
+							×
+						</button>
+					</li>
+				</ul>
+			</div>
+
+			<div class="chronos-library__actions">
+				<button
+					type="button"
+					class="chronos-button chronos-button--primary"
+					:disabled="indexing"
+					@click="chooseFolders">
+					{{ t('Choose folders') }}
+				</button>
+				<button
+					type="button"
+					class="chronos-button"
+					:disabled="indexing"
+					@click="rebuild">
+					{{ indexing ? t('Indexing…') : t('Update the index') }}
+				</button>
+				<button
+					v-if="indexFolders.length"
+					type="button"
+					class="chronos-button chronos-button--ghost"
+					:disabled="indexing"
+					@click="saveFolders([])">
+					{{ t('Use the whole Files folder') }}
+				</button>
+			</div>
 		</article>
 
 		<article class="chronos-card">
@@ -88,7 +134,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import CapsuleCard from '@/components/CapsuleCard.vue'
 import { n, t } from '@/i18n'
@@ -135,20 +181,140 @@ const yearRange = computed(() => {
 
 const recent = computed(() => capsules.all.slice(0, 4))
 
+const indexState = computed(() => app.indexState as Record<string, unknown>)
+const indexFolders = computed(() => (Array.isArray(indexState.value.folders) ? indexState.value.folders as string[] : []))
+const indexError = computed(() => (indexState.value.phase === 'failed' ? String(indexState.value.lastError ?? '') : ''))
+const indexBusy = computed(() => indexing.value
+	|| Boolean(indexState.value.running)
+	|| Boolean(indexState.value.queued)
+	|| indexState.value.phase === 'partial')
+const indexStatusText = computed(() => {
+	if (indexState.value.running || indexing.value) {
+		return t('Looking for photos and videos… %s found so far.', { s: String(app.mediaCount) })
+	}
+	return t('Indexing continues in the background (%s found so far). This page updates by itself.', { s: String(app.mediaCount) })
+})
+
+let poll: ReturnType<typeof setInterval> | null = null
+
 /**
- *
+ * Refresh the index status every few seconds while work is pending.
  */
-async function rebuild(): Promise<void> {
+function startPolling(): void {
+	if (poll !== null) {
+		return
+	}
+	poll = setInterval(async () => {
+		try {
+			await app.refreshStatus()
+		} catch {
+			return
+		}
+		if (!indexBusy.value) {
+			stopPolling()
+			await app.loadPickers()
+		}
+	}, 5000)
+}
+
+/**
+ * Stop the status polling.
+ */
+function stopPolling(): void {
+	if (poll !== null) {
+		clearInterval(poll)
+		poll = null
+	}
+}
+
+/**
+ * Run an index action with busy state and error toast.
+ *
+ * @param action the store call to run
+ */
+async function runIndex(action: () => Promise<void>): Promise<void> {
 	indexing.value = true
 	try {
-		await app.rebuildIndex()
-		await app.load()
+		await action()
+	} catch (e) {
+		const { showError } = await import('@nextcloud/dialogs')
+		showError(e instanceof Error ? e.message : String(e))
 	} finally {
 		indexing.value = false
 	}
+	if (indexBusy.value) {
+		startPolling()
+	}
+}
+
+/**
+ * Index now: a few seconds right away, the rest in the background.
+ */
+async function rebuild(): Promise<void> {
+	await runIndex(() => app.rebuildIndex())
+}
+
+/**
+ * Save the folder list and index it.
+ *
+ * @param list folder paths; empty = whole Files folder
+ */
+async function saveFolders(list: string[]): Promise<void> {
+	await runIndex(() => app.saveIndexFolders(list))
+}
+
+/**
+ * Remove one folder from the list.
+ *
+ * @param folder the folder path to drop
+ */
+async function removeFolder(folder: string): Promise<void> {
+	await saveFolders(indexFolders.value.filter((f) => f !== folder))
+}
+
+/**
+ * Open the Nextcloud folder picker and add the chosen folders.
+ */
+async function chooseFolders(): Promise<void> {
+	const { getFilePickerBuilder } = await import('@nextcloud/dialogs')
+	let picked: string[]
+	try {
+		const result = await getFilePickerBuilder(t('Choose folders with photos'))
+			.setMultiSelect(true)
+			.allowDirectories(true)
+			.setMimeTypeFilter(['httpd/unix-directory'])
+			.setButtonFactory((nodes) => [{
+				label: nodes.length
+					? n('Use %n folder', 'Use %n folders', nodes.length)
+					: t('Choose folders'),
+				variant: 'primary',
+				disabled: nodes.length === 0,
+				callback: () => {},
+			}])
+			.build()
+			.pick()
+		picked = Array.isArray(result) ? result : [result]
+	} catch {
+		return // closed without choosing
+	}
+	picked = picked.filter((p) => typeof p === 'string' && p !== '')
+	if (!picked.length) {
+		return
+	}
+	await saveFolders([...indexFolders.value, ...picked])
 }
 
 onMounted(async () => {
 	await Promise.all([app.load(), app.loadPickers(), capsules.load()])
+	try {
+		await app.refreshStatus()
+	} catch {
+		// status is optional on the home page
+	}
+	if (indexBusy.value) {
+		startPolling()
+	}
 })
+
+onBeforeUnmount(stopPolling)
 </script>

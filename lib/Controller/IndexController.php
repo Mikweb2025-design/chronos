@@ -17,6 +17,7 @@ use OCA\Chronos\Integration\RecognizeFaceProvider;
 use OCA\Chronos\Music\MusicLibrary;
 use OCA\Chronos\Service\CapabilityService;
 use OCA\Chronos\Service\MediaIndexService;
+use OCA\Chronos\Service\SettingsService;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
@@ -41,24 +42,76 @@ class IndexController extends OCSController {
 		private MusicLibrary $music,
 		private CapabilityService $capabilities,
 		private IJobList $jobList,
+		private SettingsService $settings,
 	) {
 		parent::__construct($appName, $request);
 	}
 
+	/** Seconds the rebuild request indexes itself before the rest goes to cron. */
+	private const INLINE_BUDGET = 15;
+
 	#[NoAdminRequired]
 	public function status(): DataResponse {
 		$uid = $this->userId();
-		return new DataResponse($this->indexer->getState($uid) + [
-			'state' => $this->indexer->getState($uid),
+		$this->ensureQueued($uid);
+		$state = $this->indexer->getState($uid);
+		return new DataResponse($state + [
+			'state' => $state,
+			'queued' => $this->jobList->has(IndexJob::class, ['userId' => $uid]),
 		]);
 	}
 
 	#[NoAdminRequired]
 	public function rebuild(): DataResponse {
+		// incremental: unchanged files are skipped, vanished ones removed at the end
+		return new DataResponse($this->runInline($this->userId()));
+	}
+
+	#[NoAdminRequired]
+	public function folders(): DataResponse {
+		return new DataResponse(['folders' => $this->settings->getMediaFolders($this->userId())]);
+	}
+
+	/**
+	 * Save the folders to index (empty = whole home) and index them again.
+	 *
+	 * @param list<string> $folders
+	 */
+	#[NoAdminRequired]
+	public function saveFolders(array $folders = []): DataResponse {
 		$uid = $this->userId();
+		$saved = $this->settings->setMediaFolders($uid, $folders);
 		$this->indexer->reset($uid);
-		$this->jobList->add(IndexJob::class, ['userId' => $uid]);
-		return new DataResponse(['queued' => true, 'state' => $this->indexer->getState($uid)]);
+		return new DataResponse(['folders' => $saved] + $this->runInline($uid));
+	}
+
+	/**
+	 * Index for a few seconds inside this request so the user sees photos at
+	 * once, then leave the rest to the background job.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function runInline(string $uid): array {
+		$state = $this->indexer->indexUser($uid, self::INLINE_BUDGET);
+		$queued = false;
+		if (($state['phase'] ?? '') === 'partial' || ($state['lock'] ?? 0) > 0) {
+			$this->jobList->add(IndexJob::class, ['userId' => $uid]);
+			$queued = true;
+		}
+		return ['queued' => $queued, 'state' => $state];
+	}
+
+	/**
+	 * A user who opens Chronos for the first time, or whose last run stopped
+	 * half-way without a follow-up job, gets a job queued automatically.
+	 */
+	private function ensureQueued(string $uid): void {
+		$state = $this->indexer->getState($uid);
+		$neverRan = ($state['startedAt'] ?? null) === null && (int)($state['media'] ?? 0) === 0;
+		$stalled = ($state['phase'] ?? '') === 'partial' && empty($state['running']);
+		if (($neverRan || $stalled) && !$this->jobList->has(IndexJob::class, ['userId' => $uid])) {
+			$this->jobList->add(IndexJob::class, ['userId' => $uid]);
+		}
 	}
 
 	#[NoAdminRequired]

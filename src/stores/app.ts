@@ -88,20 +88,41 @@ export const useAppStore = defineStore('app', () => {
 	}
 
 	/**
+	 * Apply an index status (from /index/status or a rebuild/folders call).
 	 *
+	 * @param status raw status; may wrap the state in `state`
 	 */
-	async function rebuildIndex(): Promise<void> {
-		await api.rebuildIndex()
-		const status = await api.indexStatus()
-		indexState.value = status
+	function applyStatus(status: Record<string, unknown>): void {
+		const state = (status.state && typeof status.state === 'object' ? status.state : status) as Record<string, unknown>
+		indexState.value = { ...state, queued: Boolean(status.queued) }
+		if (typeof state.media === 'number') {
+			mediaCount.value = state.media
+		}
 	}
 
 	/**
+	 * Index now (a few seconds inline, the rest in the background).
+	 */
+	async function rebuildIndex(): Promise<void> {
+		applyStatus(await api.rebuildIndex())
+		await loadPickers()
+	}
+
+	/**
+	 * Choose the folders the index walks; empty means the whole home folder.
 	 *
+	 * @param list folder paths relative to the user's home
+	 */
+	async function saveIndexFolders(list: string[]): Promise<void> {
+		applyStatus(await api.saveIndexFolders(list))
+		await loadPickers()
+	}
+
+	/**
+	 * Poll-friendly status refresh.
 	 */
 	async function refreshStatus(): Promise<void> {
-		const status = await api.indexStatus()
-		indexState.value = status
+		applyStatus(await api.indexStatus())
 	}
 
 	/**
@@ -128,6 +149,7 @@ export const useAppStore = defineStore('app', () => {
 		admin,
 		indexState,
 		mediaCount,
+		saveIndexFolders,
 		contactsAvailable,
 		birthdays,
 		reduceMotion,

@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
 class MediaIndexService {
 	private const BATCH_SIZE = 200;
 	private const LOCK_TTL = 900;
+	/** A folder holding one of these files is skipped (same convention as Memories). */
+	private const SKIP_MARKERS = ['.nomedia', '.noimage'];
 
 	public function __construct(
 		private MediaMapper $mediaMapper,
@@ -43,6 +45,7 @@ class MediaIndexService {
 		private ExifReader $exif,
 		private ITagManager $tagManager,
 		private LoggerInterface $logger,
+		private SettingsService $settings,
 	) {
 	}
 
@@ -71,6 +74,7 @@ class MediaIndexService {
 			'latest' => $stats['max'],
 			'years' => $this->mediaMapper->yearHistogram($userId),
 			'lock' => $this->lockRemaining($userId),
+			'folders' => $this->settings->getMediaFolders($userId),
 		]);
 	}
 
@@ -117,7 +121,7 @@ class MediaIndexService {
 			$favorites = $this->favoriteFileIds($userId);
 
 			$batch = [];
-			$stack = [$folder];
+			$stack = $this->roots($folder, $this->settings->getMediaFolders($userId));
 			$dirsSeen = 0;
 
 			while ($stack !== []) {
@@ -137,6 +141,9 @@ class MediaIndexService {
 					continue;
 				}
 				$dirsSeen++;
+				if ($this->hasSkipMarker($children)) {
+					continue;
+				}
 
 				foreach ($children as $node) {
 					if ($node instanceof Folder) {
@@ -163,6 +170,12 @@ class MediaIndexService {
 						$processed += count($batch);
 						$batch = [];
 						$this->appConfig->setValueInt(Application::APP_ID, $lockKey, time());
+						if (microtime(true) - $start > $budgetSeconds) {
+							// a huge folder must not overrun the budget; the next
+							// run skips everything already indexed (etag match)
+							$phase = 'partial';
+							break 2;
+						}
 					}
 				}
 
@@ -238,6 +251,9 @@ class MediaIndexService {
 		if (!str_starts_with($mime, 'image/') && !str_starts_with($mime, 'video/')) {
 			return;
 		}
+		if (!$this->isInChosenFolders($this->relativePath($node, $userId), $this->settings->getMediaFolders($userId))) {
+			return;
+		}
 
 		$existing = $this->mediaMapper->findByUserAndFile($userId, (int)$node->getId());
 		if ($existing !== null && $existing->getEtag() === md5((string)$node->getEtag() . '|' . $node->getMTime())) {
@@ -249,6 +265,59 @@ class MediaIndexService {
 			return;
 		}
 		$this->upsert($userId, $media);
+	}
+
+	/**
+	 * The folders to walk: the chosen ones that still exist, or the whole
+	 * home folder when none is chosen. A chosen folder that vanished is
+	 * skipped, so its media leave the index on the next full run.
+	 *
+	 * @param list<string> $paths
+	 * @return list<Folder>
+	 */
+	private function roots(Folder $home, array $paths): array {
+		if ($paths === []) {
+			return [$home];
+		}
+		$roots = [];
+		foreach ($paths as $path) {
+			try {
+				$node = $home->get(ltrim($path, '/'));
+			} catch (NotFoundException $e) {
+				continue;
+			}
+			if ($node instanceof Folder) {
+				$roots[] = $node;
+			}
+		}
+		return array_reverse($roots);
+	}
+
+	/**
+	 * @param list<string> $folders
+	 */
+	public function isInChosenFolders(string $relativePath, array $folders): bool {
+		if ($folders === []) {
+			return true;
+		}
+		foreach ($folders as $folder) {
+			if (str_starts_with($relativePath, rtrim($folder, '/') . '/')) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * @param Node[] $children
+	 */
+	private function hasSkipMarker(array $children): bool {
+		foreach ($children as $child) {
+			if ($child instanceof File && in_array($child->getName(), self::SKIP_MARKERS, true)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public function removeFile(int $fileId): void {
