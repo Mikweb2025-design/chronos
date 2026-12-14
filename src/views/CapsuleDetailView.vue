@@ -55,6 +55,28 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						{{ t('This is a draft. Nothing is encrypted until you seal it.') }}
 					</p>
 
+					<div v-if="detail.editable" class="chronos-draft-date">
+						<div class="chronos-field">
+							<label for="capsule-edit-date">{{ t('Unlock date') }}</label>
+							<input
+								id="capsule-edit-date"
+								v-model="editAt"
+								class="chronos-input"
+								type="datetime-local"
+								:min="minAt">
+						</div>
+						<button
+							type="button"
+							class="chronos-button"
+							:disabled="busyDate || !editAt"
+							@click="saveDate">
+							{{ busyDate ? t('Saving…') : t('Change date') }}
+						</button>
+						<p v-if="unlockDue" class="chronos-alert chronos-draft-date__warn" role="alert">
+							{{ t('The unlock date is already in the past. Pick a new one before sealing.') }}
+						</p>
+					</div>
+
 					<div v-if="detail.editable" class="chronos-field">
 						<label for="capsule-letter">{{ t('Letter') }}</label>
 						<textarea
@@ -105,7 +127,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						<div v-if="detail.capsule.state === 'sealed' && unlockDue" class="chronos-link-row">
 							<button
 								type="button"
-								class="chronos-button"
+								class="chronos-button chronos-button--primary"
 								:disabled="busyOpen"
 								@click="open">
 								{{ busyOpen ? t('Trying…') : t('Open the capsule') }}
@@ -246,6 +268,7 @@ import SealCeremony from '@/components/SealCeremony.vue'
 import SealStage from '@/components/SealStage.vue'
 import UnsealCeremony from '@/components/UnsealCeremony.vue'
 import { api } from '@/api/client'
+import { askConfirm } from '@/composables/useConfirm'
 import { n, t } from '@/i18n'
 import { useCapsulesStore } from '@/stores/capsules'
 
@@ -267,6 +290,18 @@ const busySeal = ref(false)
 const busyOpen = ref(false)
 const busyAdopt = ref(false)
 const busyLink = ref(false)
+const busyDate = ref(false)
+const editAt = ref('')
+
+/**
+ * Local "YYYY-MM-DDTHH:mm" for a datetime-local input.
+ *
+ * @param date the moment to format
+ */
+function toLocalInput(date: Date): string {
+	const pad = (v: number) => String(v).padStart(2, '0')
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
 
 const items = computed<CapsuleItem[]>(() => detail.value?.items ?? [])
 const media = computed(() => items.value.filter((item) => item.kind !== 'letter'))
@@ -279,6 +314,7 @@ const clock = window.setInterval(() => {
 }, 1000)
 onBeforeUnmount(() => window.clearInterval(clock))
 /** Client-side hint only; the server decides whether the capsule opens. */
+const minAt = computed(() => toLocalInput(new Date(nowSec.value * 1000 + 60000)))
 const unlockDue = computed(() => (detail.value?.capsule.unlockAt ?? Infinity) <= nowSec.value)
 const unlockSoon = computed(() => {
 	const left = (detail.value?.capsule.unlockAt ?? 0) - nowSec.value
@@ -349,10 +385,31 @@ async function load(): Promise<void> {
 			detail.value = { ...detail.value, ...opened, recipients: detail.value.recipients, editable: false }
 		}
 		letterText.value = detail.value.letter?.text ?? detail.value.items.find((i) => i.isLetter)?.text ?? ''
+		editAt.value = toLocalInput(new Date(detail.value.capsule.unlockAt * 1000))
 	} catch (e) {
 		error.value = e instanceof Error ? e.message : String(e)
 	} finally {
 		loading.value = false
+	}
+}
+
+/**
+ * Move the unlock date of a draft.
+ */
+async function saveDate(): Promise<void> {
+	if (!detail.value) {
+		return
+	}
+	busyDate.value = true
+	error.value = null
+	try {
+		const tz = detail.value.capsule.unlockTz || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+		const capsule = await store.update(id, { unlockRule: { type: 'fixed', at: editAt.value, tz }, tz })
+		detail.value = { ...detail.value, capsule: { ...detail.value.capsule, ...capsule } }
+	} catch (e) {
+		error.value = e instanceof Error ? e.message : String(e)
+	} finally {
+		busyDate.value = false
 	}
 }
 
@@ -405,7 +462,7 @@ async function removeItem(itemId: number): Promise<void> {
  *
  */
 async function seal(): Promise<void> {
-	if (!window.confirm(t('Seal now? The capsule cannot be edited afterwards.'))) {
+	if (!await askConfirm({ title: t('Seal the capsule?'), message: t('Seal now? The capsule cannot be edited afterwards.'), confirmLabel: t('Seal it'), cancelLabel: t('Not yet'), danger: false })) {
 		return
 	}
 	busySeal.value = true
@@ -489,10 +546,10 @@ async function revoke(recipientId: number): Promise<void> {
  *
  */
 async function breakSeal(): Promise<void> {
-	if (!window.confirm(t('Break the seal of this capsule? This cannot be undone.'))) {
+	if (!await askConfirm({ title: t('Break the seal?'), message: t('Break the seal of this capsule? This cannot be undone.'), confirmLabel: t('Break the seal'), cancelLabel: t('Cancel'), danger: true })) {
 		return
 	}
-	if (!window.confirm(t('Are you really sure? Everyone will see the broken seal.'))) {
+	if (!await askConfirm({ title: t('Are you really sure?'), message: t('Are you really sure? Everyone will see the broken seal.'), confirmLabel: t('Yes, break it'), cancelLabel: t('Cancel'), danger: true })) {
 		return
 	}
 	try {

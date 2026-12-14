@@ -15,8 +15,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			<strong>{{ remaining.months }}</strong> {{ remaining.months === 1 ? t('month') : t('months') }}
 			<span v-if="remaining.days > 0"><strong>{{ remaining.days }}</strong> {{ remaining.days === 1 ? t('day') : t('days') }}</span>
 		</template>
-		<template v-else>
+		<template v-else-if="remaining.days > 0">
 			<strong>{{ remaining.days }}</strong> {{ remaining.days === 1 ? t('day') : t('days') }}
+			<span v-if="clock.h > 0"><strong>{{ clock.h }}</strong> {{ t('h') }}</span>
+		</template>
+		<template v-else>
+			<strong class="chronos-countdown__clock">{{ clock.text }}</strong>
 		</template>
 	</span>
 </template>
@@ -49,6 +53,15 @@ const remaining = computed<CapsuleRemaining>(() => {
 	}
 })
 
+const clock = computed(() => {
+	const rest = remaining.value.seconds % 86400
+	const h = Math.floor(rest / 3600)
+	const m = Math.floor((rest % 3600) / 60)
+	const sec = rest % 60
+	const pad = (v: number) => String(v).padStart(2, '0')
+	return { h, text: `${pad(h)}:${pad(m)}:${pad(sec)}` }
+})
+
 const label = computed(() => {
 	if (remaining.value.past) {
 		return t('This capsule is open')
@@ -57,7 +70,7 @@ const label = computed(() => {
 		s: [
 			remaining.value.years > 0 ? `${remaining.value.years} ${t('years')}` : '',
 			remaining.value.months > 0 ? `${remaining.value.months} ${t('months')}` : '',
-			`${remaining.value.days} ${t('days')}`,
+			remaining.value.days > 0 ? `${remaining.value.days} ${t('days')}` : clock.value.text,
 		].filter(Boolean).join(', '),
 	})
 })

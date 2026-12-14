@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0 — 2026-12-14
+
+- New look: sticky glass navigation with an amber segmented control, larger
+  page titles, softer cards and panels, modern inputs and file buttons,
+  shimmering capsule covers and smoother page transitions.
+- Confirmations (seal, break the seal) now use an in-app dialog instead of
+  the browser's grey `confirm()` window.
+- Fix: a draft whose unlock date had passed could no longer be sealed and the
+  date could not be changed. Drafts now have an editable unlock date and a
+  warning when it lies in the past.
+- The countdown shows hours, minutes and seconds on the last day instead of
+  "0 days"; "Open the capsule" is the primary action once it is due.
+- The capsule list shows an error with a retry button instead of "No capsules
+  yet" when loading fails.
+- Saved films and timelapses are compact rows with translated status labels.
+- Fix: pages with little content shrank to a narrow column.
+
 ## 1.0.9 — 2026-12-14
 
 - Fix: the timelapse preview drew the crop on the thumbnail with the

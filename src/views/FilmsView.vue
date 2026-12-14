@@ -255,9 +255,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<h2>{{ t('Saved films') }}</h2>
 			</div>
 			<div v-if="projects.films.length" class="chronos-list">
-				<article v-for="project in projects.films" :key="project.id" class="chronos-panel chronos-link-row">
-					<strong>{{ project.title }}</strong>
-					<span class="chronos-chip">{{ project.status }}</span>
+				<article v-for="project in projects.films" :key="project.id" class="chronos-panel chronos-project">
+					<strong class="chronos-project__title">{{ project.title }}</strong>
+					<span class="chronos-chip" :class="'chronos-chip--' + project.status">{{ projectStatusLabel(project.status) }}</span>
 					<span class="chronos-hint">{{ new Date(project.createdAt * 1000).toLocaleDateString() }}</span>
 					<a
 						v-if="project.outputFileId"
@@ -289,6 +289,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import EmptyState from '@/components/EmptyState.vue'
 import StoryboardPlayer from '@/components/StoryboardPlayer.vue'
 import { api, fileUrl } from '@/api/client'
+import { projectStatusLabel } from '@/composables/projectStatus'
 import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useProjectsStore } from '@/stores/projects'

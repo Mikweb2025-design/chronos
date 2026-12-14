@@ -132,9 +132,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<h2>{{ t('Saved timelapses') }}</h2>
 			</div>
 			<div v-if="timelapseProjects.length" class="chronos-list">
-				<article v-for="project in timelapseProjects" :key="project.id" class="chronos-panel chronos-link-row">
-					<strong>{{ project.title }}</strong>
-					<span class="chronos-chip">{{ project.status }}</span>
+				<article v-for="project in timelapseProjects" :key="project.id" class="chronos-panel chronos-project">
+					<strong class="chronos-project__title">{{ project.title }}</strong>
+					<span class="chronos-chip" :class="'chronos-chip--' + project.status">{{ projectStatusLabel(project.status) }}</span>
 					<a
 						v-if="project.outputFileId"
 						class="chronos-button chronos-button--ghost"
@@ -162,6 +162,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watchEffect } from
 import EmptyState from '@/components/EmptyState.vue'
 import TimelapsePlayer from '@/components/TimelapsePlayer.vue'
 import { api, fileUrl } from '@/api/client'
+import { projectStatusLabel } from '@/composables/projectStatus'
 import { n, t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useProjectsStore } from '@/stores/projects'

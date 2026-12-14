@@ -1286,3 +1286,562 @@ a.chronos-card:focus-visible {
 	transform: translateY(-3px);
 	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
 }
+
+/* =====================================================================
+ * Modern layer (1.1): one accent (amber), soft glass surfaces, larger
+ * radii, calm motion. Surfaces still come from Nextcloud variables so the
+ * light theme keeps working; tints are mixed into them.
+ * ===================================================================== */
+.chronos-app {
+	--chronos-accent: var(--chronos-amber);
+	--chronos-accent-strong: #e08a1e;
+	--chronos-accent-text: #1d1204;
+	--chronos-surface: color-mix(in srgb, var(--color-main-background) 92%, var(--color-main-text) 8%);
+	--chronos-surface-2: color-mix(in srgb, var(--color-main-background) 86%, var(--color-main-text) 14%);
+	--chronos-line: color-mix(in srgb, var(--color-main-text) 12%, transparent);
+	--chronos-line-strong: color-mix(in srgb, var(--color-main-text) 22%, transparent);
+	--chronos-r-lg: 22px;
+	--chronos-r-md: 14px;
+	--chronos-ease: cubic-bezier(.2, .8, .2, 1);
+	max-width: 1180px;
+	gap: 28px;
+	padding-top: 16px;
+}
+
+/* ---------- navigation: sticky glass bar with a segmented control ---------- */
+.chronos-nav {
+	position: sticky;
+	top: 8px;
+	z-index: 20;
+	gap: 6px;
+	padding: 8px 8px 8px 16px;
+	border: 1px solid var(--chronos-line);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--color-main-background) 72%, transparent);
+	backdrop-filter: blur(18px) saturate(1.4);
+	-webkit-backdrop-filter: blur(18px) saturate(1.4);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.chronos-nav__brand {
+	font-size: 1.35rem;
+	font-weight: 600;
+}
+
+.chronos-nav__mark {
+	filter: drop-shadow(0 0 10px rgba(242, 165, 65, 0.55));
+}
+
+.chronos-nav .chronos-nav__link {
+	padding: 9px 16px;
+	font-size: 0.92rem;
+}
+
+.chronos-nav .chronos-nav__link.is-active {
+	background: linear-gradient(180deg, var(--chronos-amber-glow), var(--chronos-accent));
+	color: var(--chronos-accent-text);
+	box-shadow: 0 6px 18px rgba(242, 165, 65, 0.35);
+}
+
+/* ---------- typography ---------- */
+.chronos-app h1,
+.chronos-app h2 {
+	letter-spacing: -0.015em;
+}
+
+.chronos-app > main h2 {
+	font-family: var(--chronos-serif);
+	font-weight: 600;
+}
+
+/* ---------- buttons ---------- */
+.chronos-app .chronos-button,
+.chronos-public .chronos-button {
+	min-height: 42px;
+	padding: 10px 20px;
+	border-radius: 999px;
+	border: 1px solid var(--chronos-line-strong);
+	background: var(--chronos-surface);
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	transition: transform 160ms var(--chronos-ease), box-shadow 200ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.chronos-app .chronos-button:hover:not([disabled]) {
+	border-color: var(--chronos-accent);
+	transform: translateY(-1px);
+}
+
+.chronos-app .chronos-button--primary,
+.chronos-public .chronos-button--primary {
+	background: linear-gradient(180deg, var(--chronos-amber-glow) -40%, var(--chronos-accent) 60%, var(--chronos-accent-strong));
+	border-color: transparent;
+	color: var(--chronos-accent-text);
+	box-shadow: 0 8px 22px rgba(242, 165, 65, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.chronos-app .chronos-button--primary:hover:not([disabled]) {
+	border-color: transparent;
+	box-shadow: 0 12px 30px rgba(242, 165, 65, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.chronos-app .chronos-button--ghost {
+	background: transparent;
+}
+
+.chronos-app .chronos-button--danger {
+	background: color-mix(in srgb, var(--color-error) 14%, transparent);
+	border-color: color-mix(in srgb, var(--color-error) 55%, transparent);
+	color: var(--color-error);
+}
+
+.chronos-app .chronos-button[disabled] {
+	opacity: 0.45;
+	box-shadow: none;
+}
+
+.chronos-app .chronos-button:focus-visible,
+.chronos-app .chronos-input:focus-visible,
+.chronos-app .chronos-select:focus-visible,
+.chronos-app .chronos-textarea:focus-visible {
+	outline: 2px solid var(--chronos-accent);
+	outline-offset: 2px;
+}
+
+/* ---------- surfaces ---------- */
+.chronos-app .chronos-card,
+.chronos-app .chronos-panel {
+	background:
+		linear-gradient(180deg, color-mix(in srgb, var(--color-main-text) 4%, transparent), transparent 40%),
+		var(--chronos-surface);
+	border: 1px solid var(--chronos-line);
+	border-radius: var(--chronos-r-lg);
+	padding: 24px;
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+.chronos-app .chronos-empty {
+	border: 1px dashed var(--chronos-line-strong);
+	border-radius: var(--chronos-r-lg);
+	background: radial-gradient(60% 80% at 50% 0%, rgba(242, 165, 65, 0.07), transparent 70%);
+	padding: 48px 24px;
+}
+
+.chronos-app .chronos-chip {
+	background: var(--chronos-surface-2);
+	border-color: var(--chronos-line);
+	font-weight: 600;
+	letter-spacing: 0.01em;
+}
+
+.chronos-app .chronos-chip--sealed {
+	background: linear-gradient(180deg, #b77a24, #8a5a12);
+	color: #fff6e6;
+	border-color: transparent;
+}
+
+.chronos-app .chronos-alert {
+	border: 1px solid color-mix(in srgb, var(--color-error) 45%, transparent);
+	border-left-width: 4px;
+	border-radius: var(--chronos-r-md);
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+/* ---------- form fields ---------- */
+.chronos-app .chronos-field label {
+	font-size: 0.78rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--color-text-maxcontrast);
+}
+
+.chronos-app .chronos-input,
+.chronos-app .chronos-select,
+.chronos-app .chronos-textarea {
+	min-height: 46px;
+	padding: 11px 14px;
+	border-radius: var(--chronos-r-md);
+	border: 1px solid var(--chronos-line-strong);
+	background: var(--chronos-surface-2);
+	transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.chronos-app .chronos-input:hover,
+.chronos-app .chronos-select:hover,
+.chronos-app .chronos-textarea:hover {
+	border-color: color-mix(in srgb, var(--chronos-accent) 55%, var(--chronos-line-strong));
+}
+
+.chronos-app .chronos-input:focus,
+.chronos-app .chronos-select:focus,
+.chronos-app .chronos-textarea:focus {
+	border-color: var(--chronos-accent);
+	box-shadow: 0 0 0 4px rgba(242, 165, 65, 0.18);
+	background: var(--color-main-background);
+}
+
+.chronos-app .chronos-textarea {
+	line-height: 1.55;
+	font-size: 1.02rem;
+}
+
+.chronos-app input[type='file'].chronos-input {
+	padding: 10px;
+	border-style: dashed;
+	cursor: pointer;
+}
+
+.chronos-app input[type='file']::file-selector-button {
+	margin-right: 14px;
+	padding: 8px 16px;
+	border: 0;
+	border-radius: 999px;
+	background: linear-gradient(180deg, var(--chronos-amber-glow), var(--chronos-accent));
+	color: var(--chronos-accent-text);
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.chronos-app input[type='range'] {
+	accent-color: var(--chronos-accent);
+}
+
+/* ---------- section heads ---------- */
+.chronos-app .chronos-section__head h2,
+.chronos-app .chronos-section > h2 {
+	font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+}
+
+/* ---------- capsule cards: art per seal style ---------- */
+.chronos-app .chronos-capsule-grid {
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 20px;
+}
+
+.chronos-app .chronos-capsule {
+	border-radius: var(--chronos-r-lg);
+	border: 1px solid var(--chronos-line);
+	background: var(--chronos-surface);
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+	transition: transform 260ms var(--chronos-ease), box-shadow 260ms ease, border-color 200ms ease;
+}
+
+.chronos-app .chronos-capsule:hover,
+.chronos-app .chronos-capsule:focus-visible {
+	transform: translateY(-5px) rotate(-0.4deg);
+	box-shadow: 0 24px 50px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(242, 165, 65, 0.4);
+}
+
+.chronos-app .chronos-capsule__cover {
+	height: 150px;
+	background:
+		radial-gradient(70% 90% at 25% 0%, rgba(255, 208, 138, 0.45), transparent 60%),
+		radial-gradient(60% 70% at 90% 100%, rgba(120, 90, 255, 0.25), transparent 70%),
+		linear-gradient(150deg, #262234, #14151f);
+}
+
+.chronos-app .chronos-capsule__cover::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.14) 45%, transparent 60%);
+	transform: translateX(-120%);
+	transition: transform 900ms var(--chronos-ease);
+	pointer-events: none;
+}
+
+.chronos-app .chronos-capsule:hover .chronos-capsule__cover::after {
+	transform: translateX(120%);
+}
+
+.chronos-app .chronos-capsule__cover svg {
+	transition: transform 400ms var(--chronos-ease);
+}
+
+.chronos-app .chronos-capsule:hover .chronos-capsule__cover svg {
+	transform: scale(1.08);
+}
+
+.chronos-app .chronos-capsule__cover--open {
+	background:
+		radial-gradient(70% 90% at 25% 0%, rgba(160, 235, 195, 0.35), transparent 60%),
+		linear-gradient(150deg, #18261f, #121616);
+}
+
+.chronos-app .chronos-capsule__body {
+	padding: 18px 20px 20px;
+}
+
+.chronos-app .chronos-capsule__body .chronos-chip {
+	align-self: flex-start;
+}
+
+/* ---------- dialog ---------- */
+.chronos-dialog {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	display: grid;
+	place-items: center;
+	padding: 24px;
+	background: rgba(6, 7, 12, 0.55);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+}
+
+.chronos-dialog__panel {
+	width: min(440px, 100%);
+	padding: 28px;
+	border-radius: 24px;
+	border: 1px solid color-mix(in srgb, var(--color-main-text) 14%, transparent);
+	background:
+		radial-gradient(80% 60% at 50% 0%, rgba(242, 165, 65, 0.14), transparent 70%),
+		var(--color-main-background);
+	color: var(--color-main-text);
+	box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.chronos-dialog__panel h2 {
+	margin: 0;
+	font-family: var(--chronos-serif);
+	font-size: 1.5rem;
+}
+
+.chronos-dialog__panel p {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	line-height: 1.5;
+}
+
+.chronos-dialog__actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 10px;
+	flex-wrap: wrap;
+}
+
+.chronos-dialog-enter-active,
+.chronos-dialog-leave-active {
+	transition: opacity 220ms ease;
+}
+
+.chronos-dialog-enter-active .chronos-dialog__panel,
+.chronos-dialog-leave-active .chronos-dialog__panel {
+	transition: transform 280ms var(--chronos-ease);
+}
+
+.chronos-dialog-enter-from,
+.chronos-dialog-leave-to {
+	opacity: 0;
+}
+
+.chronos-dialog-enter-from .chronos-dialog__panel,
+.chronos-dialog-leave-to .chronos-dialog__panel {
+	transform: translateY(16px) scale(0.97);
+}
+
+/* the dialog lives inside .chronos-app but buttons need the same look */
+.chronos-dialog .chronos-button {
+	min-height: 42px;
+	padding: 10px 20px;
+	border-radius: 999px;
+}
+
+/* ---------- page transition ---------- */
+.chronos-fade-enter-active,
+.chronos-fade-leave-active {
+	transition: opacity 220ms ease, transform 300ms var(--chronos-ease);
+}
+
+.chronos-fade-enter-from {
+	opacity: 0;
+	transform: translateY(10px);
+}
+
+.chronos-fade-leave-to {
+	opacity: 0;
+}
+
+/* ---------- film / timelapse stages ---------- */
+.chronos-app .chronos-film-stage,
+.chronos-app .chronos-timelapse-stage {
+	border-radius: var(--chronos-r-lg);
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 640px) {
+	.chronos-nav {
+		border-radius: 20px;
+		padding: 8px;
+	}
+
+	.chronos-nav__brand {
+		width: 100%;
+	}
+}
+
+/* the mount point also carries .chronos-app: keep it full width, only the
+ * inner app column is capped */
+#chronos-app.chronos-app {
+	max-width: none;
+	padding: 0;
+	margin: 0;
+}
+
+.chronos-draft-date {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 12px;
+	align-items: end;
+	padding: 16px;
+	border-radius: var(--chronos-r-md, 14px);
+	background: color-mix(in srgb, var(--chronos-amber) 7%, transparent);
+	border: 1px solid color-mix(in srgb, var(--chronos-amber) 25%, transparent);
+}
+
+.chronos-draft-date__warn {
+	grid-column: 1 / -1;
+	margin: 0;
+}
+
+/* inner column fills the flex mount point instead of shrinking to content */
+#chronos-app > .chronos-app {
+	width: 100%;
+}
+
+.chronos-countdown__clock {
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.04em;
+}
+
+/* hold-to-break: glowing pill with a progress fill (beats Nextcloud's
+ * generic button rules) */
+.chronos-ceremony button.chronos-ceremony__hold {
+	--hold: 0;
+	min-width: 280px;
+	min-height: 56px;
+	padding: 16px 32px;
+	margin: 0;
+	border: 1px solid rgba(255, 208, 138, 0.7);
+	border-radius: 999px;
+	background:
+		linear-gradient(90deg, var(--chronos-amber-glow), var(--chronos-amber)) 0 0 / calc(var(--hold) * 100%) 100% no-repeat,
+		rgba(255, 255, 255, 0.06);
+	color: #fff8ea;
+	font-size: 1rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	box-shadow: 0 0 0 6px rgba(242, 165, 65, calc(0.08 + var(--hold) * 0.25)), 0 14px 40px rgba(242, 165, 65, 0.25);
+	backdrop-filter: blur(10px);
+	transition: box-shadow 200ms ease, transform 160ms ease;
+	animation: chronos-hold-pulse 2.4s ease-in-out infinite;
+}
+
+.chronos-ceremony button.chronos-ceremony__hold:hover {
+	transform: translateY(-1px);
+	background-color: rgba(255, 255, 255, 0.1);
+}
+
+.chronos-ceremony__actions {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+}
+
+.chronos-ceremony__actions .chronos-hint {
+	color: rgba(247, 243, 236, 0.6);
+}
+
+@keyframes chronos-hold-pulse {
+	0%,
+	100% {
+		box-shadow: 0 0 0 6px rgba(242, 165, 65, 0.08), 0 14px 40px rgba(242, 165, 65, 0.2);
+	}
+
+	50% {
+		box-shadow: 0 0 0 12px rgba(242, 165, 65, 0.04), 0 14px 50px rgba(242, 165, 65, 0.35);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chronos-ceremony button.chronos-ceremony__hold {
+		animation: none;
+	}
+}
+
+/* primary action on a sealed capsule that is due */
+.chronos-app .chronos-link-row .chronos-button:first-child {
+	font-weight: 700;
+}
+
+.chronos-app .chronos-card > .chronos-chip,
+.chronos-app .chronos-panel > .chronos-chip {
+	align-self: flex-start;
+}
+
+/* page titles */
+.chronos-app .chronos-section__head h1 {
+	margin: 0;
+	font-family: var(--chronos-serif);
+	font-weight: 600;
+	font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+}
+
+/* saved film / timelapse rows */
+.chronos-app .chronos-panel.chronos-project {
+	flex-direction: row;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px 16px;
+	padding: 16px 20px;
+	text-align: left;
+	transition: border-color 200ms ease, transform 200ms var(--chronos-ease);
+}
+
+.chronos-app .chronos-panel.chronos-project:hover {
+	border-color: color-mix(in srgb, var(--chronos-accent) 45%, transparent);
+}
+
+.chronos-project__title {
+	font-family: var(--chronos-serif);
+	font-size: 1.15rem;
+	margin-right: auto;
+	order: -2;
+}
+
+.chronos-project .chronos-chip,
+.chronos-project .chronos-hint {
+	order: -1;
+}
+
+.chronos-app .chronos-chip--done {
+	color: var(--color-success);
+	border-color: color-mix(in srgb, var(--color-success) 50%, transparent);
+}
+
+.chronos-app .chronos-chip--failed {
+	color: var(--color-error);
+	border-color: color-mix(in srgb, var(--color-error) 50%, transparent);
+}
+
+.chronos-app .chronos-chip--rendering,
+.chronos-app .chronos-chip--queued {
+	color: var(--chronos-amber);
+	border-color: color-mix(in srgb, var(--chronos-amber) 50%, transparent);
+}
+
+.chronos-project .chronos-button {
+	min-height: 36px;
+	padding: 6px 16px;
+}

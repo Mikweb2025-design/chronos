@@ -100,6 +100,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 import type { UnsealStep } from '@/motion/choreographies/unsealCeremony'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { askConfirm } from '@/composables/useConfirm'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { n, t } from '@/i18n'
 import { HOLD_MS, playUnseal } from '@/motion/choreographies/unsealCeremony'
@@ -198,8 +199,8 @@ function cancelHold(): void {
 	}
 }
 
-function confirmByKeyboard(): void {
-	if (window.confirm(t('Break the seal now?'))) {
+async function confirmByKeyboard(): Promise<void> {
+	if (await askConfirm({ title: t('Break the seal?'), message: t('Break the seal now?'), confirmLabel: t('Break the seal'), cancelLabel: t('Cancel'), danger: false })) {
 		void run()
 	}
 }

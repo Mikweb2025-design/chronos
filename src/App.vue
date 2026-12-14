@@ -35,6 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				</Transition>
 			</RouterView>
 		</main>
+		<ConfirmDialog />
 	</div>
 </template>
 
@@ -42,6 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 import { computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import ChronosMark from '@/components/ChronosMark.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 

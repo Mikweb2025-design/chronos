@@ -147,6 +147,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<div v-if="store.loading" class="chronos-status" role="status">
 			{{ t('Loading…') }}
 		</div>
+		<div v-else-if="store.error" class="chronos-alert" role="alert">
+			{{ t('Could not load your capsules: %s', { s: store.error }) }}
+			<button type="button" class="chronos-button chronos-button--ghost" @click="store.load()">
+				{{ t('Try again') }}
+			</button>
+		</div>
 		<div v-else-if="store.own.length" class="chronos-capsule-grid">
 			<CapsuleCard v-for="capsule in store.own" :key="capsule.id" :capsule="capsule" />
 		</div>
