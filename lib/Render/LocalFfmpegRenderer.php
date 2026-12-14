@@ -45,7 +45,7 @@ class LocalFfmpegRenderer implements RendererInterface {
 		$output = (string)$options['outputPath'];
 		$resolver = $options['resolve'];
 		$progress = $options['onProgress'] ?? null;
-		$clips = array_values($storyboard['clips'] ?? []);
+		$clips = $this->playableClips(array_values($storyboard['clips'] ?? []), $resolver, $workDir);
 		if ($clips === []) {
 			throw new RuntimeException('Storyboard has no clips');
 		}
@@ -110,6 +110,9 @@ class LocalFfmpegRenderer implements RendererInterface {
 			}
 
 			$this->execute($args, $workDir . '/ffmpeg-clip-' . $index . '.log');
+			if (!is_file($segment) || filesize($segment) === 0) {
+				throw new RuntimeException('Clip ' . ($index + 1) . ' (file ' . $fileId . ') produced no video');
+			}
 			$segments[] = $segment;
 			if (is_callable($progress)) {
 				$progress((int)round(($index + 1) / max(1, $count) * 80), 'clip ' . ($index + 1) . '/' . $count);
@@ -133,7 +136,14 @@ class LocalFfmpegRenderer implements RendererInterface {
 		}
 		$finish = $this->graph->finishFilters($style, $canvasW, $canvasH, $totalSec);
 		$text = $this->textFilters($storyboard, $options, $canvasW, $canvasH, $totalSec, $workDir);
-		$graph[] = sprintf('[%s]%s[vout]', $label, implode(',', array_merge($finish, $text, ['format=yuv420p'])));
+		$curtain = $this->graph->curtainGraph('graded', 'opened', $style, $canvasW, $canvasH);
+		if ($curtain !== []) {
+			$graph[] = sprintf('[%s]%s[graded]', $label, implode(',', $finish));
+			array_push($graph, ...$curtain);
+			$graph[] = sprintf('[opened]%s[vout]', implode(',', array_merge($text, ['format=yuv420p'])));
+		} else {
+			$graph[] = sprintf('[%s]%s[vout]', $label, implode(',', array_merge($finish, $text, ['format=yuv420p'])));
+		}
 
 		$args = [$this->ffmpeg->ffmpeg(), '-y', '-hide_banner', '-loglevel', 'error'];
 		foreach ($segments as $segment) {
@@ -332,6 +342,68 @@ class LocalFfmpegRenderer implements RendererInterface {
 	/**
 	 * @param string[] $args
 	 */
+	/**
+	 * Drop clips whose source cannot be decoded (truncated uploads, odd
+	 * codecs) and stretch the remaining ones so the film keeps its length.
+	 *
+	 * @param list<array<string, mixed>> $clips
+	 * @return list<array<string, mixed>>
+	 */
+	private function playableClips(array $clips, callable $resolver, string $workDir): array {
+		if ($clips === []) {
+			return [];
+		}
+		$last = end($clips);
+		$total = (int)($last['startMs'] ?? 0) + (int)($last['durationMs'] ?? 0);
+		$keep = [];
+		foreach ($clips as $i => $clip) {
+			$path = (string)$resolver((int)($clip['fileId'] ?? 0));
+			if ($path === '' || !is_file($path)) {
+				continue;
+			}
+			if (($clip['kind'] ?? 'image') === 'video' && !$this->decodes($path, (float)($clip['video']['sourceInMs'] ?? 0) / 1000, $workDir . '/probe-' . $i . '.png')) {
+				continue;
+			}
+			$keep[] = $clip;
+		}
+		if ($keep === [] || count($keep) === count($clips)) {
+			return $keep;
+		}
+		$sum = array_sum(array_map(static fn (array $c) => max(1, (int)($c['durationMs'] ?? 1000)), $keep));
+		$factor = $total > 0 ? $total / $sum : 1.0;
+		$start = 0;
+		foreach ($keep as $i => $clip) {
+			$duration = (int)round(max(1, (int)($clip['durationMs'] ?? 1000)) * $factor);
+			$keep[$i]['startMs'] = $start;
+			$keep[$i]['durationMs'] = $duration;
+			if ($i === 0) {
+				$keep[$i]['transitionIn'] = ['type' => 'cut', 'durationMs' => 0];
+			}
+			$start += $duration;
+		}
+		return $keep;
+	}
+
+	/**
+	 * True when ffmpeg can decode at least one video frame at $at seconds
+	 * (falls back to the very start).
+	 */
+	private function decodes(string $path, float $at, string $probe): bool {
+		foreach (array_unique([max(0.0, $at), 0.0]) as $seek) {
+			@unlink($probe);
+			try {
+				$this->ffmpeg->run([$this->ffmpeg->ffmpeg(), '-y', '-v', 'error', '-ss', (string)$seek, '-i', $path, '-frames:v', '1', $probe], 60);
+			} catch (\Throwable $e) {
+				continue;
+			}
+			if (is_file($probe) && filesize($probe) > 0) {
+				@unlink($probe);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private function execute(array $args, string $logFile): void {
 		$result = $this->ffmpeg->run($args, (int)($GLOBALS['CHRONOS_RENDER_TIMEOUT'] ?? 3600));
 		if ($result['code'] !== 0) {
@@ -371,7 +443,7 @@ class LocalFfmpegRenderer implements RendererInterface {
 		foreach ($storyboard['overlays'] ?? [] as $overlay) {
 			$text = trim((string)($overlay['text'] ?? ''));
 			$type = (string)($overlay['type'] ?? '');
-			if ($text === '' || !in_array($type, ['title', 'chapter'], true)) {
+			if ($text === '' || !in_array($type, ['title', 'chapter', 'credits'], true)) {
 				continue;
 			}
 			$start = max(0.0, (int)($overlay['startMs'] ?? 0) / 1000);
@@ -385,7 +457,23 @@ class LocalFfmpegRenderer implements RendererInterface {
 			}
 			$alpha = $this->graph->fadeAlpha($start, $dur, $type === 'title' ? 0.9 : 0.5);
 			$file = $workDir . '/text-' . ($n++) . '.txt';
-			file_put_contents($file, $type === 'title' ? mb_strtoupper($text) : $text);
+			file_put_contents($file, $type === 'chapter' ? $text : mb_strtoupper($text));
+			if ($type === 'credits') {
+				$filters[] = sprintf(
+					"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.95:fontsize=%d:x=(w-text_w)/2:y=(h-text_h)/2-%d:alpha='%s'",
+					$fontArg, $this->escapeFilterPath($file), (int)round($h * 0.075), (int)round($h * 0.02), $alpha
+				);
+				$line = trim((string)($overlay['subtitle'] ?? ''));
+				if ($line !== '') {
+					$sub = $workDir . '/text-' . ($n++) . '.txt';
+					file_put_contents($sub, $line);
+					$filters[] = sprintf(
+						"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.7:fontsize=%d:x=(w-text_w)/2:y=h/2+%d:alpha='%s'",
+						$fontArg, $this->escapeFilterPath($sub), (int)round($h * 0.03), (int)round($h * 0.05), $alpha
+					);
+				}
+				continue;
+			}
 			if ($type === 'title') {
 				$filters[] = sprintf(
 					"drawtext=fontfile='%s':textfile='%s':fontcolor=white@0.97:fontsize=%d:x=(w-text_w)/2:y=(h-text_h)/2-%d:borderw=1:bordercolor=black@0.25:shadowcolor=black@0.6:shadowx=0:shadowy=4:alpha='%s'",

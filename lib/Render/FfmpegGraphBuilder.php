@@ -163,6 +163,29 @@ class FfmpegGraphBuilder {
 	}
 
 	/**
+	 * Opening curtain: two black bars meet in the middle at t=0 and slide
+	 * open to the letterbox in 1.8 s (ease-out). Graph segments from
+	 * [$in] to [$out]; empty when the style has no letterbox.
+	 *
+	 * @return list<string>
+	 */
+	public function curtainGraph(string $in, string $out, string $style, int $w, int $h): array {
+		$bar = $this->letterboxHeight($style, $w, $h);
+		if ($bar <= 0) {
+			return [];
+		}
+		$half = (int)ceil($h / 2);
+		$ease = 'pow(1-min(t/1.8\\,1)\\,3)';
+		$travel = $half - $bar;
+		return [
+			sprintf('color=c=black:s=%dx%d:r=%d:d=2[curtainTop]', $w, $half, self::FPS),
+			sprintf('color=c=black:s=%dx%d:r=%d:d=2[curtainBottom]', $w, $half, self::FPS),
+			sprintf('[%s][curtainTop]overlay=x=0:y=%d+%d*%s:eval=frame:eof_action=pass[curtainHalf]', $in, $bar - $half, $travel, $ease),
+			sprintf('[curtainHalf][curtainBottom]overlay=x=0:y=%d-%d*%s:eval=frame:eof_action=pass[%s]', $h - $bar, $travel, $ease, $out),
+		];
+	}
+
+	/**
 	 * Finish after the dissolves: vignette, moving film grain, cinema
 	 * letterbox, fade up from black and down to black.
 	 *

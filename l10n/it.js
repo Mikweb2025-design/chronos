@@ -49,6 +49,7 @@ OC.L10N.register(
         "Building the storyboard…": "Creazione dello storyboard…",
         "Capsule detail": "Dettaglio capsula",
         "Capsule sealed.": "Capsula sigillata.",
+        "Capsules": "Capsule",
         "Choose folders": "Scegli cartelle",
         "Choose folders with photos": "Scegli le cartelle con le foto",
         "Chronos Engine URL (optional)": "URL di Chronos Engine (opzionale)",
@@ -119,7 +120,9 @@ OC.L10N.register(
         "Longitude": "Longitudine",
         "Look": "Stile",
         "Looking for photos and videos… %s found so far.": "Cerco foto e video… finora %s trovati.",
+        "Made with Chronos": "Fatto con Chronos",
         "Make a film": "Crea un film",
+        "Make a film from it": "Fanne un film",
         "Mark as broken": "Segna come rotto",
         "Mark this capsule as broken?": "Segnare questa capsula come rotta?",
         "Month": "Mese",
@@ -135,7 +138,11 @@ OC.L10N.register(
         "Not opened yet": "Non ancora aperta",
         "Nothing has been sent to you yet.": "Non ti è ancora stato inviato nulla.",
         "Nothing here yet.": "Qui non c'è ancora nulla.",
+        "On this day": "In questo giorno",
         "One frame per": "Un fotogramma per",
+        "One per month": "Una al mese",
+        "One per week": "Una a settimana",
+        "One per year": "Una all'anno",
         "Open": "Aperta",
         "Open the capsule": "Apri la capsula",
         "Open the studio": "Apri lo studio",
@@ -151,6 +158,7 @@ OC.L10N.register(
         "Password (optional)": "Password (opzionale)",
         "Pause": "Pausa",
         "Person": "Persona",
+        "Photos & videos": "Foto e video",
         "Photos, videos, voice notes, documents. They are encrypted on seal.": "Foto, video, messaggi vocali, documenti. Vengono cifrati alla sigillatura.",
         "Pick an unlock date.": "Scegli una data di apertura.",
         "Pick one photo per month and align them by the eyes, so a face grows up in place instead of jumping around.": "Scegli una foto al mese e allineale sugli occhi, così un volto cresce sul posto invece di saltare.",
@@ -263,6 +271,7 @@ OC.L10N.register(
         "Write what you want them to read on that day…": "Scrivi ciò che vuoi leggano quel giorno…",
         "Wrong password": "Password errata",
         "Year": "Anno",
+        "Years of memories": "Anni di ricordi",
         "Your capsule": "La tua capsula",
         "Your capsules": "Le tue capsule",
         "Your library at a glance": "La tua libreria in sintesi",
@@ -279,6 +288,10 @@ OC.L10N.register(
             "%n fotogramma è stato saltato.",
             "%n fotogrammi sono stati saltati."
         ],
+        "_%n frame_::_%n frames_": [
+            "%n fotogramma",
+            "%n fotogrammi"
+        ],
         "_%n item comes out of the capsule._::_%n items come out of the capsule._": [
             "%n elemento esce dalla capsula.",
             "%n elementi escono dalla capsula."
@@ -290,6 +303,10 @@ OC.L10N.register(
         "_%n photo indexed_::_%n photos indexed_": [
             "%n foto indicizzata",
             "%n foto indicizzate"
+        ],
+        "_%n year ago_::_%n years ago_": [
+            "%n anno fa",
+            "%n anni fa"
         ],
         "_Use %n folder_::_Use %n folders_": [
             "Usa %n cartella",

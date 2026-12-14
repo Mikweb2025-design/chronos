@@ -57,6 +57,18 @@ class MediaController extends OCSController {
 		return $response;
 	}
 
+	/**
+	 * Photos for the home screen: a backdrop reel and "on this day".
+	 */
+	#[NoAdminRequired]
+	public function highlights(): DataResponse {
+		$uid = $this->userId();
+		return new DataResponse([
+			'reel' => array_map(static fn ($media) => $media->toClientArray(), $this->media->findHighlights($uid, 16)),
+			'onThisDay' => array_map(static fn ($media) => $media->toClientArray(), $this->media->findOnThisDay($uid, new \DateTimeImmutable('now'), 8)),
+		]);
+	}
+
 	#[NoAdminRequired]
 	public function candidates(
 		string $kind = 'all',

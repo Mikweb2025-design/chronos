@@ -127,6 +127,20 @@ class FilmSelector {
 			}
 			$out[] = $c;
 		}
+
+		// small pictures (logos, thumbnails, old phone shots) look smeared on a
+		// 1080p screen: leave them out as long as enough sharp ones remain
+		$sharp = array_values(array_filter($out, static function (array $c): bool {
+			$w = (int)($c['width'] ?? 0);
+			$h = (int)($c['height'] ?? 0);
+			if ($w <= 0 || $h <= 0) {
+				return true; // unknown size: keep
+			}
+			return ($c['kind'] ?? 'image') === 'video' ? min($w, $h) >= 360 : min($w, $h) >= 720;
+		}));
+		if (count($sharp) >= 6 || count($sharp) >= count($out) * 0.5) {
+			return $sharp;
+		}
 		return $out;
 	}
 
@@ -444,6 +458,20 @@ class FilmSelector {
 				];
 			}
 			$lastLabel = $label;
+		}
+
+		// end credits over the final fade to black
+		$last = end($clips);
+		if ($title !== '' && is_array($last)) {
+			$endMs = (int)$last['startMs'] + (int)$last['durationMs'];
+			$overlays[] = [
+				'type' => 'credits',
+				'text' => $title,
+				'subtitle' => (string)($options['credits'] ?? ''),
+				'startMs' => max(0, $endMs - 3200),
+				'durationMs' => 3200,
+				'anim' => 'fade',
+			];
 		}
 
 		return $overlays;

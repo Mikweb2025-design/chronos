@@ -49,6 +49,7 @@ OC.L10N.register(
         "Building the storyboard…": "Storyboard wird erstellt…",
         "Capsule detail": "Kapsel-Details",
         "Capsule sealed.": "Kapsel versiegelt.",
+        "Capsules": "Kapseln",
         "Choose folders": "Ordner wählen",
         "Choose folders with photos": "Ordner mit Fotos wählen",
         "Chronos Engine URL (optional)": "Chronos-Engine-URL (optional)",
@@ -119,7 +120,9 @@ OC.L10N.register(
         "Longitude": "Längengrad",
         "Look": "Stil",
         "Looking for photos and videos… %s found so far.": "Suche nach Fotos und Videos … bisher %s gefunden.",
+        "Made with Chronos": "Gemacht mit Chronos",
         "Make a film": "Film erstellen",
+        "Make a film from it": "Einen Film daraus machen",
         "Mark as broken": "Als gebrochen markieren",
         "Mark this capsule as broken?": "Diese Kapsel als gebrochen markieren?",
         "Month": "Monat",
@@ -135,7 +138,11 @@ OC.L10N.register(
         "Not opened yet": "Noch nicht geöffnet",
         "Nothing has been sent to you yet.": "Dir wurde noch nichts geschickt.",
         "Nothing here yet.": "Hier ist noch nichts.",
+        "On this day": "An diesem Tag",
         "One frame per": "Ein Bild pro",
+        "One per month": "Eins pro Monat",
+        "One per week": "Eins pro Woche",
+        "One per year": "Eins pro Jahr",
         "Open": "Geöffnet",
         "Open the capsule": "Kapsel öffnen",
         "Open the studio": "Studio öffnen",
@@ -151,6 +158,7 @@ OC.L10N.register(
         "Password (optional)": "Passwort (optional)",
         "Pause": "Pause",
         "Person": "Person",
+        "Photos & videos": "Fotos & Videos",
         "Photos, videos, voice notes, documents. They are encrypted on seal.": "Fotos, Videos, Sprachnachrichten, Dokumente. Sie werden beim Versiegeln verschlüsselt.",
         "Pick an unlock date.": "Wähle ein Öffnungsdatum.",
         "Pick one photo per month and align them by the eyes, so a face grows up in place instead of jumping around.": "Wähle ein Foto pro Monat und richte sie an den Augen aus, damit ein Gesicht an Ort und Stelle aufwächst, statt zu springen.",
@@ -263,6 +271,7 @@ OC.L10N.register(
         "Write what you want them to read on that day…": "Schreib, was sie an diesem Tag lesen sollen…",
         "Wrong password": "Falsches Passwort",
         "Year": "Jahr",
+        "Years of memories": "Jahre voller Erinnerungen",
         "Your capsule": "Deine Kapsel",
         "Your capsules": "Deine Kapseln",
         "Your library at a glance": "Deine Bibliothek auf einen Blick",
@@ -279,6 +288,10 @@ OC.L10N.register(
             "%n Bild wurde übersprungen.",
             "%n Bilder wurden übersprungen."
         ],
+        "_%n frame_::_%n frames_": [
+            "%n Bild",
+            "%n Bilder"
+        ],
         "_%n item comes out of the capsule._::_%n items come out of the capsule._": [
             "%n Element kommt aus der Kapsel.",
             "%n Elemente kommen aus der Kapsel."
@@ -290,6 +303,10 @@ OC.L10N.register(
         "_%n photo indexed_::_%n photos indexed_": [
             "%n Foto indiziert",
             "%n Fotos indiziert"
+        ],
+        "_%n year ago_::_%n years ago_": [
+            "vor %n Jahr",
+            "vor %n Jahren"
         ],
         "_Use %n folder_::_Use %n folders_": [
             "%n Ordner verwenden",

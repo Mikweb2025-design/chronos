@@ -551,7 +551,13 @@ a.chronos-card:focus-visible {
 	padding: 12px;
 }
 
+.chronos-timelapse-stage > div {
+	width: min(100%, 420px);
+}
+
 .chronos-timelapse-stage canvas {
+	display: block;
+	width: 100%;
 	max-width: min(100%, 420px);
 	aspect-ratio: 4 / 5;
 	border-radius: var(--border-radius);
@@ -1126,4 +1132,157 @@ a.chronos-card:focus-visible {
 .chronos-field__hint {
 	margin: 4px 0 0;
 	font-size: 0.85rem;
+}
+
+/* ---------- Home: photo reel behind the hero ---------- */
+.chronos-hero {
+	isolation: isolate;
+}
+
+.chronos-hero > :not(.chronos-reel) {
+	position: relative;
+	z-index: 1;
+}
+
+.chronos-hero--reel {
+	min-height: min(68vh, 620px);
+	justify-content: flex-end;
+}
+
+.chronos-reel {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	background: #0b0d12;
+}
+
+.chronos-reel__frame {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0;
+	transform: scale(1.04);
+	transition: opacity 1.8s ease, transform 9s ease-out;
+	will-change: opacity, transform;
+}
+
+.chronos-reel__frame.is-active {
+	opacity: 1;
+	transform: scale(1.16) translate(-1.5%, -1%);
+}
+
+.chronos-reel__frame.is-alt.is-active {
+	transform: scale(1.16) translate(1.5%, 1%);
+}
+
+.chronos-reel__shade {
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(180deg, rgba(8, 10, 16, 0.25) 0%, rgba(8, 10, 16, 0.45) 45%, rgba(8, 10, 16, 0.93) 100%),
+		linear-gradient(90deg, rgba(8, 10, 16, 0.78) 0%, rgba(8, 10, 16, 0.1) 70%);
+}
+
+.chronos-hero--reel h1 {
+	text-shadow: 0 4px 30px rgba(0, 0, 0, 0.45);
+}
+
+.chronos-hero__stats {
+	display: flex;
+	gap: clamp(18px, 4vw, 48px);
+	margin: 4px 0 0;
+	flex-wrap: wrap;
+}
+
+.chronos-hero__stats div {
+	display: flex;
+	flex-direction: column-reverse;
+	gap: 4px;
+}
+
+.chronos-hero__stats dt {
+	font-size: 0.72rem;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: rgba(247, 243, 236, 0.66);
+}
+
+.chronos-hero__stats dd {
+	margin: 0;
+	font-family: var(--chronos-serif);
+	font-size: clamp(1.6rem, 3vw, 2.4rem);
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	color: var(--chronos-amber-glow);
+}
+
+/* ---------- Home: on this day ---------- */
+.chronos-otd__strip {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(150px, 190px);
+	gap: 14px;
+	overflow-x: auto;
+	padding: 4px 2px 14px;
+	margin: 0;
+	list-style: none;
+	scroll-snap-type: x mandatory;
+}
+
+.chronos-otd__card {
+	position: relative;
+	aspect-ratio: 4 / 5;
+	border-radius: 14px;
+	overflow: hidden;
+	scroll-snap-align: start;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+	animation: chronos-rise 0.7s cubic-bezier(.2, .8, .2, 1) both;
+	animation-delay: calc(var(--i) * 70ms);
+}
+
+.chronos-otd__card img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.6s ease;
+}
+
+.chronos-otd__card:hover img {
+	transform: scale(1.08);
+}
+
+.chronos-otd__label {
+	position: absolute;
+	inset: auto 0 0;
+	padding: 28px 12px 10px;
+	background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.75));
+	color: #fff;
+	font-weight: 600;
+	font-size: 0.9rem;
+}
+
+@keyframes chronos-rise {
+	from {
+		opacity: 0;
+		transform: translateY(18px) scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* cards lift on hover everywhere */
+.chronos-card,
+.chronos-capsule-card {
+	transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.chronos-card:hover,
+.chronos-capsule-card:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
 }

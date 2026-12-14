@@ -248,4 +248,61 @@ class MediaMapper extends QBMapper {
 		$result->closeCursor();
 		return $years;
 	}
+
+	/**
+	 * Best looking landscape photos for the home screen backdrop: favourites
+	 * and high quality first, spread over the whole library.
+	 *
+	 * @return list<Media>
+	 */
+	public function findHighlights(string $userId, int $limit = 24): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('kind', $qb->createNamedParameter('image')))
+			->andWhere($qb->expr()->gt('width', 'height'))
+			->andWhere($qb->expr()->gte('width', $qb->createNamedParameter(1200, IQueryBuilder::PARAM_INT)))
+			->orderBy('favorite', 'DESC')
+			->addOrderBy('quality', 'DESC')
+			->setMaxResults(400);
+		$pool = $this->findEntities($qb);
+		if (count($pool) <= $limit) {
+			return $pool;
+		}
+		// keep the best half, then pick evenly across time for variety
+		usort($pool, static fn (Media $a, Media $b) => $a->getTakenAt() <=> $b->getTakenAt());
+		$step = count($pool) / $limit;
+		$out = [];
+		for ($i = 0; $i < $limit; $i++) {
+			$out[] = $pool[(int)floor($i * $step + random_int(0, max(0, (int)$step - 1)))];
+		}
+		return $out;
+	}
+
+	/**
+	 * Photos taken on this calendar day (±1 day) in earlier years.
+	 *
+	 * @return list<Media>
+	 */
+	public function findOnThisDay(string $userId, \DateTimeImmutable $today, int $limit = 12): array {
+		$year = (int)$today->format('Y');
+		$found = [];
+		for ($back = 1; $back <= 30 && count($found) < $limit; $back++) {
+			$day = $today->setDate($year - $back, (int)$today->format('m'), (int)$today->format('d'))->setTime(0, 0);
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('*')
+				->from($this->tableName)
+				->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+				->andWhere($qb->expr()->eq('kind', $qb->createNamedParameter('image')))
+				->andWhere($qb->expr()->gte('taken_at', $qb->createNamedParameter($day->getTimestamp() - 86400, IQueryBuilder::PARAM_INT)))
+				->andWhere($qb->expr()->lt('taken_at', $qb->createNamedParameter($day->getTimestamp() + 2 * 86400, IQueryBuilder::PARAM_INT)))
+				->orderBy('quality', 'DESC')
+				->setMaxResults(3);
+			foreach ($this->findEntities($qb) as $media) {
+				$found[] = $media;
+			}
+		}
+		return array_slice($found, 0, $limit);
+	}
 }

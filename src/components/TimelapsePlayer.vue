@@ -141,11 +141,14 @@ function draw(mix = 0): void {
 		if (!image.complete || image.naturalWidth === 0) {
 			return
 		}
-		const transform = target.transform ?? { cropX: 0, cropY: 0, cropW: image.naturalWidth, cropH: image.naturalHeight }
-		const cropW = transform.cropW > 1 ? transform.cropW : image.naturalWidth
+		// the transform is in original pixels, the image is a smaller preview
+		const sourceW = Number((target as { width?: number }).width) || image.naturalWidth
+		const ratio = image.naturalWidth / sourceW
+		const transform = target.transform ?? { cropX: 0, cropY: 0, cropW: sourceW, cropH: image.naturalHeight / ratio }
+		const cropW = (transform.cropW > 1 ? transform.cropW : sourceW) * ratio
 		const scale = width / cropW
-		const dx = -transform.cropX * scale
-		const dy = -transform.cropY * scale
+		const dx = -transform.cropX * ratio * scale
+		const dy = -transform.cropY * ratio * scale
 		ctx.drawImage(image, dx, dy, image.naturalWidth * scale, image.naturalHeight * scale)
 	}
 

@@ -106,6 +106,10 @@ export const api = {
 		return unwrap(await client.get(base('/music')))
 	},
 
+	async highlights(): Promise<{ reel: MediaItem[], onThisDay: MediaItem[] }> {
+		return unwrap(await client.get(base('/media/highlights')))
+	},
+
 	async candidates(params: Record<string, string | number | boolean | undefined>): Promise<{ items: MediaItem[], hasMore: boolean }> {
 		return unwrap(await client.get(base('/media/candidates'), { params }))
 	},

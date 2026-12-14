@@ -20,3 +20,20 @@ export const router = createRouter({
 		return saved ?? { top: 0 }
 	},
 })
+
+// After an app update an old cached entry file can point at view chunks that
+// no longer exist: reload once to pick up the new build instead of leaving
+// the navigation dead.
+router.onError((error, to) => {
+	const message = error instanceof Error ? error.message : String(error)
+	if (!/dynamically imported module|Importing a module script failed|error loading dynamically/i.test(message)) {
+		return
+	}
+	const key = 'chronos-chunk-reload'
+	if (sessionStorage.getItem(key) === to.fullPath) {
+		return
+	}
+	sessionStorage.setItem(key, to.fullPath)
+	window.location.hash = to.fullPath
+	window.location.reload()
+})

@@ -40,6 +40,7 @@ return [
 
 		// Media helpers
 		['name' => 'media#frame', 'url' => '/api/v1/media/{fileId}/frame', 'verb' => 'GET'],
+		['name' => 'media#highlights', 'url' => '/api/v1/media/highlights', 'verb' => 'GET'],
 		['name' => 'media#candidates', 'url' => '/api/v1/media/candidates', 'verb' => 'GET'],
 		['name' => 'media#searchFiles', 'url' => '/api/v1/files/search', 'verb' => 'GET'],
 		['name' => 'media#file', 'url' => '/api/v1/files/{fileId}', 'verb' => 'GET'],

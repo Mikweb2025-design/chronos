@@ -103,6 +103,7 @@ class StoryboardService {
 			// every film opens with a title card: the user's title or the template's
 			'title' => $this->title($template, $range, $params),
 			'subtitle' => (string)($params['subtitle'] ?? ''),
+			'credits' => $this->l10n->t('Made with Chronos'),
 			'from' => $range['from'],
 			'to' => $range['to'],
 		], $grid);
@@ -164,11 +165,17 @@ class StoryboardService {
 		foreach ($candidates as $media) {
 			$fileId = (int)$media->getFileId();
 			$list = $faces[$fileId] ?? [];
-			if ($list === []) {
-				continue;
+			if ($list === [] && $clusterId > 0) {
+				continue; // a person timelapse needs that person's face
 			}
-			usort($list, static fn ($a, $b) => ((float)$b['w'] * (float)$b['h']) <=> ((float)$a['w'] * (float)$a['h']));
-			$face = $list[0];
+			if ($list === []) {
+				// no face data (Recognize missing): frame the centre of the photo
+				// at full height, so a folder still becomes a "photo per month" film
+				$face = ['x' => 0.3, 'y' => 0.19, 'w' => 0.4, 'h' => 0.52];
+			} else {
+				usort($list, static fn ($a, $b) => ((float)$b['w'] * (float)$b['h']) <=> ((float)$a['w'] * (float)$a['h']));
+				$face = $list[0];
+			}
 			$frames[] = [
 				'fileId' => $fileId,
 				'takenAt' => $media->getTakenAt(),
@@ -189,6 +196,10 @@ class StoryboardService {
 			'outH' => 1350,
 		]);
 
+		$sizes = [];
+		foreach ($frames as $input) {
+			$sizes[(int)$input['fileId']] = [(int)$input['width'], (int)$input['height']];
+		}
 		$outFrames = [];
 		foreach ($plan['frames'] as $frame) {
 			$label = '';
@@ -197,9 +208,13 @@ class StoryboardService {
 				$age = Alignment::age($birthdayTs, $frame['takenAt'], $locale);
 			}
 			$label = (new \DateTimeImmutable('@' . $frame['takenAt']))->format('Y-m-d');
+			$source = $sizes[(int)$frame['fileId']] ?? null;
 			$outFrames[] = $frame + [
 				'age' => $age,
 				'label' => $label,
+				// original size: the browser preview scales the crop to its thumbnail
+				'width' => $source[0] ?? 0,
+				'height' => $source[1] ?? 0,
 			];
 		}
 

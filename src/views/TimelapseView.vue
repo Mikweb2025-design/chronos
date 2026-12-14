@@ -88,14 +88,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<button type="submit" class="chronos-button chronos-button--primary" :disabled="building">
 					{{ building ? t('Building the plan…') : t('Build the timelapse') }}
 				</button>
-				<span v-if="plan" class="chronos-chip">{{ t('%n frames', { n: plan.frames.length }) }}</span>
+				<span v-if="plan" class="chronos-chip">{{ n('%n frame', '%n frames', plan.frames.length) }}</span>
 			</div>
 		</form>
 
 		<template v-if="plan">
 			<div class="chronos-section__head">
 				<h2>{{ lastProject?.title || t('Timelapse plan') }}</h2>
-				<span class="chronos-chip">{{ plan.interval }}</span>
+				<span class="chronos-chip">{{ intervalLabel(plan.interval) }}</span>
 			</div>
 			<TimelapsePlayer :plan="plan" />
 			<div class="chronos-link-row">
@@ -158,11 +158,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import type { Project, TimelapsePlan } from '@/types'
 
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watchEffect } from 'vue'
 import EmptyState from '@/components/EmptyState.vue'
 import TimelapsePlayer from '@/components/TimelapsePlayer.vue'
 import { api, fileUrl } from '@/api/client'
-import { t } from '@/i18n'
+import { n, t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useProjectsStore } from '@/stores/projects'
 
@@ -183,6 +183,17 @@ const form = reactive({
 	title: '',
 })
 
+// without Recognize (no face clusters) the person source is disabled:
+// fall back to a folder so the form works out of the box
+watchEffect(() => {
+	if (!app.peopleAvailable && form.source === 'person') {
+		form.source = 'folder'
+	}
+	if (form.source === 'folder' && !form.folder && app.folders.length > 0) {
+		form.folder = app.folders[0].path
+	}
+})
+
 const plan = computed<TimelapsePlan | null>(() => {
 	const storyboard = lastProject.value?.storyboard
 	if (storyboard && 'frames' in storyboard && Array.isArray(storyboard.frames)) {
@@ -192,6 +203,15 @@ const plan = computed<TimelapsePlan | null>(() => {
 })
 
 const timelapseProjects = computed(() => projects.timelapses)
+
+/**
+ * Human label for the plan interval.
+ *
+ * @param interval week, month or year
+ */
+function intervalLabel(interval: string): string {
+	return ({ week: t('One per week'), month: t('One per month'), year: t('One per year') } as Record<string, string>)[interval] ?? interval
+}
 
 /**
  *

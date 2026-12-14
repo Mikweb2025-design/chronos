@@ -100,4 +100,13 @@ class FfmpegGraphBuilderTest extends TestCase {
 		self::assertSame('circleopen', $builder->transition(['type' => 'iris'], 'cinema', 4.0, 0)['type']);
 		self::assertSame('fadewhite', $builder->transition(['type' => 'flash'], 'energy', 4.0)['type']);
 	}
+
+	public function testCurtainOpensFromTheMiddleExceptEnergy(): void {
+		$builder = new FfmpegGraphBuilder();
+		$graph = $builder->curtainGraph('a', 'b', 'cinema', 1920, 1080);
+		self::assertCount(4, $graph);
+		self::assertStringContainsString('eval=frame', $graph[2]);
+		self::assertStringEndsWith('[b]', $graph[3]);
+		self::assertSame([], $builder->curtainGraph('a', 'b', 'energy', 1920, 1080));
+	}
 }

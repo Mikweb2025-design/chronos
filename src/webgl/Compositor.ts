@@ -371,7 +371,11 @@ export class FilmCompositor {
 		const style = storyboard.style === 'nostalgia' ? 1 : storyboard.style === 'energy' ? 2 : 0
 		gl.uniform1i(this.uniforms.uStyle, style)
 		gl.uniform1i(this.uniforms.uTransition, inTransition ? transitionInfo.kind : 0)
-		gl.uniform1f(this.uniforms.uLetterbox, style === 2 ? 0 : Math.max(0, (1 - (this.canvas.width / 2.39) / Math.max(1, this.canvas.height)) / 2))
+		const bar = style === 2 ? 0 : Math.max(0, (1 - (this.canvas.width / 2.39) / Math.max(1, this.canvas.height)) / 2)
+		// curtain: the bars open from the middle during the first 1.8 s
+		const open = Math.min(1, ms / 1800)
+		const curtain = (0.5 - bar) * Math.pow(1 - open, 3)
+		gl.uniform1f(this.uniforms.uLetterbox, bar + curtain)
 		gl.uniform1f(this.uniforms.uFade, filmFade(ms, totalMs(storyboard), style === 2 ? 400 : 1200))
 		gl.uniform1f(this.uniforms.uTime, ms / 1000)
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)

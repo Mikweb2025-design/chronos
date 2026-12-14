@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.0.9 — 2026-12-14
+
+- Fix: the timelapse preview drew the crop on the thumbnail with the
+  original photo's pixel numbers, so frames were cut off at the side; frames
+  now carry the source size and the stage is centred.
+
+## 1.0.8 — 2026-12-14
+
+- Fix: a timelapse from a folder stayed empty without Recognize (it only
+  took photos with a detected face). Without face data the centre of each
+  photo is framed, so a folder becomes a "one photo per month" film.
+- Fix: the timelapse showed "undefined Bilder" and an untranslated interval.
+
+## 1.0.7 — 2026-12-14
+
+- Fix: after an update a cached entry file could point at view chunks that no
+  longer exist and the tabs stopped working; the app now reloads once.
+
+## 1.0.6 — 2026-12-14
+
+- Home screen: your own best photos play as a slow cinematic reel behind the
+  title, photo and year counters count up, and a new "On this day" strip
+  shows photos taken on today's date in earlier years. Cards lift on hover.
+- Films open with a curtain (the black bars slide open from the middle) and
+  end with credits over the final fade to black, in the preview and in the
+  rendered file.
+- Fix: a single video that ffmpeg cannot decode (truncated upload, odd
+  codec) made the whole film render fail. Such clips are now skipped and the
+  remaining shots are stretched to keep the film length.
+- Films leave out low-resolution pictures (logos, thumbnails) when enough
+  sharp photos are available, so nothing looks smeared at 1080p.
+- Fix: the timelapse form defaulted to "a person" even without Recognize,
+  where that source is disabled; it now starts on a folder.
+
 ## 1.0.5 — 2026-12-14
 
 - Photo quality: gentler colour grade, almost no grain, a light sharpen after

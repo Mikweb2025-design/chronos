@@ -3,7 +3,8 @@ SPDX-FileCopyrightText: 2026 Chronos contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-	<section class="chronos-hero">
+	<section class="chronos-hero" :class="{ 'chronos-hero--reel': reel.length > 0 }">
+		<HeroReel v-if="reel.length" :items="reel" />
 		<p class="chronos-hero__eyebrow">
 			{{ t('Your memories, kept') }}
 		</p>
@@ -11,6 +12,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<p>
 			{{ t('Seal a capsule that nobody can open before its day, turn a year of photos into a film, and watch a face grow up one frame at a time.') }}
 		</p>
+		<dl v-if="app.mediaCount" class="chronos-hero__stats">
+			<div>
+				<dt>{{ t('Photos & videos') }}</dt>
+				<dd>{{ countUp.toLocaleString() }}</dd>
+			</div>
+			<div v-if="app.years.length">
+				<dt>{{ t('Years of memories') }}</dt>
+				<dd>{{ app.years.length }}</dd>
+			</div>
+			<div v-if="capsules.all.length">
+				<dt>{{ t('Capsules') }}</dt>
+				<dd>{{ capsules.all.length }}</dd>
+			</div>
+		</dl>
 		<div class="chronos-hero__actions">
 			<RouterLink to="/capsules" class="chronos-button chronos-button--primary">
 				{{ t('Create a time capsule') }}
@@ -19,6 +34,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				{{ t('Make a film') }}
 			</RouterLink>
 		</div>
+	</section>
+
+	<section v-if="onThisDay.length" class="chronos-section chronos-otd">
+		<div class="chronos-section__head">
+			<h2>{{ t('On this day') }}</h2>
+			<RouterLink to="/films" class="chronos-nav__link spacer">
+				{{ t('Make a film from it') }}
+			</RouterLink>
+		</div>
+		<ul class="chronos-otd__strip">
+			<li
+				v-for="(item, index) in onThisDay"
+				:key="item.fileId"
+				class="chronos-otd__card"
+				:style="{ '--i': index }">
+				<img :src="frameUrl(item.fileId, 640, 800)" alt="" loading="lazy">
+				<span class="chronos-otd__label">{{ yearsAgo(item.takenAt) }}</span>
+			</li>
+		</ul>
 	</section>
 
 	<p v-if="app.loading" class="chronos-status" role="status">
@@ -134,9 +168,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
+import type { MediaItem } from '@/types'
+
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import CapsuleCard from '@/components/CapsuleCard.vue'
+import HeroReel from '@/components/HeroReel.vue'
+import { api, frameUrl } from '@/api/client'
 import { n, t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useCapsulesStore } from '@/stores/capsules'
@@ -144,6 +182,40 @@ import { useCapsulesStore } from '@/stores/capsules'
 const app = useAppStore()
 const capsules = useCapsulesStore()
 const indexing = ref(false)
+const reel = ref<MediaItem[]>([])
+const onThisDay = ref<MediaItem[]>([])
+const countUp = ref(0)
+
+/**
+ * "3 years ago" label for a photo taken on this calendar day.
+ *
+ * @param takenAt unix seconds
+ */
+function yearsAgo(takenAt: number): string {
+	const years = new Date().getFullYear() - new Date(takenAt * 1000).getFullYear()
+	return n('%n year ago', '%n years ago', Math.max(1, years))
+}
+
+/**
+ * Count the photo number up once, like a film counter.
+ *
+ * @param target final value
+ */
+function animateCount(target: number): void {
+	if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+		countUp.value = target
+		return
+	}
+	const start = performance.now()
+	const step = (now: number) => {
+		const p = Math.min(1, (now - start) / 1400)
+		countUp.value = Math.round(target * (1 - Math.pow(1 - p, 3)))
+		if (p < 1) {
+			requestAnimationFrame(step)
+		}
+	}
+	requestAnimationFrame(step)
+}
 
 const caps = computed(() => app.caps ?? {
 	ffmpeg: false,
@@ -306,6 +378,13 @@ async function chooseFolders(): Promise<void> {
 
 onMounted(async () => {
 	await Promise.all([app.load(), app.loadPickers(), capsules.load()])
+	animateCount(app.mediaCount)
+	api.highlights().then((data) => {
+		reel.value = data.reel
+		onThisDay.value = data.onThisDay
+	}).catch(() => {
+		// the home screen works without photos
+	})
 	try {
 		await app.refreshStatus()
 	} catch {
