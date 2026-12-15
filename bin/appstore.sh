@@ -16,16 +16,21 @@ DOWNLOAD="https://github.com/$REPO/releases/download/v$VERSION/$APP-$VERSION.tar
 
 verify() {
 	# l'elenco completo (apps.json) e' servito da CDN e resta indietro: qui si usano gli endpoint per versione
-	for platform in 33.0.0 34.0.0 35.0.0; do
-		curl -fsSL "$API/platform/$platform/apps.json?x=$(date +%s%N)" -o "/tmp/nc-apps-$platform.json"
-	done
+	# (lo store limita per IP e risponde 429 se si insiste; a volte una sola famiglia di indirizzi e' in castigo)
+	local code
+	code="$(curl -sS -o "/tmp/nc-apps-35.json" -w "%{http_code}" "$API/platform/35.0.0/apps.json?x=$(date +%s%N)")"
+	if [ "$code" = 429 ]; then
+		code="$(curl -4 -sS -o "/tmp/nc-apps-35.json" -w "%{http_code}" "$API/platform/35.0.0/apps.json?x=$(date +%s%N)")"
+	fi
+	case "$code" in
+	200) : ;;
+	429) echo "store in rate limit (429): riprova tra qualche minuto"; return 2 ;;
+	*) echo "risposta inattesa dallo store: HTTP $code"; return 2 ;;
+	esac
 	python3 - "$VERSION" <<'PY'
-import json, sys, glob
+import json, sys
 want = sys.argv[1]
-apps = {}
-for f in glob.glob("/tmp/nc-apps-*.json"):
-	for a in json.load(open(f)):
-		apps[a["id"]] = a
+apps = {a["id"]: a for a in json.load(open("/tmp/nc-apps-35.json"))}
 a = apps.get("chronos")
 if not a:
 	print("NON presente nell'App Store")
@@ -69,8 +74,10 @@ curl -sS -o "$TMP/rel.out" -w "%{http_code}\n" -X POST "$API/apps/releases" \
 cat "$TMP/rel.out"; echo
 
 echo "== verifica (lo store scarica l'archivio, puo' volerci qualche secondo)"
-for i in 1 2 3 4 5 6 7 8 9 10; do
-	sleep 3
-	verify && exit 0
+for i in 1 2 3 4 5 6; do
+	sleep 15
+	rc=0; verify || rc=$?
+	[ "$rc" = 0 ] && exit 0
+	[ "$rc" = 2 ] && exit 2
 done
 exit 1
