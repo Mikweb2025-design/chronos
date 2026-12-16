@@ -28,27 +28,11 @@ export const DEFAULT_LIMITS: ContributeLimits = {
 
 export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif']
 export const ACCEPTED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime']
-export const ACCEPT_ATTRIBUTE = [
-	'.jpg',
-	'.jpeg',
-	'.png',
-	'.webp',
-	'.gif',
-	'.heic',
-	'.heif',
-	'.mp4',
-	'.webm',
-	'.mov',
-	'image/jpeg',
-	'image/png',
-	'image/webp',
-	'image/gif',
-	'image/heic',
-	'image/heif',
-	'video/mp4',
-	'video/webm',
-	'video/quicktime',
-].join(',')
+// Wildcards let phone galleries offer both photos and videos in one picker.
+// The client whitelist and the server sniff still decide what is accepted.
+export const ACCEPT_PHOTO = 'image/*'
+export const ACCEPT_VIDEO = 'video/*'
+export const ACCEPT_ATTRIBUTE = [ACCEPT_PHOTO, ACCEPT_VIDEO].join(',')
 
 export type MediaProblem = 'too_many_photos' | 'too_many_videos' | 'too_large' | 'not_media' | 'duplicate'
 

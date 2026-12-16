@@ -15,6 +15,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			{{ liveText }}
 		</p>
 
+		<OccasionDecor :occasion="occasion.id" variant="ceremony" />
+
 		<p v-if="occasion.id !== 'classic'" class="chronos-ceremony__occasion">
 			<span aria-hidden="true">{{ occasion.glyph }}</span> {{ t(occasion.label) }}
 		</p>
@@ -68,6 +70,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 import type { SealStep } from '@/motion/choreographies/sealCeremony'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import OccasionDecor from '@/components/OccasionDecor.vue'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { t } from '@/i18n'
 import { playSeal } from '@/motion/choreographies/sealCeremony'

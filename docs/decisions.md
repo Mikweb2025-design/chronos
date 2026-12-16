@@ -101,3 +101,33 @@ to `classic` for unknown or non-string input. The UI maps the id to a CSS class
 and translated labels; no free-form text from the client reaches class names or
 templates. Themes only change colours, wax seal, glow and particles and are
 disabled under `prefers-reduced-motion`.
+
+## Occasion themes are one data-driven layer
+
+An occasion is still a whitelisted id, but the client now derives everything
+else from `src/utils/occasion.ts`: label, eyebrow, glyph, tagline, palette hint
+and motif. `OccasionDecor` draws the motif as inline SVG, the ambient glow and
+a cloud of particles; the same component is used on cards, the detail hero, the
+public link, the guest page and the ceremonies, with only a variant prop
+changing placement and density. `OccasionPicker` renders the same data as a
+radio-card gallery, so adding a theme means adding one entry plus its CSS
+variables, not touching every view.
+
+Particle positions come from a small seeded generator keyed by the occasion
+id, not `Math.random`. Two visitors of the same capsule therefore see the same
+cloud, snapshots and unit tests stay stable, and no server round trip is
+needed. All motion is CSS, switched off under `prefers-reduced-motion`; the
+whole decoration layer is `aria-hidden` and removed in forced-colors mode, so
+it never becomes content or a contrast problem.
+
+## Large guest photos are resized before upload
+
+The guest page is used on phones, where a 12 MP JPEG can be 5–10 MB. Instead
+of accepting that upload and shrinking it on the server, `uploadOptimize.ts`
+decodes the file in the browser, fits the long edge to 2560 px and re-encodes
+JPEG at quality 0.86 when the file is above 1.2 MB. EXIF orientation is applied
+by the browser decoder. If decoding fails (HEIC on an older browser, a corrupt
+file, no canvas), the original file is uploaded unchanged, so optimisation can
+never block a contribution. PNG, GIF and video are passed through: re-encoding
+them would either lose transparency/animation or require a video pipeline that
+does not belong in the browser.

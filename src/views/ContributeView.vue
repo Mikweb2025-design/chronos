@@ -5,6 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
 	<div class="cv" :class="occasionClass">
 		<main class="cv__card" :aria-busy="sending">
+			<OccasionDecor v-if="info.occasion && info.occasion !== 'classic'" :occasion="info.occasion" variant="page" />
 			<div class="cv__brand" aria-hidden="true">
 				<ChronosMark />
 			</div>
@@ -44,6 +45,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					{{ t(occasion.label) }}
 				</p>
 				<h1>{{ info.title || t('a special day') }}</h1>
+				<p v-if="info.occasion && info.occasion !== 'classic'" class="cv__tagline">
+					{{ t(occasion.tagline) }}
+				</p>
 				<p class="cv__lead">
 					{{ t('%s is collecting memories. Leave a few words, photos or videos. It only takes a minute.', { s: info.owner }) }}
 				</p>
@@ -82,7 +86,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 					<div class="cv__field">
 						<span id="cv-photos-label" class="cv__label">{{ t('Photos and videos') }} <span class="cv__optional">{{ t('(optional)') }}</span></span>
-						<label class="cv__picker" :class="{ 'cv__picker--full': mediaFull }">
+						<label class="cv__picker" :class="{ 'cv__picker--full': mediaFull || preparing }">
 							<input
 								ref="fileInput"
 								class="cv__file"
@@ -90,7 +94,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 								multiple
 								:accept="ACCEPT_ATTRIBUTE"
 								aria-labelledby="cv-photos-label"
-								:disabled="mediaFull"
+								:disabled="mediaFull || preparing"
 								@change="onPick">
 							<svg
 								viewBox="0 0 24 24"
@@ -115,7 +119,69 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 							<small>{{ t('Up to %s photos (max %s each) and %s videos (max %s each)', { s: [limits.files, formatBytes(limits.fileBytes), limits.videos, formatBytes(limits.videoBytes)] }) }}</small>
 						</label>
 
-						<p v-if="pickNote" class="cv__note" role="status">
+						<div class="cv__capture-row">
+							<label class="cv__capture" :class="{ 'cv__capture--full': photoFull || preparing }">
+								<input
+									class="cv__capture-input"
+									type="file"
+									:accept="ACCEPT_PHOTO"
+									capture="environment"
+									:disabled="photoFull || preparing"
+									@change="onPick">
+								<svg
+									viewBox="0 0 24 24"
+									width="22"
+									height="22"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.8"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true">
+									<path d="M4 8h3l1.5-2h7L17 8h3v11H4z" />
+									<circle cx="12" cy="13.5" r="3.5" />
+								</svg>
+								<span>{{ t('Take a photo') }}</span>
+							</label>
+							<label class="cv__capture" :class="{ 'cv__capture--full': videoFull || preparing }">
+								<input
+									class="cv__capture-input"
+									type="file"
+									:accept="ACCEPT_VIDEO"
+									capture="environment"
+									:disabled="videoFull || preparing"
+									@change="onPick">
+								<svg
+									viewBox="0 0 24 24"
+									width="22"
+									height="22"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.8"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true">
+									<rect
+										x="3"
+										y="6"
+										width="13"
+										height="12"
+										rx="3" />
+									<path d="m16 11 5-3v8l-5-3z" />
+								</svg>
+								<span>{{ t('Record a video') }}</span>
+							</label>
+						</div>
+
+						<p class="cv__hint">
+							{{ t('Photos are resized on this device before upload to make sending faster.') }}
+						</p>
+
+						<p v-if="preparing" class="cv__note cv__note--busy" role="status">
+							<span class="cv__spinner" aria-hidden="true" />
+							{{ t('Preparing photos…') }}
+						</p>
+						<p v-else-if="pickNote" class="cv__note" role="status">
 							{{ pickNote }}
 						</p>
 
@@ -199,11 +265,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 					<div v-if="sending" class="cv__progress">
 						<progress :value="progress" max="100" :aria-label="t('Sending…')" />
-						<span>{{ t('Sending…') }}</span>
+						<span>{{ t('Sending…') }} {{ progress }}%</span>
 					</div>
 
-					<button type="submit" class="cv__button cv__button--primary cv__submit" :disabled="sending">
-						{{ sending ? t('Sending…') : t('Send my memory') }}
+					<button type="submit" class="cv__button cv__button--primary cv__submit" :disabled="sending || preparing">
+						{{ preparing ? t('Preparing…') : sending ? t('Sending…') : t('Send my memory') }}
 					</button>
 
 					<p class="cv__privacy">
@@ -221,9 +287,12 @@ import type { ContributeLimits } from '@/utils/contribute'
 import { loadState } from '@nextcloud/initial-state'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import ChronosMark from '@/components/ChronosMark.vue'
+import OccasionDecor from '@/components/OccasionDecor.vue'
 import { n, t } from '@/i18n'
 import {
 	ACCEPT_ATTRIBUTE,
+	ACCEPT_PHOTO,
+	ACCEPT_VIDEO,
 	charsLeft,
 	DEFAULT_LIMITS,
 	errorSource,
@@ -232,6 +301,7 @@ import {
 	pickMedia,
 } from '@/utils/contribute'
 import { occasionClass as occasionClassOf, occasionMeta } from '@/utils/occasion'
+import { isOptimizablePhoto, optimizePhoto } from '@/utils/uploadOptimize'
 
 interface ContributeInfo {
 	title: string
@@ -244,6 +314,9 @@ interface ContributeInfo {
 
 interface Photo {
 	id: number
+	/** original picked file, kept for duplicate detection even after shrinking */
+	original: File
+	/** file that will be uploaded (possibly optimized) */
 	file: File
 	url: string
 	broken: boolean
@@ -265,9 +338,12 @@ const name = ref('')
 const text = ref('')
 const password = ref('')
 const photos = ref<Photo[]>([])
+const preparing = ref(false)
 const videoCount = computed(() => photos.value.filter((p) => p.kind === 'video').length)
 const photoCount = computed(() => photos.value.length - videoCount.value)
-const mediaFull = computed(() => photoCount.value >= limits.files && videoCount.value >= limits.videos)
+const photoFull = computed(() => photoCount.value >= limits.files)
+const videoFull = computed(() => videoCount.value >= limits.videos)
+const mediaFull = computed(() => photoFull.value && videoFull.value)
 const sending = ref(false)
 const progress = ref(0)
 const done = ref(false)
@@ -292,23 +368,14 @@ function shortName(value: string): string {
 /**
  * @param event change event of the file input
  */
-function onPick(event: Event): void {
+async function onPick(event: Event): Promise<void> {
 	const input = event.target as HTMLInputElement
 	const picked = Array.from(input.files ?? [])
 	input.value = ''
-	const { accepted, problems } = pickMedia(photos.value.map((p) => p.file), picked, limits)
-	const known = new Set(photos.value.map((p) => p.file))
-	for (const file of accepted) {
-		if (!known.has(file)) {
-			photos.value.push({
-				id: ++counter,
-				file,
-				url: URL.createObjectURL(file),
-				broken: false,
-				kind: looksLikeVideo(file) ? 'video' : 'image',
-			})
-		}
+	if (picked.length === 0) {
+		return
 	}
+	const { accepted, problems } = pickMedia(photos.value.map((p) => p.original), picked, limits)
 	const first = problems[0]
 	if (!first) {
 		pickNote.value = null
@@ -322,6 +389,30 @@ function onPick(event: Event): void {
 		pickNote.value = t('“%s” is not a photo or video and was left out.', { s: first.name })
 	} else {
 		pickNote.value = t('“%s” is already in the list.', { s: first.name })
+	}
+	if (accepted.length === 0) {
+		return
+	}
+	preparing.value = true
+	try {
+		for (const original of accepted) {
+			if (photos.value.some((p) => p.original === original)) {
+				continue
+			}
+			const video = looksLikeVideo(original)
+			// Shrink phone photos one at a time to keep memory use low on mobile.
+			const file = !video && isOptimizablePhoto(original) ? await optimizePhoto(original) : original
+			photos.value.push({
+				id: ++counter,
+				original,
+				file,
+				url: URL.createObjectURL(file),
+				broken: false,
+				kind: video ? 'video' : 'image',
+			})
+		}
+	} finally {
+		preparing.value = false
 	}
 }
 
@@ -488,7 +579,7 @@ onBeforeUnmount(clearPhotos)
 	display: flex;
 	justify-content: center;
 	align-items: flex-start;
-	padding: 20px 14px 48px;
+	padding: calc(20px + env(safe-area-inset-top)) 14px calc(48px + env(safe-area-inset-bottom));
 	background:
 		radial-gradient(80% 50% at 50% -8%, var(--cv-glow), transparent 70%),
 		var(--cv-bg);
@@ -685,6 +776,56 @@ onBeforeUnmount(clearPhotos)
 	border-color: var(--cv-accent);
 }
 
+.cv__capture-row {
+	display: none;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.cv__capture {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 52px;
+	padding: 10px 12px;
+	border: 1px solid var(--cv-line);
+	border-radius: 14px;
+	background: var(--cv-field);
+	color: var(--cv-text);
+	font-weight: 650;
+	font-size: 0.92rem;
+	text-align: center;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.cv__capture svg {
+	flex: 0 0 auto;
+	color: var(--cv-accent);
+}
+
+.cv__capture:focus-within {
+	outline: 3px solid var(--cv-accent);
+	outline-offset: 2px;
+}
+
+.cv__capture--full {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.cv__capture-input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+	font-size: 0;
+}
+
 .cv__picker:focus-within {
 	outline: 3px solid var(--cv-accent);
 	outline-offset: 2px;
@@ -711,12 +852,34 @@ onBeforeUnmount(clearPhotos)
 	color: var(--cv-accent);
 }
 
+.cv__note--busy {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cv__spinner {
+	width: 14px;
+	height: 14px;
+	flex: 0 0 auto;
+	border: 2px solid color-mix(in srgb, var(--cv-accent) 30%, transparent);
+	border-top-color: var(--cv-accent);
+	border-radius: 50%;
+	animation: cv-spin 700ms linear infinite;
+}
+
+@keyframes cv-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
 .cv__previews {
 	list-style: none;
 	margin: 4px 0 0;
 	padding: 0;
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 10px;
 }
 
@@ -755,21 +918,22 @@ onBeforeUnmount(clearPhotos)
 	position: absolute;
 	top: 4px;
 	right: 4px;
-	width: 32px;
-	height: 32px;
+	width: 36px;
+	height: 36px;
 	display: grid;
 	place-items: center;
 	border: 0;
 	border-radius: 50%;
-	background: rgba(15, 16, 26, 0.78);
+	background: rgba(15, 16, 26, 0.82);
 	color: #fff;
 	cursor: pointer;
+	touch-action: manipulation;
 }
 
 .cv__remove::after {
 	content: '';
 	position: absolute;
-	inset: -6px;
+	inset: -4px;
 }
 
 .cv__size {
@@ -898,9 +1062,31 @@ onBeforeUnmount(clearPhotos)
 	}
 }
 
+@media (min-width: 420px) {
+	.cv__previews {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (hover: none), (pointer: coarse) {
+	.cv__capture-row {
+		display: grid;
+	}
+
+	.cv__picker {
+		min-height: 104px;
+	}
+
+	.cv__button,
+	.cv__picker,
+	.cv__capture {
+		touch-action: manipulation;
+	}
+}
+
 @media (min-width: 560px) {
 	.cv {
-		padding-top: 32px;
+		padding-top: calc(32px + env(safe-area-inset-top));
 	}
 
 	.cv__card {
@@ -940,13 +1126,15 @@ onBeforeUnmount(clearPhotos)
 
 @media (prefers-reduced-motion: reduce) {
 	.cv__check circle,
-	.cv__check path {
+	.cv__check path,
+	.cv__spinner {
 		animation: none;
 		stroke-dashoffset: 0;
 	}
 
 	.cv__button,
-	.cv__picker {
+	.cv__picker,
+	.cv__capture {
 		transition: none;
 	}
 }

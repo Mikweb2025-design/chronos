@@ -46,16 +46,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						</select>
 					</div>
 
-					<div class="chronos-field">
-						<label for="capsule-occasion">{{ t('Occasion') }}</label>
-						<select id="capsule-occasion" v-model="form.occasion" class="chronos-select">
-							<option v-for="o in OCCASIONS" :key="o.id" :value="o.id">
-								{{ o.glyph }} {{ t(o.label) }}
-							</option>
-						</select>
-						<p class="chronos-hint">
-							{{ t('Sets the colours, seal and animation of this capsule.') }}
-						</p>
+					<div class="chronos-field chronos-field--wide">
+						<OccasionPicker
+							v-model="form.occasion"
+							:legend="t('Occasion')"
+							:hint="t('Choose a theme: colours, ornaments and ceremony animation follow the occasion.')" />
 					</div>
 
 					<div class="chronos-field">
@@ -192,9 +187,9 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import CapsuleCard from '@/components/CapsuleCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import OccasionPicker from '@/components/OccasionPicker.vue'
 import { t } from '@/i18n'
 import { useCapsulesStore } from '@/stores/capsules'
-import { OCCASIONS } from '@/utils/occasion'
 
 const store = useCapsulesStore()
 const router = useRouter()

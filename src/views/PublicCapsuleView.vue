@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
 	<article class="chronos-public__card" :class="occasionClass">
+		<OccasionDecor v-if="info && occasion.id !== 'classic'" :occasion="info.occasion" variant="page" />
 		<p class="chronos-hero__eyebrow">
 			{{ t('A capsule for you') }}
 		</p>
@@ -20,9 +21,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 		<template v-else-if="info">
 			<h1>{{ info.title || t('A time capsule') }}</h1>
-			<p v-if="occasion.id !== 'classic'" class="chronos-public__occasion">
-				<span aria-hidden="true">{{ occasion.glyph }}</span> {{ t(occasion.label) }}
-			</p>
+			<div v-if="occasion.id !== 'classic'" class="chronos-public__theme">
+				<p class="chronos-public__occasion">
+					<span aria-hidden="true">{{ occasion.glyph }}</span> {{ t(occasion.label) }}
+				</p>
+				<p class="chronos-public__tagline">
+					{{ t(occasion.tagline) }}
+				</p>
+			</div>
 			<p class="chronos-public__meta">
 				{{ t('From %s', { s: info.owner }) }} ·
 				{{ n('%n item', '%n items', info.itemCount) }}
@@ -120,6 +126,7 @@ import type { CapsuleDetail, PublicInfo } from '@/types'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import CountdownClock from '@/components/CountdownClock.vue'
+import OccasionDecor from '@/components/OccasionDecor.vue'
 import UnsealCeremony from '@/components/UnsealCeremony.vue'
 import { api } from '@/api/client'
 import { n, t } from '@/i18n'

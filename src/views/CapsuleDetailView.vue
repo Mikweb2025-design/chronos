@@ -20,6 +20,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			{{ error }}
 		</p>
 
+		<section
+			v-if="detail && occasion.id !== 'classic'"
+			class="chronos-occasion-hero"
+			:class="occasionClass"
+			:aria-label="t('%s theme', { s: t(occasion.label) })">
+			<OccasionDecor :occasion="detail.capsule.occasion" variant="hero" />
+			<div class="chronos-occasion-hero__content">
+				<p class="chronos-occasion-hero__theme">
+					<span class="chronos-occasion-hero__glyph" aria-hidden="true">{{ occasion.glyph }}</span>
+					{{ t(occasion.label) }}
+				</p>
+				<p class="chronos-occasion-hero__tagline">
+					{{ t(occasion.tagline) }}
+				</p>
+			</div>
+		</section>
+
 		<SealCeremony
 			v-if="sealCeremony && detail"
 			:title="detail.capsule.title"
@@ -67,20 +84,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					</p>
 
 					<div v-if="detail.editable" class="chronos-field">
-						<label for="capsule-edit-occasion">{{ t('Occasion') }}</label>
-						<select
-							id="capsule-edit-occasion"
-							v-model="editOccasion"
-							class="chronos-select"
+						<OccasionPicker
+							:modelValue="editOccasion"
+							:legend="t('Occasion')"
 							:disabled="busyOccasion"
-							@change="saveOccasion">
-							<option v-for="o in OCCASIONS" :key="o.id" :value="o.id">
-								{{ o.glyph }} {{ t(o.label) }}
-							</option>
-						</select>
-						<p class="chronos-hint">
-							{{ t('Sets the colours, seal and animation of this capsule.') }}
-						</p>
+							:hint="t('Choose a theme: colours, ornaments and ceremony animation follow the occasion.')"
+							@update:modelValue="onOccasionPicked" />
 					</div>
 
 					<div v-if="detail.editable" class="chronos-draft-date">
@@ -297,6 +306,8 @@ import CapsuleMosaic from '@/components/CapsuleMosaic.vue'
 import ContributeCard from '@/components/ContributeCard.vue'
 import CountdownClock from '@/components/CountdownClock.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import OccasionDecor from '@/components/OccasionDecor.vue'
+import OccasionPicker from '@/components/OccasionPicker.vue'
 import SealCeremony from '@/components/SealCeremony.vue'
 import SealStage from '@/components/SealStage.vue'
 import UnsealCeremony from '@/components/UnsealCeremony.vue'
@@ -304,7 +315,7 @@ import { api } from '@/api/client'
 import { askConfirm } from '@/composables/useConfirm'
 import { n, t } from '@/i18n'
 import { useCapsulesStore } from '@/stores/capsules'
-import { occasionClass as occasionClassOf, occasionMeta, OCCASIONS } from '@/utils/occasion'
+import { occasionClass as occasionClassOf, occasionMeta } from '@/utils/occasion'
 
 const route = useRoute()
 const router = useRouter()
@@ -454,6 +465,19 @@ async function saveDate(): Promise<void> {
 	} finally {
 		busyDate.value = false
 	}
+}
+
+/**
+ * Picker change: remember the new value and persist it immediately.
+ *
+ * @param value occasion id chosen on the tile grid
+ */
+function onOccasionPicked(value: string): void {
+	if (value === editOccasion.value) {
+		return
+	}
+	editOccasion.value = value
+	void saveOccasion()
 }
 
 /**

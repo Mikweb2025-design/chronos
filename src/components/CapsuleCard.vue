@@ -7,6 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<div
 			class="chronos-capsule__cover"
 			:class="['chronos-capsule__cover--' + capsule.state, occasionClass]">
+			<OccasionDecor v-if="occasion.id !== 'classic'" :occasion="capsule.occasion" variant="card" />
 			<CountdownRing v-if="capsule.state === 'sealed'" :progress="capsule.progress" :label="t('Sealed capsule')">
 				<span class="chronos-wax" aria-hidden="true">{{ monogram }}</span>
 			</CountdownRing>
@@ -69,6 +70,7 @@ import CapsuleMosaic from '@/components/CapsuleMosaic.vue'
 import ChronosMark from '@/components/ChronosMark.vue'
 import CountdownClock from '@/components/CountdownClock.vue'
 import CountdownRing from '@/components/CountdownRing.vue'
+import OccasionDecor from '@/components/OccasionDecor.vue'
 import { api } from '@/api/client'
 import { n, t } from '@/i18n'
 import { occasionClass as occasionClassOf, occasionMeta } from '@/utils/occasion'

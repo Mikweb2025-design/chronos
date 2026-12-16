@@ -7,7 +7,9 @@ recognition.
 - **Time capsule** — seal letters, photos, videos and films that only open on a
   chosen date. For yourself or for someone else, with an optional public link
   and password. Friends and family can leave a message, photos and short videos
-  through the link; you review everything before sealing. Occasion templates
+  through the link; you review everything before sealing. The guest page works
+  on phones: take a photo or record a video in place, and large photos are
+  resized in the browser before they are uploaded. Occasion templates
   (wedding, baptism, anniversary, birthday, graduation) theme the capsule,
   guest page and seal/unseal ceremony.
 - **Retrospective film** — turn a year, a period, a person, a place or a folder
@@ -15,6 +17,16 @@ recognition.
   server render exactly what you saw.
 - **Timelapse** — collect photos of one person over the years, align them by the
   eyes and let a face grow up frame by frame.
+
+## A look inside
+
+| Capsules with occasion themes | Pick a theme while creating |
+| --- | --- |
+| ![Capsule list with wedding, baptism, birthday and graduation themes](docs/screenshots/capsules.png) | ![Occasion picker with six illustrated themes](docs/screenshots/capsules-new-picker.png) |
+
+| Themed public link | Guest page on a phone |
+| --- | --- |
+| ![Public capsule page with wedding ornaments and tagline](docs/screenshots/public-capsule-wedding.png) | ![Mobile guest page with birthday theme, camera and video buttons](docs/screenshots/contribute-birthday-mobile.png) |
 
 ## Requirements
 

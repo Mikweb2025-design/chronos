@@ -3928,3 +3928,552 @@ a.chronos-card:focus-visible {
 		animation: none;
 	}
 }
+
+/* =====================================================================
+ * Occasion themes, act 2 (1.6.0): a motif per celebration.
+ * OccasionDecor draws a themed emblem, ambient glow and drifting
+ * particles; OccasionPicker turns the choice into a visual gallery;
+ * hero, guest and public pages get the same colour story.
+ * Motion is decorative only and stops under prefers-reduced-motion.
+ * ===================================================================== */
+.chronos-occasion-picker {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.chronos-occasion-picker__legend {
+	margin: 0 0 2px;
+	padding: 0;
+	font-weight: 600;
+	color: var(--color-main-text);
+}
+
+.chronos-occasion-picker__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+	gap: 10px;
+}
+
+.chronos-occasion-picker__tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	border: 1.5px solid var(--color-border);
+	border-radius: 16px;
+	background: var(--color-main-background);
+	overflow: hidden;
+	cursor: pointer;
+	transition: transform 180ms var(--chronos-ease, ease), border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.chronos-occasion-picker__tile:hover {
+	border-color: var(--chronos-oc-accent);
+	transform: translateY(-2px);
+	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+}
+
+.chronos-occasion-picker__tile.is-selected {
+	border-color: var(--chronos-oc-accent);
+	box-shadow:
+		0 0 0 2px color-mix(in srgb, var(--chronos-oc-accent) 50%, transparent),
+		0 10px 26px rgba(0, 0, 0, 0.16);
+}
+
+.chronos-occasion-picker__tile:focus-within {
+	outline: 2px solid var(--chronos-oc-accent);
+	outline-offset: 2px;
+}
+
+.chronos-occasion-picker__tile.is-disabled {
+	opacity: 0.58;
+	cursor: not-allowed;
+}
+
+.chronos-occasion-picker__tile.is-disabled:hover {
+	transform: none;
+	box-shadow: none;
+}
+
+.chronos-occasion-picker__preview {
+	position: relative;
+	height: 76px;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	background:
+		radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--chronos-oc-accent) 34%, #20222f), #14151f 78%);
+}
+
+.chronos-occasion-picker__glyph {
+	position: absolute;
+	top: 7px;
+	right: 9px;
+	z-index: 2;
+	font-size: 0.82rem;
+	line-height: 1;
+	color: var(--chronos-oc-particle);
+	opacity: 0.85;
+}
+
+.chronos-occasion-picker__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 9px 10px 11px;
+	min-width: 0;
+}
+
+.chronos-occasion-picker__name {
+	font-size: 0.92rem;
+	font-weight: 650;
+	color: var(--color-main-text);
+}
+
+.chronos-occasion-picker__blurb {
+	font-size: 0.74rem;
+	line-height: 1.3;
+	color: var(--color-text-maxcontrast);
+}
+
+.chronos-occasion-picker__check {
+	position: absolute;
+	top: 6px;
+	left: 6px;
+	z-index: 3;
+	width: 20px;
+	height: 20px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: var(--chronos-oc-accent);
+	color: var(--chronos-oc-ink);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+	opacity: 0;
+	scale: 0.6;
+	transition: opacity 160ms ease, scale 160ms ease;
+}
+
+.chronos-occasion-picker__tile.is-selected .chronos-occasion-picker__check {
+	opacity: 1;
+	scale: 1;
+}
+
+.chronos-occasion-picker__hint {
+	margin: 0;
+}
+
+/* ---------- shared decoration layer ---------- */
+.chronos-decor {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	pointer-events: none;
+	border-radius: inherit;
+	contain: paint;
+}
+
+.chronos-decor__glow {
+	position: absolute;
+	inset: -30%;
+	background:
+		radial-gradient(circle at 72% 26%, var(--chronos-oc-glow), transparent 52%),
+		radial-gradient(circle at 18% 82%, color-mix(in srgb, var(--chronos-oc-accent) 26%, transparent), transparent 50%);
+	opacity: 0.9;
+}
+
+.chronos-decor__emblem {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: clamp(120px, 34%, 300px);
+	height: auto;
+	transform: translate(-50%, -50%);
+	color: var(--chronos-oc-accent);
+	filter: drop-shadow(0 0 22px var(--chronos-oc-glow));
+	animation: chronos-decor-breathe 7s ease-in-out infinite;
+}
+
+.chronos-decor__fill-accent {
+	fill: var(--chronos-oc-accent);
+}
+
+.chronos-decor__fill-particle {
+	fill: var(--chronos-oc-particle);
+}
+
+.chronos-decor__fill-ink {
+	fill: var(--chronos-oc-ink);
+}
+
+.chronos-decor__ink-soft {
+	stroke: color-mix(in srgb, var(--chronos-oc-accent) 55%, transparent);
+}
+
+.chronos-decor__stroke-soft {
+	stroke: color-mix(in srgb, var(--chronos-oc-accent) 68%, transparent);
+}
+
+.chronos-decor__particle {
+	position: absolute;
+	left: var(--dx);
+	top: var(--dy);
+	width: var(--s);
+	height: var(--s);
+	opacity: var(--o);
+	background: var(--chronos-oc-particle);
+	box-shadow: 0 0 10px var(--chronos-oc-glow);
+	animation: chronos-decor-drift var(--dur) ease-in-out var(--delay) infinite alternate;
+	will-change: transform, opacity;
+}
+
+/* motif-specific particles */
+.chronos-occasion--wedding .chronos-decor__particle {
+	border-radius: 100% 0 100% 0;
+	background: linear-gradient(135deg, var(--chronos-oc-particle), var(--chronos-oc-accent));
+}
+
+.chronos-occasion--baptism .chronos-decor__particle {
+	border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+	background: radial-gradient(circle at 32% 28%, #fff, var(--chronos-oc-particle) 45%, var(--chronos-oc-accent) 100%);
+}
+
+.chronos-occasion--anniversary .chronos-decor__particle {
+	border-radius: 0;
+	clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+	background: linear-gradient(135deg, var(--chronos-oc-particle), var(--chronos-oc-accent));
+}
+
+.chronos-occasion--birthday .chronos-decor__particle {
+	width: calc(var(--s) * 0.55);
+	height: calc(var(--s) * 1.55);
+	border-radius: 2px;
+	background: linear-gradient(180deg, var(--chronos-oc-particle), var(--chronos-oc-accent));
+}
+
+.chronos-occasion--birthday .chronos-decor__particle:nth-child(3n + 1) {
+	border-radius: 50%;
+	width: var(--s);
+	height: var(--s);
+	background: var(--chronos-oc-particle);
+}
+
+.chronos-occasion--birthday .chronos-decor__particle:nth-child(3n + 2) {
+	background: linear-gradient(180deg, var(--chronos-oc-accent), #fff);
+}
+
+.chronos-occasion--graduation .chronos-decor__particle {
+	border-radius: 0;
+	clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+	background: linear-gradient(135deg, var(--chronos-oc-particle), var(--chronos-oc-accent));
+}
+
+.chronos-occasion--graduation .chronos-decor__particle:nth-child(2n) {
+	clip-path: none;
+	background: var(--chronos-oc-accent);
+	border-radius: 2px;
+}
+
+.chronos-occasion--classic .chronos-decor__particle {
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #fff, var(--chronos-oc-particle) 55%, var(--chronos-oc-accent));
+}
+
+/* variant placement */
+.chronos-decor--hero .chronos-decor__emblem {
+	top: 50%;
+	left: auto;
+	right: 5%;
+	width: clamp(120px, 30%, 240px);
+	transform: translateY(-50%);
+	opacity: 0.72;
+}
+
+.chronos-decor--card .chronos-decor__emblem {
+	top: 8px;
+	left: auto;
+	right: 10px;
+	width: 56px;
+	height: 56px;
+	transform: none;
+	opacity: 0.94;
+	filter: drop-shadow(0 0 12px var(--chronos-oc-glow));
+}
+
+.chronos-decor--card .chronos-decor__particle {
+	width: calc(var(--s) * 0.72);
+	height: calc(var(--s) * 0.72);
+}
+
+.chronos-decor--card .chronos-decor__glow {
+	opacity: 0.55;
+}
+
+.chronos-decor--page .chronos-decor__emblem {
+	top: 14px;
+	left: auto;
+	right: 16px;
+	width: clamp(84px, 24%, 138px);
+	transform: none;
+	opacity: 0.32;
+}
+
+.chronos-decor--ceremony .chronos-decor__emblem {
+	top: 50%;
+	left: 50%;
+	width: clamp(260px, 48vmin, 500px);
+	transform: translate(-50%, -50%);
+	opacity: 0.24;
+	filter: drop-shadow(0 0 46px var(--chronos-oc-glow));
+}
+
+.chronos-decor--ceremony .chronos-decor__glow {
+	inset: 0;
+	opacity: 1;
+}
+
+.chronos-decor--picker .chronos-decor__emblem {
+	top: 50%;
+	left: 50%;
+	width: 48px;
+	height: 48px;
+	transform: translate(-50%, -50%);
+	opacity: 0.96;
+	filter: drop-shadow(0 0 10px var(--chronos-oc-glow));
+}
+
+.chronos-decor--picker .chronos-decor__glow {
+	inset: -40%;
+	opacity: 1;
+}
+
+.chronos-decor--picker .chronos-decor__particle {
+	scale: 0.72;
+}
+
+/* ---------- occasion hero banner (detail page) ---------- */
+.chronos-occasion-hero {
+	position: relative;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	min-height: 116px;
+	padding: clamp(18px, 4vw, 28px);
+	border: 1px solid color-mix(in srgb, var(--chronos-oc-accent) 42%, transparent);
+	border-radius: 22px;
+	background:
+		radial-gradient(120% 170% at 88% 20%, var(--chronos-oc-glow), transparent 56%),
+		linear-gradient(135deg, color-mix(in srgb, var(--chronos-oc-accent) 20%, #1c1e2e), #151622 72%);
+	color: #fbf6ec;
+	box-shadow:
+		0 16px 38px rgba(0, 0, 0, 0.2),
+		inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.chronos-occasion-hero__content {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	max-width: 72%;
+}
+
+.chronos-occasion-hero__theme {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--chronos-oc-accent);
+}
+
+.chronos-occasion-hero__glyph {
+	font-size: 1.15rem;
+	line-height: 1;
+}
+
+.chronos-occasion-hero__tagline {
+	margin: 0;
+	font-family: var(--chronos-serif);
+	font-size: clamp(1.08rem, 2.4vw, 1.42rem);
+	line-height: 1.28;
+	color: #fbf6ec;
+	text-wrap: balance;
+}
+
+/* ---------- capsule card cover: emblem and drifting motif ---------- */
+.chronos-capsule__cover > :not(.chronos-decor) {
+	position: relative;
+	z-index: 1;
+}
+
+.chronos-capsule__cover > .chronos-decor {
+	position: absolute;
+	z-index: 0;
+}
+
+.chronos-capsule__cover .chronos-decor__emblem {
+	width: 56px;
+	height: 56px;
+	filter: drop-shadow(0 0 12px var(--chronos-oc-glow));
+}
+
+/* ---------- public capsule page and guest contribution page ---------- */
+.chronos-public__card {
+	isolation: isolate;
+}
+
+.chronos-public__card > :not(.chronos-decor) {
+	position: relative;
+	z-index: 1;
+}
+
+.chronos-public__card[class*='chronos-occasion--']:not(.chronos-occasion--classic) {
+	border-color: color-mix(in srgb, var(--chronos-oc-accent) 38%, rgba(255, 255, 255, 0.1));
+	background:
+		radial-gradient(120% 85% at 100% 0%, var(--chronos-oc-glow), transparent 56%),
+		rgba(20, 21, 31, 0.9);
+}
+
+.chronos-public__theme {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	margin: -2px 0 2px;
+}
+
+.chronos-public__theme .chronos-public__occasion {
+	margin: 0;
+}
+
+.chronos-public__tagline {
+	margin: 0;
+	max-width: 34ch;
+	font-family: var(--chronos-serif);
+	font-size: clamp(1.05rem, 2.4vw, 1.32rem);
+	line-height: 1.35;
+	color: #fbf6ec;
+	text-wrap: balance;
+}
+
+.cv__card {
+	position: relative;
+	z-index: 0;
+	overflow: hidden;
+}
+
+.cv__card > :not(.chronos-decor) {
+	position: relative;
+	z-index: 1;
+}
+
+.cv__card[class*='chronos-occasion--']:not(.chronos-occasion--classic) {
+	border-color: color-mix(in srgb, var(--cv-accent) 40%, var(--cv-line));
+	background:
+		radial-gradient(115% 70% at 100% 0%, color-mix(in srgb, var(--cv-accent) 22%, transparent), transparent 62%),
+		var(--cv-card);
+}
+
+.cv__tagline {
+	margin: -4px 0 0;
+	font-family: var(--chronos-serif, Georgia, serif);
+	font-size: clamp(1.02rem, 4vw, 1.18rem);
+	line-height: 1.35;
+	color: var(--cv-text);
+	opacity: 0.94;
+	text-wrap: balance;
+}
+
+/* ---------- ceremonies: keep content above the themed backdrop ---------- */
+.chronos-ceremony > .chronos-decor {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	border-radius: 0;
+}
+
+.chronos-ceremony__intro,
+.chronos-ceremony__occasion,
+.chronos-ceremony__capsule,
+.chronos-ceremony__caption,
+.chronos-ceremony__fan,
+.chronos-ceremony .chronos-ceremony__letter,
+.chronos-ceremony__actions {
+	position: relative;
+	z-index: 1;
+}
+
+@keyframes chronos-decor-breathe {
+	0%,
+	100% {
+		scale: 0.97;
+	}
+
+	50% {
+		scale: 1.03;
+	}
+}
+
+@keyframes chronos-decor-drift {
+	0% {
+		transform: translate3d(0, 0, 0) rotate(var(--rot)) scale(0.85);
+		opacity: 0.35;
+	}
+
+	50% {
+		transform: translate3d(calc(var(--drift) * 0.5), calc(var(--rise) * 0.5), 0) rotate(calc(var(--rot) + 40deg)) scale(1);
+		opacity: var(--o);
+	}
+
+	100% {
+		transform: translate3d(var(--drift), var(--rise), 0) rotate(calc(var(--rot) - 25deg)) scale(0.92);
+		opacity: 0.42;
+	}
+}
+
+@media (max-width: 520px) {
+	.chronos-occasion-picker__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.chronos-occasion-hero__content {
+		max-width: 78%;
+	}
+
+	.chronos-occasion-hero .chronos-decor__emblem {
+		width: 104px;
+		opacity: 0.55;
+	}
+
+	.chronos-public__tagline {
+		max-width: 28ch;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chronos-decor__emblem,
+	.chronos-decor__particle {
+		animation: none;
+	}
+
+	.chronos-occasion-picker__tile,
+	.chronos-occasion-picker__check {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.chronos-decor {
+		display: none;
+	}
+}

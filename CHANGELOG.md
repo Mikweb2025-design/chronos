@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.6.0 — 2026-12-16
+
+- **Better occasion themes.** Choosing an occasion is now a visual gallery
+  instead of a dropdown, and every theme has its own illustrated emblem,
+  palette, tagline and drifting particles. The theme carries through the
+  capsule cards, the detail hero, the public link, the guest page and the
+  seal/unseal ceremonies. Particles are generated deterministically (same
+  capsule, same cloud on every device), animation stops under
+  `prefers-reduced-motion`, and the decoration is hidden in forced-colors mode.
+- **Guest uploads from a phone.** The public "collect memories" page has
+  dedicated take-photo and record-video buttons on touch devices, and photos
+  larger than 2.5k pixels or 1.2 MB are resized and re-compressed in the
+  browser before upload (originals are kept when the browser cannot decode
+  them, and PNG/GIF/video files are never touched). A "preparing photos…"
+  state keeps the submit button disabled until the files are ready.
+- **Screenshots in the README**, regenerated from a disposable Nextcloud:
+  themed capsule list, occasion picker, public wedding page and the mobile
+  birthday guest page.
+
 ## 1.5.0 — 2026-12-16
 
 - **New: guest videos.** Friends and family can now leave short videos (MP4,
