@@ -156,7 +156,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<div v-else-if="store.own.length" class="chronos-capsule-grid">
 			<CapsuleCard v-for="capsule in store.own" :key="capsule.id" :capsule="capsule" />
 		</div>
-		<EmptyState v-else>
+		<EmptyState
+			v-else
+			kind="capsule"
+			:hint="t('Write a letter, add photos, pick a day. Chronos keeps it locked until then.')"
+			:actionLabel="t('Create your first capsule')"
+			@action="showForm = true">
 			<span>{{ t('No capsules yet. A capsule is a letter to the future.') }}</span>
 		</EmptyState>
 
@@ -164,7 +169,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<div v-if="store.incoming.length" class="chronos-capsule-grid">
 			<CapsuleCard v-for="capsule in store.incoming" :key="capsule.id" :capsule="capsule" />
 		</div>
-		<EmptyState v-else>
+		<EmptyState v-else kind="photos">
 			<span>{{ t('Nothing has been sent to you yet.') }}</span>
 		</EmptyState>
 	</section>

@@ -12,7 +12,60 @@ namespace OCA\Chronos\Tests\Unit;
 use OCA\Chronos\Crypto\SecretStream;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * A stream that hands out at most 8 KiB per fread(), like Nextcloud file streams.
+ */
+class ShortReadStream {
+	public static string $data = '';
+	/** @var resource|null */
+	public $context;
+	private int $pos = 0;
+
+	public function stream_open(string $path, string $mode, int $options, ?string &$opened): bool {
+		$this->pos = 0;
+		return true;
+	}
+
+	public function stream_read(int $count): string|false {
+		$chunk = substr(self::$data, $this->pos, min($count, 8192));
+		$this->pos += strlen($chunk);
+		return $chunk;
+	}
+
+	public function stream_eof(): bool {
+		return $this->pos >= strlen(self::$data);
+	}
+
+	/** @return array<string, int> */
+	public function stream_stat(): array {
+		return [];
+	}
+}
+
 class SecretStreamTest extends TestCase {
+	public function testStreamsThatReturnShortReadsRoundtrip(): void {
+		if (!in_array('chrshort', stream_get_wrappers(), true)) {
+			stream_wrapper_register('chrshort', ShortReadStream::class);
+		}
+		$plaintext = random_bytes(300000);
+		$key = random_bytes(SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES);
+
+		ShortReadStream::$data = $plaintext;
+		$in = fopen('chrshort://source', 'rb');
+		$cipher = fopen('php://temp', 'w+b');
+		SecretStream::encryptStream($in, $cipher, $key);
+		$size = ftell($cipher);
+		// one full block: header + one chunk + tag overhead, not 37 tiny chunks
+		self::assertSame(4 + SecretStream::HEADER_BYTES + 300000 + SecretStream::ABYTES, $size);
+
+		ShortReadStream::$data = (string)stream_get_contents($cipher, -1, 0);
+		$in2 = fopen('chrshort://vault', 'rb');
+		$out = fopen('php://temp', 'w+b');
+		SecretStream::decryptStream($in2, $out, $key);
+		rewind($out);
+		self::assertSame($plaintext, stream_get_contents($out));
+	}
+
 	private function roundtrip(string $plaintext): string {
 		$key = random_bytes(SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES);
 		$in = fopen('php://temp', 'w+b');

@@ -12,12 +12,17 @@ namespace OCA\Chronos\Controller;
 use OCA\Chronos\BackgroundJob\RenderJob;
 use OCA\Chronos\Db\Project;
 use OCA\Chronos\Db\ProjectMapper;
+use OCA\Chronos\Music\MusicLibrary;
+use OCA\Chronos\Music\UserMusic;
 use OCA\Chronos\Service\StoryboardService;
+use OCA\Chronos\Storyboard\StoryboardSanitizer;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use OCP\Files\File;
+use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -28,6 +33,9 @@ use OCP\IUserSession;
  * leaves the server, and the result is exactly what the browser preview plays.
  */
 class ProjectController extends OCSController {
+	private const MAX_STORYBOARD_BYTES = 524288;
+	private const MAX_PARAMS_BYTES = 16384;
+
 	public function __construct(
 		string $appName,
 		IRequest $request,
@@ -36,6 +44,10 @@ class ProjectController extends OCSController {
 		private StoryboardService $storyboards,
 		private IJobList $jobList,
 		private ITimeFactory $time,
+		private StoryboardSanitizer $sanitizer,
+		private IRootFolder $rootFolder,
+		private MusicLibrary $music,
+		private UserMusic $userMusic,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -93,6 +105,15 @@ class ProjectController extends OCSController {
 		return new DataResponse($this->owned($id)->toClientArray());
 	}
 
+	/**
+	 * Saves what the film editor changed (PUT, PATCH for older clients).
+	 *
+	 * A film storyboard is never stored as sent: it is rebuilt by the
+	 * StoryboardSanitizer, which keeps canvas, style and grade from the stored
+	 * project, checks that every file id belongs to a file the user can open and
+	 * validates the result. Saving an edit puts a finished project back to
+	 * "draft", the old render no longer matches.
+	 */
 	#[NoAdminRequired]
 	public function update(
 		int $id,
@@ -102,20 +123,59 @@ class ProjectController extends OCSController {
 		?string $format = null,
 	): DataResponse {
 		$project = $this->owned($id);
-		if (in_array($project->getStatus(), ['rendering'], true)) {
+		if (in_array($project->getStatus(), ['queued', 'rendering'], true)) {
 			return new DataResponse(['error' => 'Project is rendering'], 409);
 		}
+		if ($title !== null) {
+			$title = trim($title);
+			if ($title === '' || mb_strlen($title) > 200) {
+				return new DataResponse(['error' => 'The title must have 1 to 200 characters'], 400);
+			}
+		}
+		if ($params !== null && strlen((string)json_encode($params)) > self::MAX_PARAMS_BYTES) {
+			return new DataResponse(['error' => 'The settings are too large'], 413);
+		}
+
+		$edited = false;
+		if ($storyboard !== null && $storyboard !== []) {
+			if ($project->getType() !== 'film') {
+				return new DataResponse(['error' => 'Only films can be edited'], 400);
+			}
+			if (strlen((string)json_encode($storyboard)) > self::MAX_STORYBOARD_BYTES) {
+				return new DataResponse(['error' => 'The storyboard is too large'], 413);
+			}
+			$current = $project->getStoryboard() ?? [];
+			$uid = $this->userId();
+			$folder = $this->rootFolder->getUserFolder($uid);
+			try {
+				$clean = $this->sanitizer->sanitize(
+					$storyboard,
+					$current,
+					static fn (int $fileId): bool => $folder->getFirstNodeById($fileId) instanceof File,
+					fn (string $trackId): bool => UserMusic::isUserTrack($trackId)
+						? $this->userMusic->find($uid, $trackId) !== null
+						: $this->music->find($trackId) !== null,
+				);
+			} catch (\InvalidArgumentException $e) {
+				return new DataResponse(['error' => $e->getMessage()], 400);
+			}
+			$project->setStoryboard($clean);
+			$edited = true;
+		}
+
 		if ($title !== null) {
 			$project->setTitle($title);
 		}
 		if ($params !== null) {
 			$project->setParams($params);
 		}
-		if ($storyboard !== null && $storyboard !== []) {
-			$project->setStoryboard($storyboard);
-		}
 		if ($format !== null) {
 			$project->setOutputFormat(in_array($format, ['mp4', 'webm', 'gif'], true) ? $format : 'mp4');
+		}
+		if ($edited && in_array($project->getStatus(), ['done', 'failed'], true)) {
+			$project->setStatus('draft');
+			$project->setProgress(0);
+			$project->setError(null);
 		}
 		$project->setUpdatedAt($this->time->getTime());
 		$project = $this->projects->update($project);

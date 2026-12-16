@@ -148,7 +148,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					</button>
 				</article>
 			</div>
-			<EmptyState v-else>
+			<EmptyState
+				v-else
+				kind="timelapse"
+				:hint="t('Choose a person or a folder and Chronos lines the photos up, one frame per month.')"
+				:actionLabel="t('Make the first timelapse')"
+				@action="scrollToForm">
 				<span>{{ t('No saved timelapses yet.') }}</span>
 			</EmptyState>
 		</section>
@@ -163,6 +168,7 @@ import EmptyState from '@/components/EmptyState.vue'
 import TimelapsePlayer from '@/components/TimelapsePlayer.vue'
 import { api, fileUrl } from '@/api/client'
 import { projectStatusLabel } from '@/composables/projectStatus'
+import { useReducedMotion } from '@/composables/useReducedMotion'
 import { n, t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useProjectsStore } from '@/stores/projects'
@@ -231,6 +237,15 @@ function params(): Record<string, unknown> {
 		base.birthdayTs = Math.floor(new Date(form.birthday + 'T00:00:00').getTime() / 1000)
 	}
 	return base
+}
+
+/**
+ * Empty-state call to action: bring the form into view and focus its first field.
+ */
+function scrollToForm(): void {
+	const form = document.querySelector<HTMLElement>('form.chronos-panel')
+	form?.scrollIntoView({ behavior: useReducedMotion().active() ? 'auto' : 'smooth', block: 'start' })
+	form?.querySelector<HTMLElement>('select, input')?.focus({ preventScroll: true })
 }
 
 /**

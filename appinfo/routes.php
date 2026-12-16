@@ -54,6 +54,7 @@ return [
 		['name' => 'project#create', 'url' => '/api/v1/projects', 'verb' => 'POST'],
 		['name' => 'project#show', 'url' => '/api/v1/projects/{id}', 'verb' => 'GET'],
 		['name' => 'project#update', 'url' => '/api/v1/projects/{id}', 'verb' => 'PATCH'],
+		['name' => 'project#update', 'url' => '/api/v1/projects/{id}', 'verb' => 'PUT', 'postfix' => 'put'],
 		['name' => 'project#destroy', 'url' => '/api/v1/projects/{id}', 'verb' => 'DELETE'],
 		['name' => 'project#render', 'url' => '/api/v1/projects/{id}/render', 'verb' => 'POST'],
 		['name' => 'project#progress', 'url' => '/api/v1/projects/{id}/progress', 'verb' => 'GET'],

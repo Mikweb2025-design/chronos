@@ -4,7 +4,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
 	<div
-		class="chronos-ceremony"
+		class="chronos-ceremony chronos-ceremony--unseal"
+		:class="'is-' + phase"
 		role="dialog"
 		aria-modal="true"
 		:aria-label="t('Open the time capsule')"
@@ -36,8 +37,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				v-for="item in fanItems"
 				:key="item.id"
 				ref="cardEls"
-				class="chronos-ceremony__card">
-				{{ item.label }}
+				class="chronos-ceremony__card"
+				:class="{ 'chronos-ceremony__card--photo': item.thumb }">
+				<img
+					v-if="item.thumb"
+					:src="item.thumb"
+					alt=""
+					draggable="false"
+					decoding="async">
+				<span class="chronos-ceremony__card-label">{{ item.label }}</span>
 			</div>
 		</div>
 
@@ -109,7 +117,7 @@ const props = withDefaults(defineProps<{
 	title: string
 	sealedAt: number | null
 	letter: string
-	items: Array<{ id: number | string, name: string, kind: string }>
+	items: Array<{ id: number | string, name: string, kind: string, mime?: string, url?: string, downloadUrl?: string }>
 	hideAdopt?: boolean
 	hideReply?: boolean
 }>(), { hideAdopt: false, hideReply: false })
@@ -133,7 +141,11 @@ const monogram = computed(() => (props.title.trim()[0] ?? '✦').toUpperCase())
 const fanItems = computed(() => [
 	...(props.letter ? [{ id: 'letter', name: t('Letter'), kind: 'letter' }] : []),
 	...props.items.filter((i) => i.kind !== 'letter'),
-].slice(0, 9).map((i) => ({ id: i.id, label: i.kind === 'letter' ? t('Letter') : i.name })))
+].slice(0, 9).map((i) => ({
+	id: i.id,
+	label: i.kind === 'letter' ? t('Letter') : i.name,
+	thumb: 'mime' in i && i.mime?.startsWith('image/') ? (i.url || i.downloadUrl || '') : '',
+})))
 
 const sealedText = computed(() => {
 	if (!props.sealedAt) {

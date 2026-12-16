@@ -34,8 +34,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<div class="chronos-film-controls">
 			<button
 				type="button"
-				class="chronos-button"
+				class="chronos-button chronos-film-controls__play"
 				:aria-label="playing ? t('Pause') : t('Play')"
+				:title="t('Play / pause (space)')"
 				@click="toggle">
 				<svg
 					v-if="!playing"
@@ -54,31 +55,61 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<span>{{ playing ? t('Pause') : t('Play') }}</span>
 			</button>
 
-			<label class="chronos-sr-only" for="chronos-seek">{{ t('Position in the film') }}</label>
-			<input
-				id="chronos-seek"
-				type="range"
-				min="0"
-				:max="durationMs"
-				step="50"
-				:value="currentMs"
-				:aria-valuetext="timeLabel"
-				@input="seek(Number(($event.target as HTMLInputElement).value))">
-
-			<span class="chronos-status">{{ timeLabel }}</span>
+			<span class="chronos-film-time" aria-hidden="true">{{ format(currentMs) }}</span>
+			<div class="chronos-scrubber">
+				<div class="chronos-scrubber__ticks" aria-hidden="true">
+					<span
+						v-for="tick in clipTicks"
+						:key="'c' + tick.ms"
+						class="chronos-scrubber__tick"
+						:style="{ left: tick.pct + '%' }" />
+					<span
+						v-for="tick in chapterTicks"
+						:key="'h' + tick.ms"
+						class="chronos-scrubber__tick chronos-scrubber__tick--chapter"
+						:title="tick.text"
+						:style="{ left: tick.pct + '%' }" />
+				</div>
+				<label class="chronos-sr-only" for="chronos-seek">{{ t('Position in the film') }}</label>
+				<input
+					id="chronos-seek"
+					type="range"
+					min="0"
+					:max="durationMs"
+					step="50"
+					:value="currentMs"
+					:style="{ '--chronos-progress': progressPct + '%' }"
+					:aria-valuetext="timeLabel"
+					@input="seek(Number(($event.target as HTMLInputElement).value))">
+			</div>
+			<span class="chronos-film-time" aria-hidden="true">{{ format(durationMs) }}</span>
 
 			<button
 				v-if="track"
 				type="button"
 				class="chronos-button chronos-button--ghost"
 				:aria-pressed="soundOn"
+				:title="t('Sound (M)')"
 				@click="toggleSound">
 				{{ soundOn ? t('Sound on') : t('Sound off') }}
 			</button>
+			<button
+				v-if="canFullscreen"
+				type="button"
+				class="chronos-button chronos-button--ghost"
+				:aria-pressed="fullscreen"
+				:title="t('Fullscreen (F)')"
+				@click="toggleFullscreen">
+				{{ fullscreen ? t('Exit fullscreen') : t('Fullscreen') }}
+			</button>
 			<span v-if="reduced.active()" class="chronos-chip">{{ t('Reduced motion') }}</span>
 		</div>
+		<p class="chronos-sr-only" aria-live="polite">
+			{{ playing ? '' : timeLabel }}
+		</p>
 		<p class="chronos-hint">
 			{{ t('This is the same storyboard the server renders: what you see here is what the film becomes.') }}
+			<span class="chronos-film-keys">{{ t('Keys: space play, arrows seek, F fullscreen, M sound.') }}</span>
 		</p>
 	</div>
 </template>
@@ -93,7 +124,7 @@ import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { FilmCompositor } from '@/webgl/Compositor'
 
-const props = withDefaults(defineProps<{ storyboard: Storyboard, autoplay?: boolean }>(), { autoplay: false })
+const props = withDefaults(defineProps<{ storyboard: Storyboard, autoplay?: boolean, preserveTime?: boolean }>(), { autoplay: false, preserveTime: false })
 const app = useAppStore()
 const reduced = useReducedMotion()
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -101,6 +132,8 @@ const stage = ref<HTMLElement | null>(null)
 const playing = ref(false)
 const currentMs = ref(0)
 const soundOn = ref(false)
+const fullscreen = ref(false)
+const canFullscreen = typeof document !== 'undefined' && document.fullscreenEnabled === true
 let compositor: FilmCompositor | null = null
 let audio: HTMLAudioElement | null = null
 
@@ -123,6 +156,20 @@ const track = computed(() => {
 		return null
 	}
 	return app.tracks.find((item) => item.id === id) ?? null
+})
+
+const progressPct = computed(() => (durationMs.value > 0 ? Math.min(100, (currentMs.value / durationMs.value) * 100) : 0))
+
+const clipTicks = computed(() => {
+	const total = durationMs.value
+	return total > 0 ? props.storyboard.clips.slice(1).map((clip) => ({ ms: clip.startMs, pct: (clip.startMs / total) * 100 })) : []
+})
+
+const chapterTicks = computed(() => {
+	const total = durationMs.value
+	return total > 0
+		? props.storyboard.overlays.filter((overlay) => overlay.type === 'chapter').map((overlay) => ({ ms: overlay.startMs, text: overlay.text, pct: Math.min(100, (overlay.startMs / total) * 100) }))
+		: []
 })
 
 const timeLabel = computed(() => `${format(currentMs.value)} / ${format(durationMs.value)}`)
@@ -186,16 +233,57 @@ function seek(ms: number): void {
  * @param event
  */
 function onKeydown(event: KeyboardEvent): void {
-	if (event.key === ' ' || event.key === 'Enter') {
+	if (event.altKey || event.ctrlKey || event.metaKey) {
+		return
+	}
+	const key = event.key.toLowerCase()
+	if (key === ' ' || key === 'k' || key === 'enter') {
 		event.preventDefault()
 		toggle()
-	} else if (event.key === 'ArrowRight') {
+	} else if (key === 'arrowright' || key === 'l') {
 		event.preventDefault()
-		seek(currentMs.value + 1000)
-	} else if (event.key === 'ArrowLeft') {
+		seek(currentMs.value + (event.shiftKey ? 5000 : 1000))
+	} else if (key === 'arrowleft' || key === 'j') {
 		event.preventDefault()
-		seek(currentMs.value - 1000)
+		seek(currentMs.value - (event.shiftKey ? 5000 : 1000))
+	} else if (key === 'home') {
+		event.preventDefault()
+		seek(0)
+	} else if (key === 'end') {
+		event.preventDefault()
+		seek(durationMs.value)
+	} else if (key === 'f') {
+		event.preventDefault()
+		void toggleFullscreen()
+	} else if (key === 'm' && track.value) {
+		event.preventDefault()
+		toggleSound()
 	}
+}
+
+/**
+ *
+ */
+async function toggleFullscreen(): Promise<void> {
+	if (!stage.value) {
+		return
+	}
+	try {
+		if (document.fullscreenElement) {
+			await document.exitFullscreen()
+		} else {
+			await stage.value.requestFullscreen()
+		}
+	} catch {
+		// fullscreen can be blocked by the browser: nothing to do
+	}
+}
+
+/**
+ *
+ */
+function onFullscreenChange(): void {
+	fullscreen.value = document.fullscreenElement === stage.value
 }
 
 /**
@@ -242,10 +330,14 @@ function syncAudio(play: boolean): void {
 
 watch(() => props.storyboard, (storyboard) => {
 	if (compositor && storyboard) {
+		const resume = props.preserveTime ? Math.min(currentMs.value, durationMs.value) : 0
 		pause()
-		currentMs.value = 0
+		currentMs.value = resume
 		compositor.setStoryboard(storyboard)
 		compositor.setReducedMotion(reduced.active())
+		if (resume > 0) {
+			compositor.setTime(resume)
+		}
 		if (props.autoplay && !reduced.active()) {
 			toggle()
 		}
@@ -268,9 +360,11 @@ onMounted(() => {
 		},
 	})
 	compositor.setStoryboard(props.storyboard)
+	document.addEventListener('fullscreenchange', onFullscreenChange)
 })
 
 onBeforeUnmount(() => {
+	document.removeEventListener('fullscreenchange', onFullscreenChange)
 	pause()
 	compositor?.destroy()
 	compositor = null
@@ -280,5 +374,5 @@ onBeforeUnmount(() => {
 	}
 })
 
-defineExpose({ toggle, seek })
+defineExpose({ toggle, seek, pause })
 </script>

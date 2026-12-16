@@ -127,7 +127,7 @@ export const api = {
 	},
 
 	async updateProject(id: number, payload: Record<string, unknown>): Promise<Project> {
-		return unwrap(await client.patch(base('/projects/' + id), payload))
+		return unwrap(await client.put(base('/projects/' + id), payload))
 	},
 
 	async deleteProject(id: number): Promise<{ deleted: boolean }> {
