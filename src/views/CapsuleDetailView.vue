@@ -202,6 +202,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				</aside>
 			</div>
 
+			<ContributeCard v-if="detail.editable" :capsuleId="id" @changed="load" />
+
 			<section class="chronos-section">
 				<div class="chronos-section__head">
 					<h2>{{ t('Contents') }}</h2>
@@ -262,6 +264,7 @@ import type { CapsuleDetail, CapsuleItem } from '@/types'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import ContributeCard from '@/components/ContributeCard.vue'
 import CountdownClock from '@/components/CountdownClock.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import SealCeremony from '@/components/SealCeremony.vue'

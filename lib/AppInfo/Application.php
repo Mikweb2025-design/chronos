@@ -12,6 +12,7 @@ namespace OCA\Chronos\AppInfo;
 use OCA\Chronos\Middleware\ExceptionMiddleware;
 use OCA\Chronos\Activity\Provider as ActivityProvider;
 use OCA\Chronos\Capabilities;
+use OCA\Chronos\Listener\ContributionTrashListener;
 use OCA\Chronos\Listener\NodeDeletedListener;
 use OCA\Chronos\Listener\NodeWrittenListener;
 use OCA\Chronos\Listener\UserDeletedListener;
@@ -48,6 +49,8 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(NodeWrittenEvent::class, NodeWrittenListener::class);
 		$context->registerEventListener(NodeDeletedEvent::class, NodeDeletedListener::class);
 		$context->registerEventListener(UserDeletedEvent::class, UserDeletedListener::class);
+		// Files_Trashbin is optional; the event name is just a string until it is dispatched.
+		$context->registerEventListener('OCA\\Files_Trashbin\\Events\\MoveToTrashEvent', ContributionTrashListener::class);
 	}
 
 	public function boot(IBootContext $context): void {

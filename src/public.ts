@@ -5,6 +5,7 @@
 
 import { createApp } from 'vue'
 import PublicApp from './PublicApp.vue'
+import ContributeView from './views/ContributeView.vue'
 import frauncesUrl from '../fonts/Fraunces-SemiBold.woff2?url'
 
 import './styles/main.css'
@@ -29,8 +30,15 @@ async function loadFont(): Promise<void> {
 	}
 }
 
+// "Collect memories": the contributor page has its own mount point and no
+// capsule payload; everything else is the capsule link page below.
+const contribute = document.getElementById('chronos-contribute')
 const container = document.getElementById('chronos-public')
-if (container) {
+if (contribute) {
+	document.body.classList.add('chronos-body', 'chronos-body--contribute')
+	void loadFont()
+	createApp(ContributeView).mount(contribute)
+} else if (container) {
 	document.body.classList.add('chronos-body', 'chronos-body--public')
 	void loadFont()
 	createApp(PublicApp).mount(container)

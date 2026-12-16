@@ -15,6 +15,9 @@ return [
 		['name' => 'page#capsules', 'url' => '/capsules', 'verb' => 'GET'],
 		['name' => 'publicCapsule#page', 'url' => '/s/{token}', 'verb' => 'GET'],
 		['name' => 'publicCapsule#downloadFile', 'url' => '/s/{token}/items/{itemId}', 'verb' => 'GET'],
+		['name' => 'publicContribute#page', 'url' => '/contribute/{token}', 'verb' => 'GET'],
+		['name' => 'publicContribute#submit', 'url' => '/contribute/{token}', 'verb' => 'POST'],
+		['name' => 'contribution#photo', 'url' => '/contributions/{id}/{contribId}/{index}', 'verb' => 'GET', 'requirements' => ['id' => '\d+', 'contribId' => '\d+', 'index' => '\d+']],
 		['name' => 'capsule#downloadFile', 'url' => '/download/{id}/{itemId}', 'verb' => 'GET'],
 		['name' => 'stream#frame', 'url' => '/api/stream/{fileId}/frame', 'verb' => 'GET'],
 		['name' => 'stream#file', 'url' => '/api/stream/{fileId}', 'verb' => 'GET'],
@@ -74,6 +77,13 @@ return [
 		['name' => 'capsule#adopt', 'url' => '/api/v1/capsules/{id}/adopt', 'verb' => 'POST'],
 		['name' => 'capsule#createLink', 'url' => '/api/v1/capsules/{id}/link', 'verb' => 'POST'],
 		['name' => 'capsule#revokeLink', 'url' => '/api/v1/capsules/{id}/link/{recipientId}', 'verb' => 'DELETE'],
+
+		// Collect memories (owner side)
+		['name' => 'contribution#status', 'url' => '/api/v1/capsules/{id}/contribute', 'verb' => 'GET'],
+		['name' => 'contribution#enable', 'url' => '/api/v1/capsules/{id}/contribute', 'verb' => 'POST'],
+		['name' => 'contribution#disable', 'url' => '/api/v1/capsules/{id}/contribute', 'verb' => 'DELETE'],
+		['name' => 'contribution#approve', 'url' => '/api/v1/capsules/{id}/contributions/{contribId}/approve', 'verb' => 'POST'],
+		['name' => 'contribution#reject', 'url' => '/api/v1/capsules/{id}/contributions/{contribId}/reject', 'verb' => 'POST'],
 
 		// Public capsule access (token based, no session required)
 		['name' => 'publicCapsule#info', 'url' => '/api/v1/public/{token}', 'verb' => 'GET'],

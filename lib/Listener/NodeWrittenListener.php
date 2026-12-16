@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Chronos\Listener;
 
+use OCA\Chronos\Service\ContributionStorage;
 use OCA\Chronos\Service\MediaIndexService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -38,6 +39,11 @@ class NodeWrittenListener implements IEventListener {
 			return;
 		}
 		try {
+			// Photos sent in by contributors wait here for review: they are not
+			// the owner's own memories and must not enter the media index.
+			if (str_contains($node->getPath(), '/files/' . ContributionStorage::BASE . '/')) {
+				return;
+			}
 			$owner = $node->getOwner();
 			if ($owner === null) {
 				return;
