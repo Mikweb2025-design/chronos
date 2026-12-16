@@ -80,6 +80,21 @@ class ProjectMapper extends QBMapper {
 		}
 	}
 
+	/**
+	 * Renders waiting or running right now, over all users. The year film job
+	 * starts nothing while this is above zero, so it never adds a second render.
+	 */
+	public function countActive(): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->count('id'))
+			->from($this->tableName)
+			->where($qb->expr()->in('status', $qb->createNamedParameter(['queued', 'rendering'], IQueryBuilder::PARAM_STR_ARRAY)));
+		$result = $qb->executeQuery();
+		$count = (int)$result->fetchOne();
+		$result->closeCursor();
+		return $count;
+	}
+
 	public function deleteByUser(string $userId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->tableName)

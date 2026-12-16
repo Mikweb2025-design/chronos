@@ -40,11 +40,13 @@ Alles bleibt auf dem eigenen Server. Keine externen Dienste, kein CDN, keine Ges
 	<background-jobs>
 		<job>OCA\Chronos\BackgroundJob\UnlockJob</job>
 		<job>OCA\Chronos\BackgroundJob\IndexJob</job>
+		<job>OCA\Chronos\BackgroundJob\YearFilmJob</job>
 	</background-jobs>
 	<commands>
 		<command>OCA\Chronos\Command\VerifyCapsules</command>
 		<command>OCA\Chronos\Command\Index</command>
 		<command>OCA\Chronos\Command\Render</command>
+		<command>OCA\Chronos\Command\YearFilm</command>
 	</commands>
 	<settings>
 		<admin>OCA\Chronos\Settings\Admin</admin>

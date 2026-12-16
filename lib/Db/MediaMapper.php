@@ -71,6 +71,27 @@ class MediaMapper extends QBMapper {
 	}
 
 	/**
+	 * Indexed photos and videos of one user taken inside [from, to] (UTC seconds),
+	 * not counting what lives under $excludeFolder (the folder Chronos writes its films to).
+	 */
+	public function countInRange(string $userId, int $from, int $to, ?string $excludeFolder = null): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->count('id'))
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->gte('taken_at', $qb->createNamedParameter($from, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->lte('taken_at', $qb->createNamedParameter($to, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->in('kind', $qb->createNamedParameter(['image', 'video'], IQueryBuilder::PARAM_STR_ARRAY)));
+		if ($excludeFolder !== null && $excludeFolder !== '') {
+			$qb->andWhere($qb->expr()->notLike('path', $qb->createNamedParameter($qb->escapeLikeParameter('/' . trim($excludeFolder, '/')) . '/%')));
+		}
+		$result = $qb->executeQuery();
+		$count = (int)$result->fetchOne();
+		$result->closeCursor();
+		return $count;
+	}
+
+	/**
 	 * Compact map for incremental indexing: fileId => ['etag', 'mtime', 'favorite'].
 	 *
 	 * @return array<int, array{etag: string, mtime: int, favorite: bool}>

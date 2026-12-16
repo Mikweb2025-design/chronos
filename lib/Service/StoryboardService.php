@@ -53,6 +53,7 @@ class StoryboardService {
 		private TimelapsePlanner $timelapsePlanner,
 		private ITimeFactory $time,
 		private IL10N $l10n,
+		private SettingsService $settings,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -292,13 +293,19 @@ class StoryboardService {
 			return $this->mediaMapper->findNear($userId, $lat, $lon, (float)($params['radiusKm'] ?? 25), self::MAX_CANDIDATES);
 		}
 
-		return $this->mediaMapper->findCandidates($userId, [
+		$found = $this->mediaMapper->findCandidates($userId, [
 			'from' => $range['from'],
 			'to' => $range['to'] === PHP_INT_MAX ? null : $range['to'],
 			'folder' => $template === 'album' || $template === 'folder' ? (string)($params['folder'] ?? '') : null,
 			'kinds' => ['image', 'video'],
 			'limit' => self::MAX_CANDIDATES,
 		]);
+		if ($template !== 'year' && $template !== 'range') {
+			return $found;
+		}
+		// a film of the year must not contain the films Chronos rendered earlier
+		$films = '/' . trim($this->settings->getFilmFolder(), '/') . '/';
+		return array_values(array_filter($found, static fn (Media $m): bool => !str_starts_with('/' . ltrim($m->getPath(), '/'), $films)));
 	}
 
 	/**

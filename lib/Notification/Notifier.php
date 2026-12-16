@@ -25,6 +25,7 @@ class Notifier implements INotifier {
 	public const SUBJECT_INCOMING = 'capsule_incoming';
 	public const SUBJECT_OPENED = 'capsule_opened';
 	public const SUBJECT_CONTRIBUTION = 'contribution_received';
+	public const SUBJECT_YEAR_FILM = 'year_film';
 
 	public function __construct(
 		private IFactory $l10nFactory,
@@ -70,11 +71,27 @@ class Notifier implements INotifier {
 				$notification->setParsedMessage($l->t('Someone left a memory. Review it in the capsule before you seal it.'));
 				$link = $this->urlGenerator->linkToRouteAbsolute('chronos.page.capsules') . '#/capsules/' . (int)($params['id'] ?? 0);
 				break;
+			case self::SUBJECT_YEAR_FILM:
+				$year = (int)($params['year'] ?? 0);
+				$state = (string)($params['state'] ?? 'ready');
+				if ($state === 'failed') {
+					$notification->setParsedSubject($l->t('Your %s film could not be rendered', [(string)$year]));
+					$notification->setParsedMessage($l->t('Open it in Chronos to try again.'));
+				} elseif ($state === 'preview') {
+					$notification->setParsedSubject($l->t('Your %s film is ready to preview', [(string)$year]));
+					$notification->setParsedMessage($l->t('This server cannot render videos, but you can watch the film in Chronos.'));
+				} else {
+					$notification->setParsedSubject($l->t('Your %s film is ready', [(string)$year]));
+					$notification->setParsedMessage($l->t('Chronos made your year in review. Watch it, change it or share it.'));
+				}
+				$link = $this->urlGenerator->linkToRouteAbsolute('chronos.page.films') . '#/films?project=' . (int)($params['projectId'] ?? 0);
+				break;
 			default:
 				throw new UnknownNotificationException();
 		}
 
-		$notification->setIcon($this->urlGenerator->imagePath(Application::APP_ID, 'app.svg'));
+		// the notifications app only accepts an absolute URL here
+		$notification->setIcon($this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(Application::APP_ID, 'app.svg')));
 		$notification->setLink($link);
 		return $notification;
 	}

@@ -189,6 +189,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		</article>
 	</section>
 
+	<YearFilmCard />
+
 	<section v-if="recent.length" class="chronos-section">
 		<div class="chronos-section__head">
 			<h2>{{ t('Recent capsules') }}</h2>
@@ -210,6 +212,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import CapsuleCard from '@/components/CapsuleCard.vue'
 import HeroReel from '@/components/HeroReel.vue'
+import YearFilmCard from '@/components/YearFilmCard.vue'
 import { api, frameUrl } from '@/api/client'
 import { n, t } from '@/i18n'
 import { useAppStore } from '@/stores/app'

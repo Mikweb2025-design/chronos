@@ -15,6 +15,7 @@ use OCA\Chronos\Db\ContributionLinkMapper;
 use OCA\Chronos\Db\ContributionMapper;
 use OCA\Chronos\Service\ContributionStorage;
 use OCA\Chronos\Service\MediaIndexService;
+use OCA\Chronos\Service\YearFilmService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\User\Events\UserDeletedEvent;
@@ -35,6 +36,7 @@ class UserDeletedListener implements IEventListener {
 		private ContributionMapper $contributions,
 		private ContributionLinkMapper $contributionLinks,
 		private ContributionStorage $contributionStorage,
+		private YearFilmService $yearFilm,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -48,6 +50,13 @@ class UserDeletedListener implements IEventListener {
 			$this->indexer->reset($userId);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Chronos: Could not clear media index of deleted user: ' . $e->getMessage());
+		}
+
+		// Year film setting, the auto films and their rendered files
+		try {
+			$this->yearFilm->forgetUser($userId);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Chronos: Could not clear the year film data of a deleted user: ' . $e->getMessage());
 		}
 
 		// Pending contributions of the account: rows first (what matters for the

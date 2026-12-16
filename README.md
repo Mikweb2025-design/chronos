@@ -64,6 +64,7 @@ rebuild button.
 occ chronos:index [--user <uid>] [--all]   # metadata index for films
 occ chronos:capsules:verify [--repair]     # integrity check of every vault
 occ chronos:render <projectId>             # render one film/timelapse
+occ chronos:yearfilm [<uid>] [--state]     # automatic year film: run the job now / one user
 ```
 
 ## Privacy
