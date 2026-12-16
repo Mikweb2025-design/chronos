@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.0 — 2026-12-17
+
+- **New: On this day.** The Home page shows a mosaic of what you photographed
+  on this day in earlier years (one big year at a time, at least 3 items per
+  year). Open it for all years side by side, step to the previous or next day
+  and make a film of that day with one click (one film at a time, one per
+  hour). Optional daily notification at a time you choose (off by default, at
+  most one a day, only when there are memories) and days you can hide.
+- **New: share a film.** From a rendered film create a public link that needs
+  no account: expiry (1, 7 or 30 days, or never), optional password, optional
+  view limit, instant revoke and a visit counter. The link serves only that
+  film and is not indexed. Unknown, expired and revoked links look the same, a
+  visit counts when the film starts (so crawlers do not use it up), and a
+  revoked link stops even a stream that is already running. Wrong passwords and
+  page loads are rate limited. At most 20 active links per user; deleting the
+  film or the account deletes its links.
+- Needs a database migration (new table for the links): run `occ upgrade`.
+
 ## 1.3.0 — 2026-12-17
 
 - **New: film editor.** After "Build the film" a thumbnail strip shows every
