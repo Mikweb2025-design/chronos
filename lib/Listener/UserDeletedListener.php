@@ -11,6 +11,9 @@ namespace OCA\Chronos\Listener;
 
 use OCA\Chronos\Db\CapsuleMapper;
 use OCA\Chronos\Db\CapsuleRecipientMapper;
+use OCA\Chronos\Db\ContributionLinkMapper;
+use OCA\Chronos\Db\ContributionMapper;
+use OCA\Chronos\Service\ContributionStorage;
 use OCA\Chronos\Service\MediaIndexService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -29,6 +32,9 @@ class UserDeletedListener implements IEventListener {
 		private MediaIndexService $indexer,
 		private CapsuleRecipientMapper $recipients,
 		private CapsuleMapper $capsules,
+		private ContributionMapper $contributions,
+		private ContributionLinkMapper $contributionLinks,
+		private ContributionStorage $contributionStorage,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -42,6 +48,22 @@ class UserDeletedListener implements IEventListener {
 			$this->indexer->reset($userId);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Chronos: Could not clear media index of deleted user: ' . $e->getMessage());
+		}
+
+		// Pending contributions of the account: rows first (what matters for the
+		// database), then the photos in the owner's storage as far as it still exists.
+		try {
+			$capsuleIds = [];
+			foreach ($this->contributions->findByOwner($userId) as $contribution) {
+				$capsuleIds[(int)$contribution->getCapsuleId()] = true;
+			}
+			$this->contributions->deleteByOwner($userId);
+			$this->contributionLinks->deleteByOwner($userId);
+			foreach (array_keys($capsuleIds) as $capsuleId) {
+				$this->contributionStorage->discardCapsule($userId, $capsuleId);
+			}
+		} catch (\Throwable $e) {
+			$this->logger->warning('Chronos: Could not clear contributions of deleted user: ' . $e->getMessage());
 		}
 
 		foreach ($this->capsules->findByOwner($userId) as $capsule) {

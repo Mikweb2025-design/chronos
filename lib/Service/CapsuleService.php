@@ -17,6 +17,8 @@ use OCA\Chronos\Db\CapsuleItemMapper;
 use OCA\Chronos\Db\CapsuleMapper;
 use OCA\Chronos\Db\CapsuleRecipient;
 use OCA\Chronos\Db\CapsuleRecipientMapper;
+use OCA\Chronos\Db\ContributionLinkMapper;
+use OCA\Chronos\Db\ContributionMapper;
 use OCA\Chronos\Exception\CapsuleNotFoundException;
 use OCA\Chronos\Exception\ForbiddenException;
 use OCA\Chronos\Exception\SealedException;
@@ -53,6 +55,9 @@ class CapsuleService {
 		private IUserManager $userManager,
 		private ITimeFactory $time,
 		private LoggerInterface $logger,
+		private ContributionMapper $contributions,
+		private ContributionLinkMapper $contributionLinks,
+		private ContributionStorage $contributionStorage,
 	) {
 	}
 
@@ -118,6 +123,10 @@ class CapsuleService {
 		$capsule = $this->getOwned($userId, $capsuleId);
 		$this->items->deleteByCapsule($capsuleId);
 		$this->recipients->deleteByCapsule($capsuleId);
+		// Pending contributions (and their photos in the owner's storage) go with the capsule.
+		$this->contributionStorage->discardCapsule($userId, $capsuleId);
+		$this->contributions->deleteByCapsule($capsuleId);
+		$this->contributionLinks->deleteByCapsule($capsuleId);
 		$this->vault->deleteCapsule($capsuleId);
 		$this->capsules->delete($capsule);
 		$this->logger->info('Chronos: Capsule {id} deleted by owner', ['id' => $capsuleId, 'app' => Application::APP_ID]);
@@ -290,6 +299,29 @@ class CapsuleService {
 		return $this->items->insert($item);
 	}
 
+	/**
+	 * Adds a block of text to the end of the capsule's letter (creating the
+	 * letter when there is none). Used when a contributed memory is approved.
+	 */
+	public function appendToLetter(string $userId, int $capsuleId, string $block): CapsuleItem {
+		$capsule = $this->getOwned($userId, $capsuleId);
+		$this->assertDraft($capsule);
+		$existing = null;
+		foreach ($this->items->findByCapsule($capsuleId) as $item) {
+			if ($item->getKind() === CapsuleItem::KIND_LETTER) {
+				$existing = $item;
+				break;
+			}
+		}
+		$current = $existing !== null ? $this->vault->readString($capsule, $existing->getVaultName()) : '';
+		return $this->addContentItem($userId, $capsuleId, [
+			'kind' => CapsuleItem::KIND_LETTER,
+			'name' => $existing?->getName() ?? 'letter.md',
+			'mime' => 'text/markdown',
+			'content' => trim($current) === '' ? $block : rtrim($current) . "\n\n" . $block,
+		]);
+	}
+
 	public function deleteItem(string $userId, int $capsuleId, int $itemId): void {
 		$capsule = $this->getOwned($userId, $capsuleId);
 		$this->assertDraft($capsule);
@@ -345,6 +377,9 @@ class CapsuleService {
 		if ($capsule->getState() !== Capsule::STATE_DRAFT) {
 			throw new SealedException('Capsule is already sealed');
 		}
+		if ($this->contributions->countByCapsule($capsuleId) > 0) {
+			throw new \InvalidArgumentException('Approve or reject the pending memories before sealing the capsule');
+		}
 		$items = $this->items->findByCapsule($capsuleId);
 		if ($items === []) {
 			throw new \InvalidArgumentException('A capsule needs at least one item before it can be sealed');
@@ -369,6 +404,8 @@ class CapsuleService {
 		$capsule->setUpdatedAt($now);
 		$capsule->setVaultPath('vault/c' . $capsuleId);
 		$capsule = $this->capsules->update($capsule);
+		// The contribution link only works while the capsule is a draft.
+		$this->contributionLinks->deleteByCapsule($capsuleId);
 
 		$this->logger->info('Chronos: Capsule {id} sealed until {unlock}', [
 			'id' => $capsuleId,

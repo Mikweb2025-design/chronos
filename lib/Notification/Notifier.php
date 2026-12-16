@@ -24,6 +24,7 @@ class Notifier implements INotifier {
 	public const SUBJECT_UNLOCKED = 'capsule_unlocked';
 	public const SUBJECT_INCOMING = 'capsule_incoming';
 	public const SUBJECT_OPENED = 'capsule_opened';
+	public const SUBJECT_CONTRIBUTION = 'contribution_received';
 
 	public function __construct(
 		private IFactory $l10nFactory,
@@ -63,6 +64,11 @@ class Notifier implements INotifier {
 				$notification->setParsedSubject($l->t('“%s” was opened', [$title]));
 				$notification->setParsedMessage($l->t('Someone opened the capsule you sent.'));
 				$link = $this->urlGenerator->linkToRouteAbsolute('chronos.capsule.show', ['id' => (int)($params['id'] ?? 0)]);
+				break;
+			case self::SUBJECT_CONTRIBUTION:
+				$notification->setParsedSubject($l->t('New memory for “%s”', [$title]));
+				$notification->setParsedMessage($l->t('Someone left a memory. Review it in the capsule before you seal it.'));
+				$link = $this->urlGenerator->linkToRouteAbsolute('chronos.page.capsules') . '#/capsules/' . (int)($params['id'] ?? 0);
 				break;
 			default:
 				throw new UnknownNotificationException();
