@@ -5,7 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
 	<div
 		ref="stageEl"
-		class="chronos-ceremony"
+		class="chronos-ceremony chronos-ceremony--seal"
+		:class="{ 'is-final': phase === 'caption' || phase === 'done' }"
 		role="dialog"
 		aria-modal="true"
 		:aria-label="t('Sealing the capsule')"
@@ -15,6 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		</p>
 
 		<div ref="capsuleEl" class="chronos-ceremony__capsule" aria-hidden="true">
+			<span class="chronos-ceremony__halo" />
 			<div ref="lidEl" class="chronos-ceremony__lid chronos-ceremony__lid--open" />
 			<div class="chronos-ceremony__body" />
 			<div ref="waxEl" class="chronos-ceremony__seal chronos-ceremony__seal--drop">

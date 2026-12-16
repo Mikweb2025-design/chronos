@@ -38,9 +38,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					<div v-if="detail.capsule.state === 'sealed'" class="chronos-seal-stage">
 						<SealStage :label="t('Sealed capsule')" :title="detail.capsule.title" :soon="unlockSoon" />
 					</div>
-					<div v-else-if="detail.capsule.state === 'broken'" class="chronos-alert" role="alert">
-						{{ t('The seal of this capsule was broken by its creator before the unlock date.') }}
+					<div v-else-if="detail.capsule.state === 'broken'" class="chronos-broken-banner" role="alert">
+						<BrokenSeal class="chronos-broken-banner__seal" />
+						<p>{{ t('The seal of this capsule was broken by its creator before the unlock date.') }}</p>
 					</div>
+					<CapsuleMosaic
+						v-if="coverUrls.length && contentVisible"
+						class="chronos-mosaic--hero"
+						:urls="coverUrls"
+						:label="t('Photos in this capsule')" />
 
 					<p class="chronos-hint">
 						{{ t('Unlocks on %s', { s: unlockText }) }}
@@ -264,6 +270,8 @@ import type { CapsuleDetail, CapsuleItem } from '@/types'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import BrokenSeal from '@/components/BrokenSeal.vue'
+import CapsuleMosaic from '@/components/CapsuleMosaic.vue'
 import ContributeCard from '@/components/ContributeCard.vue'
 import CountdownClock from '@/components/CountdownClock.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -308,6 +316,10 @@ function toLocalInput(date: Date): string {
 
 const items = computed<CapsuleItem[]>(() => detail.value?.items ?? [])
 const media = computed(() => items.value.filter((item) => item.kind !== 'letter'))
+const coverUrls = computed(() => media.value
+	.filter((item) => item.kind === 'file' && item.mime.startsWith('image/') && (item.url || item.downloadUrl))
+	.slice(0, 4)
+	.map((item) => (item.url || item.downloadUrl) as string))
 const links = computed(() => (detail.value?.recipients ?? []).filter((r) => r.token !== null))
 const letter = computed(() => detail.value?.letter?.text ?? items.value.find((i) => i.isLetter && i.text)?.text ?? '')
 const isOwner = computed(() => detail.value?.editable === true || (detail.value?.capsule as { role?: string } | undefined)?.role !== 'recipient')

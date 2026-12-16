@@ -40,7 +40,7 @@ class SecretStream {
 		fwrite($out, self::MAGIC);
 		fwrite($out, $header);
 
-		$chunk = fread($in, self::CHUNK_SIZE);
+		$chunk = self::readFull($in, self::CHUNK_SIZE);
 		if ($chunk === false) {
 			throw new RuntimeException('Cannot read source stream');
 		}
@@ -57,7 +57,7 @@ class SecretStream {
 		}
 
 		while (true) {
-			$next = fread($in, self::CHUNK_SIZE);
+			$next = self::readFull($in, self::CHUNK_SIZE);
 			$final = $next === false || $next === '';
 			$cipher = sodium_crypto_secretstream_xchacha20poly1305_push(
 				$state,
@@ -73,6 +73,32 @@ class SecretStream {
 			}
 			$chunk = $next;
 		}
+	}
+
+	/**
+	 * fread() may return fewer bytes than asked for on wrapped streams (Nextcloud
+	 * file streams hand out 8 KiB at a time). The chunk size is part of the vault
+	 * format, so every chunk must be read in full or the file ends at EOF.
+	 *
+	 * @param resource $in
+	 * @return string|false
+	 */
+	private static function readFull($in, int $length) {
+		$data = '';
+		while (strlen($data) < $length) {
+			$part = fread($in, $length - strlen($data));
+			if ($part === false) {
+				return $data === '' ? false : $data;
+			}
+			if ($part === '') {
+				if (feof($in)) {
+					break;
+				}
+				continue;
+			}
+			$data .= $part;
+		}
+		return $data;
 	}
 
 	/**
@@ -97,7 +123,7 @@ class SecretStream {
 		$readSize = self::CHUNK_SIZE + self::ABYTES;
 
 		while (!feof($in)) {
-			$cipher = fread($in, $readSize);
+			$cipher = self::readFull($in, $readSize);
 			if ($cipher === false || $cipher === '') {
 				break;
 			}

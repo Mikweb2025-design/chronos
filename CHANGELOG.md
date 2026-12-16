@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.3.0 — 2026-12-17
+
+- **New: film editor.** After "Build the film" a thumbnail strip shows every
+  clip. Reorder by drag and drop or with the keyboard (Alt/Shift + arrows, or
+  the move buttons), remove a clip, change its duration (1–15 s), edit the
+  title card, pick or mute the music, undo and redo (Ctrl+Z / Ctrl+Y). The
+  preview follows live, and "Render" renders exactly what you edited. The
+  server rebuilds the storyboard from a whitelist and checks access to every
+  file.
+- **New: year in review.** Switch it on in your personal settings or on the
+  Home page and Chronos makes your year film by itself every year (15
+  December by default, adjustable), renders it in the background and sends a
+  notification. It needs at least 12 photos or videos of that year, makes one
+  film per user per year and never runs two renders at once. "Generate now",
+  "Not this year" and an admin command `occ chronos:yearfilm` are included.
+- **Better player.** Scrubber with clip and chapter ticks, time labels, full
+  screen and keyboard shortcuts (space/k, j/l, arrows, F, M); the timelapse
+  player has speed, loop and a scrubber.
+- **More beautiful.** Opened capsules get a 2×2 photo mosaic cover, a broken
+  seal has its own artwork, empty pages have animated illustrations (still when
+  you prefer reduced motion), the seal and unseal ceremonies read better and
+  the Films form is aligned.
+- **Fix (important): files added to a capsule from Files could fail to
+  decrypt.** Nextcloud streams return at most 8 KiB per read, so a file larger
+  than about 8 KB could be stored with a broken vault ("Vault integrity check
+  failed"). New capsules are fine; a capsule sealed with the old code stays
+  unreadable for those files.
+- Fix: every Chronos notification failed because its icon had a relative URL.
+- Fix: year and range films no longer pick up Chronos' own rendered films.
+- Fix: two preference saves at the same time no longer fail.
+- Deleting an account now removes all of that user's film projects too.
+
 ## 1.2.0 — 2026-12-17
 
 - **New: collect memories.** On a draft capsule you can switch on a public

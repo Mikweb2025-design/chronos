@@ -427,58 +427,19 @@ OC.L10N.register(
         "Your year film is still being made.": "Il film del tuo anno è ancora in preparazione.",
         "Your year in review is on": "Il riepilogo dell’anno è attivo",
         "Your year, made into a film": "Il tuo anno, in un film",
-        "_%n character left_::_%n characters left_": [
-            "%n carattere rimasto",
-            "%n caratteri rimasti"
-        ],
-        "_%n clip_::_%n clips_": [
-            "%n clip",
-            "%n clip"
-        ],
-        "_%n day_::_%n days_": [
-            "%n giorno",
-            "%n giorni"
-        ],
-        "_%n file was copied to %s_::_%n files were copied to %s_": [
-            "%n file è stato copiato in %s",
-            "%n file sono stati copiati in %s"
-        ],
-        "_%n frame was skipped._::_%n frames were skipped._": [
-            "%n fotogramma è stato saltato.",
-            "%n fotogrammi sono stati saltati."
-        ],
-        "_%n frame_::_%n frames_": [
-            "%n fotogramma",
-            "%n fotogrammi"
-        ],
-        "_%n item comes out of the capsule._::_%n items come out of the capsule._": [
-            "%n elemento esce dalla capsula.",
-            "%n elementi escono dalla capsula."
-        ],
-        "_%n item_::_%n items_": [
-            "%n elemento",
-            "%n elementi"
-        ],
-        "_%n memory waiting_::_%n memories waiting_": [
-            "%n ricordo in attesa",
-            "%n ricordi in attesa"
-        ],
-        "_%n photo indexed_::_%n photos indexed_": [
-            "%n foto indicizzata",
-            "%n foto indicizzate"
-        ],
-        "_%n year ago_::_%n years ago_": [
-            "%n anno fa",
-            "%n anni fa"
-        ],
-        "_Use %n folder_::_Use %n folders_": [
-            "Usa %n cartella",
-            "Usa %n cartelle"
-        ],
-        "_You can make one film per hour. Available again in %n minute._::_You can make one film per hour. Available again in %n minutes._": [
-            "Puoi creare un film all’ora. Di nuovo disponibile tra %n minuto.",
-            "Puoi creare un film all’ora. Di nuovo disponibile tra %n minuti."
-        ],
+        "_%n character left_::_%n characters left_": ["%n carattere rimasto", "%n caratteri rimasti"],
+        "_%n clip_::_%n clips_": ["%n clip", "%n clip"],
+        "_%n day_::_%n days_": ["%n giorno", "%n giorni"],
+        "_%n file was copied to %s_::_%n files were copied to %s_": ["%n file è stato copiato in %s", "%n file sono stati copiati in %s"],
+        "_%n frame was skipped._::_%n frames were skipped._": ["%n fotogramma è stato saltato.", "%n fotogrammi sono stati saltati."],
+        "_%n frame_::_%n frames_": ["%n fotogramma", "%n fotogrammi"],
+        "_%n item comes out of the capsule._::_%n items come out of the capsule._": ["%n elemento esce dalla capsula.", "%n elementi escono dalla capsula."],
+        "_%n item_::_%n items_": ["%n elemento", "%n elementi"],
+        "_%n memory waiting_::_%n memories waiting_": ["%n ricordo in attesa", "%n ricordi in attesa"],
+        "_%n photo indexed_::_%n photos indexed_": ["%n foto indicizzata", "%n foto indicizzate"],
+        "_%n year ago_::_%n years ago_": ["%n anno fa", "%n anni fa"],
+        "_Use %n folder_::_Use %n folders_": ["Usa %n cartella", "Usa %n cartelle"],
+        "_You can make one film per hour. Available again in %n minute._::_You can make one film per hour. Available again in %n minutes._": ["Puoi creare un film all’ora. Di nuovo disponibile tra %n minuto.", "Puoi creare un film all’ora. Di nuovo disponibile tra %n minuti."],
         "a special day": "un giorno speciale",
         "available": "disponibile",
         "connected": "collegato",
@@ -498,6 +459,64 @@ OC.L10N.register(
         "“%s” is already in the list.": "“%s” è già nell’elenco.",
         "“%s” is larger than %s and was left out.": "“%s” supera %s ed è stata esclusa.",
         "“%s” is not a photo and was left out.": "“%s” non è una foto ed è stata esclusa.",
-        "“%s” was opened": "«%s» è stata aperta"
+        "“%s” was opened": "«%s» è stata aperta",
+        "A film needs at least one clip": "Un film ha bisogno di almeno un clip",
+        "Build the first film": "Crea il primo film",
+        "Choose a person or a folder and Chronos lines the photos up, one frame per month.": "Scegli una persona o una cartella e Chronos allinea le foto, un fotogramma al mese.",
+        "Chronos finds your photos in Files by itself. Add a few, or pick the folders below, and your memories show up here.": "Chronos trova da solo le tue foto in File. Aggiungine qualcuna o scegli le cartelle qui sotto e i tuoi ricordi compaiono qui.",
+        "Clip %s of %s": "Clip %s di %s",
+        "Clip %s of %s, %s seconds": "Clip %s di %s, %s secondi",
+        "Clip duration %s seconds": "Durata del clip %s secondi",
+        "Clip moved to position %s of %s": "Clip spostato alla posizione %s di %s",
+        "Clip removed, %s left": "Clip rimosso, ne restano %s",
+        "Clips in the film": "Clip nel film",
+        "Create your first capsule": "Crea la tua prima capsula",
+        "Drag the pictures to reorder them, or use the arrow buttons. Click a picture to jump to it in the preview.": "Trascina le immagini per riordinarle o usa i pulsanti freccia. Un clic su un'immagine porta l'anteprima a quel punto.",
+        "Duration of this clip": "Durata di questo clip",
+        "Edit the storyboard": "Modifica lo storyboard",
+        "Exit fullscreen": "Esci dallo schermo intero",
+        "Film editor": "Editor del film",
+        "Fullscreen": "Schermo intero",
+        "Fullscreen (F)": "Schermo intero (F)",
+        "History": "Cronologia",
+        "Keys: space play, arrows seek, F fullscreen, M sound.": "Tasti: spazio riproduci, frecce scorri, F schermo intero, M audio.",
+        "Keys: space play, arrows step, Home and End jump.": "Tasti: spazio riproduci, frecce un fotogramma, Home e Fine saltano.",
+        "Longer by half a second": "Mezzo secondo più lungo",
+        "Loop off": "Ripetizione spenta",
+        "Loop on": "Ripetizione attiva",
+        "Make the first timelapse": "Crea il primo timelapse",
+        "Move earlier": "Sposta prima",
+        "Move later": "Sposta dopo",
+        "Music changed": "Musica cambiata",
+        "Music off": "Musica spenta",
+        "No music (silent)": "Nessuna musica (muto)",
+        "No title card": "Nessun titolo",
+        "Only films can be edited": "Si possono modificare solo i film",
+        "Photos in this capsule": "Foto in questa capsula",
+        "Pick a year or a folder above and build your first film. You can tune every clip before it renders.": "Scegli sopra un anno o una cartella e crea il tuo primo film. Puoi ritoccare ogni clip prima del rendering.",
+        "Play / pause (space)": "Riproduci / pausa (spazio)",
+        "Project is rendering": "Il progetto è in rendering",
+        "Redo": "Ripeti",
+        "Redo (Ctrl+Shift+Z)": "Ripeti (Ctrl+Maiusc+Z)",
+        "Redone": "Ripristinato",
+        "Remove clip": "Rimuovi clip",
+        "Save changes": "Salva le modifiche",
+        "Selected clip": "Clip selezionato",
+        "Shorter by half a second": "Mezzo secondo più corto",
+        "Sound (M)": "Audio (M)",
+        "Speed": "Velocità",
+        "The settings are too large": "Le impostazioni sono troppo grandi",
+        "The storyboard is too large": "Lo storyboard è troppo grande",
+        "The title must have 1 to 200 characters": "Il titolo deve avere da 1 a 200 caratteri",
+        "Title card": "Titolo iniziale",
+        "Title changed": "Titolo modificato",
+        "Undo (Ctrl+Z)": "Annulla (Ctrl+Z)",
+        "Undone": "Annullato",
+        "Unknown file in the film": "File sconosciuto nel film",
+        "Unknown music track": "Brano musicale sconosciuto",
+        "Unsaved changes": "Modifiche non salvate",
+        "Video": "Video",
+        "Write a letter, add photos, pick a day. Chronos keeps it locked until then.": "Scrivi una lettera, aggiungi foto, scegli un giorno. Chronos la tiene chiusa fino ad allora.",
+        "Your story starts here.": "La tua storia inizia qui."
     },
 "nplurals=2; plural=(n != 1);");

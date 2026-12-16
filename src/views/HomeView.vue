@@ -71,6 +71,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		</div>
 	</section>
 
+	<EmptyState
+		v-if="!app.loading && !app.mediaCount && !capsules.all.length"
+		kind="photos"
+		rich
+		:hint="t('Chronos finds your photos in Files by itself. Add a few, or pick the folders below, and your memories show up here.')"
+		:actionLabel="t('Create a time capsule')"
+		to="/capsules">
+		<span>{{ t('Your story starts here.') }}</span>
+	</EmptyState>
+
 	<section v-if="onThisDay.length" class="chronos-section chronos-otd">
 		<div class="chronos-section__head">
 			<h2>{{ t('On this day') }}</h2>
@@ -211,6 +221,7 @@ import type { MediaItem } from '@/types'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import CapsuleCard from '@/components/CapsuleCard.vue'
+import EmptyState from '@/components/EmptyState.vue'
 import HeroReel from '@/components/HeroReel.vue'
 import YearFilmCard from '@/components/YearFilmCard.vue'
 import { api, frameUrl } from '@/api/client'

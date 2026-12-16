@@ -46,23 +46,54 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<span>{{ playing ? t('Pause') : t('Play') }}</span>
 			</button>
 
-			<label class="chronos-sr-only" for="chronos-timelapse-seek">{{ t('Frame') }}</label>
-			<input
-				id="chronos-timelapse-seek"
-				v-model.number="index"
-				class="chronos-timelapse-scrubber"
-				type="range"
-				min="0"
-				:max="Math.max(0, plan.frames.length - 1)"
-				step="1"
-				:aria-valuetext="t('Frame {a} of {b}', { a: index + 1, b: plan.frames.length })"
-				@input="show(Number(($event.target as HTMLInputElement).value))">
+			<span class="chronos-film-time" aria-hidden="true">{{ firstLabel }}</span>
+			<div class="chronos-scrubber">
+				<label class="chronos-sr-only" for="chronos-timelapse-seek">{{ t('Frame') }}</label>
+				<input
+					id="chronos-timelapse-seek"
+					v-model.number="index"
+					class="chronos-timelapse-scrubber"
+					type="range"
+					min="0"
+					:max="Math.max(0, plan.frames.length - 1)"
+					step="1"
+					:style="{ '--chronos-progress': progressPct + '%' }"
+					:aria-valuetext="t('Frame {a} of {b}', { a: index + 1, b: plan.frames.length })"
+					@input="show(Number(($event.target as HTMLInputElement).value))">
+			</div>
+			<span class="chronos-film-time" aria-hidden="true">{{ lastLabel }}</span>
 
 			<span class="chronos-status">{{ index + 1 }} / {{ plan.frames.length }}</span>
+
+			<div class="chronos-field chronos-film-controls__speed">
+				<label class="chronos-sr-only" for="chronos-timelapse-speed">{{ t('Speed') }}</label>
+				<select id="chronos-timelapse-speed" v-model.number="speed" class="chronos-select">
+					<option :value="0.5">
+						0.5×
+					</option>
+					<option :value="1">
+						1×
+					</option>
+					<option :value="2">
+						2×
+					</option>
+					<option :value="4">
+						4×
+					</option>
+				</select>
+			</div>
+			<button
+				type="button"
+				class="chronos-button chronos-button--ghost"
+				:aria-pressed="loop"
+				@click="loop = !loop">
+				{{ loop ? t('Loop on') : t('Loop off') }}
+			</button>
 		</div>
 
 		<p class="chronos-hint">
 			{{ t('Faces are aligned by the eyes; frames with no usable face are skipped.') }}
+			<span class="chronos-film-keys">{{ t('Keys: space play, arrows step, Home and End jump.') }}</span>
 			<span v-if="plan.skipped > 0">{{ n('%n frame was skipped.', '%n frames were skipped.', plan.skipped) }}</span>
 		</p>
 	</div>
@@ -79,9 +110,14 @@ const props = defineProps<{ plan: TimelapsePlan }>()
 const canvas = ref<HTMLCanvasElement | null>(null)
 const index = ref(0)
 const playing = ref(false)
+const speed = ref(1)
+const loop = ref(false)
 let timer: number | undefined
 let previous = 0
 
+const progressPct = computed(() => (props.plan.frames.length > 1 ? (index.value / (props.plan.frames.length - 1)) * 100 : 0))
+const firstLabel = computed(() => props.plan.frames[0]?.label.slice(0, 7) ?? '')
+const lastLabel = computed(() => props.plan.frames[props.plan.frames.length - 1]?.label.slice(0, 7) ?? '')
 const currentFrame = computed(() => props.plan.frames[index.value] ?? null)
 
 const images = new Map<number, HTMLImageElement>()
@@ -177,6 +213,9 @@ function toggle(): void {
 	if (props.plan.frames.length < 2) {
 		return
 	}
+	if (index.value >= props.plan.frames.length - 1) {
+		show(0)
+	}
 	playing.value = true
 	step()
 }
@@ -190,11 +229,16 @@ function step(): void {
 	}
 	const next = index.value + 1
 	if (next >= props.plan.frames.length) {
+		if (loop.value) {
+			show(0)
+			timer = window.setTimeout(step, Math.max(60, props.plan.holdMs / speed.value))
+			return
+		}
 		pause()
 		return
 	}
 	show(next)
-	timer = window.setTimeout(step, Math.max(120, props.plan.holdMs))
+	timer = window.setTimeout(step, Math.max(60, props.plan.holdMs / speed.value))
 }
 
 /**
@@ -222,6 +266,12 @@ function onKeydown(event: KeyboardEvent): void {
 	} else if (event.key === 'ArrowLeft') {
 		event.preventDefault()
 		show(index.value - 1)
+	} else if (event.key === 'Home') {
+		event.preventDefault()
+		show(0)
+	} else if (event.key === 'End') {
+		event.preventDefault()
+		show(props.plan.frames.length - 1)
 	}
 }
 

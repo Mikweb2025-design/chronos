@@ -57,6 +57,18 @@ export const useProjectsStore = defineStore('projects', () => {
 	}
 
 	/**
+	 * Saves an edited film (storyboard, title).
+	 *
+	 * @param id project id
+	 * @param payload fields to change
+	 */
+	async function update(id: number, payload: Record<string, unknown>): Promise<Project> {
+		const project = await api.updateProject(id, payload)
+		upsert(project)
+		return project
+	}
+
+	/**
 	 *
 	 * @param id
 	 */
@@ -88,5 +100,5 @@ export const useProjectsStore = defineStore('projects', () => {
 		}
 	}
 
-	return { projects, films, timelapses, loading, error, load, create, show, render, remove, upsert }
+	return { projects, films, timelapses, loading, error, load, create, show, update, render, remove, upsert }
 })

@@ -2585,3 +2585,1068 @@ a.chronos-card:focus-visible {
 		--chronos-line-strong: color-mix(in srgb, var(--color-main-text) 70%, transparent);
 	}
 }
+
+/* =====================================================================
+ * 1.3 - film editor, player scrubber, form grid
+ * ===================================================================== */
+
+/* Films form: every field starts at the top of its cell, so the label rows
+ * line up even when one field is taller. The music tip sits under the grid. */
+.chronos-app .chronos-form {
+	align-items: start;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.chronos-app .chronos-form .chronos-field {
+	min-width: 0;
+}
+
+.chronos-app .chronos-form .chronos-select,
+.chronos-app .chronos-form .chronos-input {
+	width: 100%;
+}
+
+.chronos-form__hint {
+	margin-top: 12px;
+}
+
+/* ---------- player: scrubber with ticks, time labels, fullscreen ---------- */
+.chronos-app .chronos-film-controls {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding-top: 12px;
+}
+
+.chronos-film-time {
+	font-variant-numeric: tabular-nums;
+	font-size: 0.85rem;
+	color: var(--color-text-maxcontrast);
+	min-width: 2.6em;
+	text-align: center;
+}
+
+.chronos-scrubber {
+	position: relative;
+	flex: 1 1 200px;
+	min-width: 140px;
+	height: 32px;
+	display: flex;
+	align-items: center;
+}
+
+.chronos-scrubber__ticks {
+	position: absolute;
+	inset: 0 7px;
+	pointer-events: none;
+}
+
+.chronos-scrubber__tick {
+	position: absolute;
+	top: 50%;
+	width: 2px;
+	height: 10px;
+	margin-left: -1px;
+	transform: translateY(-50%);
+	border-radius: 1px;
+	background: var(--chronos-line-strong);
+	z-index: 1;
+}
+
+.chronos-scrubber__tick--chapter {
+	height: 18px;
+	width: 3px;
+	margin-left: -1.5px;
+	background: var(--chronos-amber);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-main-background) 80%, transparent);
+}
+
+.chronos-scrubber input[type='range'] {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 100%;
+	height: 32px;
+	margin: 0;
+	background: transparent;
+	cursor: pointer;
+	--chronos-progress: 0%;
+}
+
+.chronos-scrubber input[type='range']::-webkit-slider-runnable-track {
+	height: 6px;
+	border-radius: 3px;
+	background: linear-gradient(90deg, var(--chronos-amber) var(--chronos-progress), var(--chronos-line-strong) var(--chronos-progress));
+}
+
+.chronos-scrubber input[type='range']::-moz-range-track {
+	height: 6px;
+	border-radius: 3px;
+	background: var(--chronos-line-strong);
+}
+
+.chronos-scrubber input[type='range']::-moz-range-progress {
+	height: 6px;
+	border-radius: 3px;
+	background: var(--chronos-amber);
+}
+
+.chronos-scrubber input[type='range']::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 16px;
+	height: 16px;
+	margin-top: -5px;
+	border-radius: 50%;
+	background: #fff;
+	border: 3px solid var(--chronos-amber);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+	position: relative;
+	z-index: 2;
+}
+
+.chronos-scrubber input[type='range']::-moz-range-thumb {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #fff;
+	border: 3px solid var(--chronos-amber);
+}
+
+.chronos-scrubber input[type='range']:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 4px;
+	border-radius: 4px;
+}
+
+.chronos-film-keys {
+	display: block;
+	margin-top: 2px;
+	opacity: 0.85;
+}
+
+.chronos-film-stage:fullscreen {
+	border-radius: 0;
+	aspect-ratio: auto;
+	width: 100vw;
+	height: 100vh;
+}
+
+.chronos-film-stage:fullscreen canvas {
+	object-fit: contain;
+}
+
+@media (max-width: 640px) {
+	.chronos-film-controls__play span {
+		display: none;
+	}
+
+	.chronos-film-keys {
+		display: none;
+	}
+}
+
+/* ---------- film editor ---------- */
+.chronos-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+.chronos-editor__panel {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 18px;
+	border: 1px solid var(--chronos-line);
+	border-radius: var(--chronos-r-lg);
+	background: var(--chronos-surface-2);
+	min-width: 0;
+}
+
+.chronos-editor__bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.chronos-editor__headline {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.chronos-editor__headline h3 {
+	margin: 0;
+	font-family: var(--chronos-serif);
+	font-size: 1.25rem;
+}
+
+.chronos-editor__undo,
+.chronos-editor__tools,
+.chronos-editor__actions {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.chronos-chip--warn {
+	background: color-mix(in srgb, var(--chronos-amber) 22%, transparent);
+	border-color: var(--chronos-amber);
+	color: var(--color-main-text);
+}
+
+.chronos-strip {
+	list-style: none;
+	margin: 0;
+	padding: 6px 4px 14px;
+	display: flex;
+	gap: 10px;
+	overflow-x: auto;
+	scroll-snap-type: x proximity;
+	scrollbar-width: thin;
+	max-width: 100%;
+}
+
+.chronos-strip__item {
+	flex: 0 0 auto;
+	position: relative;
+	scroll-snap-align: start;
+	border-radius: 12px;
+	transition: transform 160ms var(--chronos-ease), opacity 160ms ease;
+}
+
+.chronos-strip__item.is-dragging {
+	opacity: 0.35;
+}
+
+.chronos-strip__item.is-drop-before::before,
+.chronos-strip__item.is-drop-after::after {
+	content: '';
+	position: absolute;
+	top: -2px;
+	bottom: -2px;
+	width: 4px;
+	border-radius: 2px;
+	background: var(--chronos-amber);
+	box-shadow: 0 0 12px var(--chronos-amber);
+}
+
+.chronos-strip__item.is-drop-before::before {
+	left: -7px;
+}
+
+.chronos-strip__item.is-drop-after::after {
+	right: -7px;
+}
+
+.chronos-app .chronos-strip__thumb {
+	position: relative;
+	display: block;
+	width: 132px;
+	height: 92px;
+	min-height: 0;
+	padding: 0;
+	box-shadow: none;
+	border: 2px solid var(--chronos-line-strong);
+	background-clip: padding-box;
+	border-radius: 12px;
+	overflow: hidden;
+	cursor: grab;
+	background: var(--chronos-ink);
+	color: #fff;
+	transition: border-color 160ms ease, transform 160ms var(--chronos-ease), box-shadow 160ms ease;
+}
+
+.chronos-app .chronos-strip__thumb:hover {
+	transform: translateY(-2px);
+}
+
+.chronos-app .chronos-strip__item.is-selected .chronos-strip__thumb {
+	border-color: var(--chronos-amber);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--chronos-amber) 35%, transparent);
+}
+
+.chronos-strip__thumb:focus-visible {
+	outline: 3px solid var(--color-primary-element);
+	outline-offset: 2px;
+}
+
+.chronos-app .chronos-strip__thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	pointer-events: none;
+}
+
+.chronos-app .chronos-strip__index,
+.chronos-app .chronos-strip__duration,
+.chronos-app .chronos-strip__badge {
+	position: absolute;
+	color: #fff;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: rgba(10, 11, 18, 0.72);
+	font-size: 0.72rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.5;
+}
+
+.chronos-strip__index {
+	top: 6px;
+	left: 6px;
+}
+
+.chronos-strip__duration {
+	bottom: 6px;
+	right: 6px;
+}
+
+.chronos-strip__badge {
+	top: 6px;
+	right: 6px;
+	background: color-mix(in srgb, var(--chronos-amber) 80%, #000);
+}
+
+.chronos-editor__inspector {
+	display: flex;
+	align-items: center;
+	gap: 12px 16px;
+	flex-wrap: wrap;
+	padding: 12px 14px;
+	border-radius: var(--chronos-r-md);
+	background: color-mix(in srgb, var(--color-main-background) 70%, transparent);
+	border: 1px solid var(--chronos-line);
+}
+
+.chronos-editor__which {
+	font-variant-numeric: tabular-nums;
+}
+
+.chronos-stepper {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	border: 1px solid var(--chronos-line-strong);
+	border-radius: 999px;
+	padding: 2px;
+}
+
+.chronos-app .chronos-stepper .chronos-button {
+	border-color: transparent;
+	box-shadow: none;
+	min-width: 40px;
+	padding-inline: 10px;
+}
+
+.chronos-stepper__value {
+	min-width: 3.6em;
+	text-align: center;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.chronos-editor__fields {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+	align-items: start;
+}
+
+.chronos-editor__actions {
+	justify-content: flex-start;
+}
+
+@media (max-width: 640px) {
+	.chronos-editor__panel {
+		padding: 14px;
+	}
+
+	.chronos-app .chronos-strip__thumb {
+		width: 112px;
+		height: 80px;
+	}
+
+	.chronos-editor__tools .chronos-button {
+		flex: 1 1 auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chronos-strip__item,
+	.chronos-strip__thumb {
+		transition: none;
+	}
+
+	.chronos-app .chronos-strip__thumb:hover {
+		transform: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.chronos-strip__item.is-selected .chronos-strip__thumb {
+		border-color: Highlight;
+		box-shadow: none;
+	}
+
+	.chronos-strip__thumb:focus-visible {
+		outline-color: Highlight;
+	}
+
+	.chronos-strip__item.is-drop-before::before,
+	.chronos-strip__item.is-drop-after::after {
+		background: Highlight;
+		box-shadow: none;
+	}
+
+	.chronos-scrubber__tick--chapter {
+		background: Highlight;
+	}
+}
+
+/* ---------- empty states (animated, still under reduced motion) ---------- */
+.chronos-app .chronos-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 36px 24px 32px;
+}
+
+.chronos-empty__art {
+	display: block;
+	width: 120px;
+	height: 96px;
+	margin-bottom: 4px;
+	color: var(--chronos-amber);
+}
+
+.chronos-empty__art svg {
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.chronos-empty__shadow {
+	fill: color-mix(in srgb, var(--color-main-text) 14%, transparent);
+	transform-origin: 60px 88px;
+	animation: chronos-empty-shadow 3.6s ease-in-out infinite;
+}
+
+.chronos-empty__ring {
+	stroke: color-mix(in srgb, var(--chronos-amber) 55%, transparent);
+	stroke-width: 1.2;
+	opacity: 0.55;
+}
+
+.chronos-empty__ring--dash {
+	stroke-dasharray: 2 6;
+	transform-origin: 60px 46px;
+	animation: chronos-empty-spin 40s linear infinite;
+}
+
+.chronos-empty__float {
+	animation: chronos-empty-float 3.6s ease-in-out infinite;
+}
+
+.chronos-empty__card {
+	fill: var(--color-main-background);
+	stroke: color-mix(in srgb, var(--color-main-text) 55%, transparent);
+	stroke-width: 1.6;
+}
+
+.chronos-empty__card--back {
+	fill: color-mix(in srgb, var(--chronos-amber) 12%, var(--color-main-background));
+}
+
+.chronos-empty__card--mid {
+	fill: color-mix(in srgb, var(--chronos-amber) 6%, var(--color-main-background));
+}
+
+.chronos-empty__line,
+.chronos-empty__glyph {
+	stroke: color-mix(in srgb, var(--color-main-text) 55%, transparent);
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.chronos-empty__glyph {
+	stroke: #5a3a0a;
+}
+
+.chronos-empty__wax {
+	fill: var(--chronos-amber);
+}
+
+.chronos-empty__wax-solid {
+	fill: var(--chronos-amber);
+	stroke: var(--chronos-amber);
+	stroke-width: 2;
+	stroke-linejoin: round;
+}
+
+.chronos-empty__spark {
+	stroke: var(--chronos-amber);
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: chronos-empty-twinkle 2.8s ease-in-out infinite;
+}
+
+.chronos-empty__spark--b {
+	animation-delay: 0.9s;
+}
+
+.chronos-empty__spark--c {
+	animation-delay: 1.8s;
+}
+
+.chronos-empty__text {
+	margin: 0;
+	font-family: var(--chronos-serif);
+	font-size: 1.15rem;
+	color: var(--color-main-text);
+	max-width: 36ch;
+}
+
+.chronos-empty__hint {
+	max-width: 46ch;
+}
+
+.chronos-empty__cta {
+	margin-top: 12px;
+}
+
+@keyframes chronos-empty-float {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+
+	50% {
+		transform: translateY(-5px);
+	}
+}
+
+@keyframes chronos-empty-shadow {
+	0%,
+	100% {
+		transform: scaleX(1);
+		opacity: 1;
+	}
+
+	50% {
+		transform: scaleX(0.82);
+		opacity: 0.6;
+	}
+}
+
+@keyframes chronos-empty-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes chronos-empty-twinkle {
+	0%,
+	100% {
+		opacity: 0.25;
+		transform: scale(0.7);
+	}
+
+	50% {
+		opacity: 1;
+		transform: scale(1.1);
+	}
+}
+
+.chronos-empty--still .chronos-empty__shadow,
+.chronos-empty--still .chronos-empty__ring--dash,
+.chronos-empty--still .chronos-empty__float,
+.chronos-empty--still .chronos-empty__spark {
+	animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chronos-empty__shadow,
+	.chronos-empty__ring--dash,
+	.chronos-empty__float,
+	.chronos-empty__spark {
+		animation: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.chronos-empty__card,
+	.chronos-empty__line,
+	.chronos-empty__ring {
+		stroke: CanvasText;
+	}
+
+	.chronos-empty__wax,
+	.chronos-empty__wax-solid {
+		fill: Highlight;
+		stroke: Highlight;
+	}
+}
+
+/* ---------- capsule cover mosaic + broken seal ---------- */
+.chronos-mosaic {
+	position: relative;
+	display: grid;
+	gap: 3px;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: var(--chronos-ink);
+}
+
+.chronos-mosaic--1 {
+	grid-template: 1fr / 1fr;
+}
+
+.chronos-mosaic--2 {
+	grid-template: 1fr / 1fr 1fr;
+}
+
+.chronos-mosaic--3 {
+	grid-template: 1fr 1fr / 1.4fr 1fr;
+}
+
+.chronos-mosaic--3 .chronos-mosaic__tile:first-child {
+	grid-row: 1 / span 2;
+}
+
+.chronos-mosaic--4 {
+	grid-template: 1fr 1fr / 1fr 1fr;
+}
+
+.chronos-mosaic__tile {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	min-width: 0;
+	min-height: 0;
+	background: linear-gradient(135deg, #2b2d42, #4a3b2a);
+	opacity: 0;
+	animation: chronos-mosaic-in 520ms var(--chronos-ease) forwards;
+	animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+.chronos-mosaic__tile img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 600ms var(--chronos-ease);
+}
+
+.chronos-capsule:hover .chronos-mosaic__tile img {
+	transform: scale(1.06);
+}
+
+.chronos-mosaic::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: linear-gradient(180deg, transparent 55%, rgba(10, 11, 18, 0.45));
+}
+
+.chronos-mosaic--broken .chronos-mosaic__tile img {
+	filter: saturate(0.55) contrast(0.95);
+}
+
+.chronos-mosaic__crack {
+	position: absolute;
+	right: 10px;
+	bottom: 10px;
+	z-index: 1;
+	width: 44px;
+	height: 44px;
+	filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+.chronos-mosaic--hero {
+	height: auto;
+	aspect-ratio: 16 / 7;
+	border-radius: var(--chronos-r-md);
+	margin-bottom: 4px;
+}
+
+.chronos-mosaic--hero .chronos-mosaic__crack {
+	width: 64px;
+	height: 64px;
+}
+
+.chronos-broken-seal {
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+
+.chronos-broken-seal__half {
+	transform-box: fill-box;
+	transform-origin: center bottom;
+}
+
+.chronos-broken-seal__half--left {
+	transform: translate(-3px, 1px) rotate(-6deg);
+}
+
+.chronos-broken-seal__half--right {
+	transform: translate(3px, -1px) rotate(7deg);
+}
+
+.chronos-app .chronos-capsule__broken {
+	width: 76px;
+	height: 76px;
+	filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+}
+
+.chronos-broken-banner {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 12px 16px;
+	border-radius: var(--chronos-r-md);
+	border: 1px solid color-mix(in srgb, #b24a42 55%, transparent);
+	background: color-mix(in srgb, #b24a42 12%, var(--color-main-background));
+}
+
+.chronos-broken-banner p {
+	margin: 0;
+}
+
+.chronos-broken-banner__seal {
+	flex: 0 0 auto;
+	width: 52px;
+	height: 52px;
+}
+
+/* the "Broken seal" chip must stay readable in both themes */
+.chronos-app .chronos-chip--broken {
+	background: color-mix(in srgb, #b24a42 20%, var(--color-main-background));
+	color: var(--color-main-text);
+	border-color: color-mix(in srgb, #b24a42 70%, transparent);
+}
+
+@keyframes chronos-mosaic-in {
+	from {
+		opacity: 0;
+		transform: scale(1.06);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chronos-mosaic__tile {
+		animation: none;
+		opacity: 1;
+	}
+
+	.chronos-capsule:hover .chronos-mosaic__tile img {
+		transform: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.chronos-mosaic__crack,
+	.chronos-broken-seal {
+		forced-color-adjust: none;
+	}
+}
+
+/* =====================================================================
+ * 1.3 - seal / unseal ceremonies: readable on every theme, calmer layout
+ * ===================================================================== */
+.chronos-ceremony {
+	gap: 20px;
+	background:
+		radial-gradient(1.5px 1.5px at 12% 22%, rgba(255, 236, 200, 0.9), transparent 60%),
+		radial-gradient(1px 1px at 82% 16%, rgba(255, 236, 200, 0.7), transparent 60%),
+		radial-gradient(1.5px 1.5px at 70% 74%, rgba(255, 236, 200, 0.8), transparent 60%),
+		radial-gradient(1px 1px at 24% 80%, rgba(255, 236, 200, 0.6), transparent 60%),
+		radial-gradient(1px 1px at 92% 52%, rgba(255, 236, 200, 0.6), transparent 60%),
+		radial-gradient(1.5px 1.5px at 40% 10%, rgba(255, 236, 200, 0.7), transparent 60%),
+		radial-gradient(ellipse at 50% 38%, #3d3f5e 0%, var(--chronos-dusk) 52%, var(--chronos-ink) 100%);
+	color: #f6f1e7;
+}
+
+/* the app styles headings and ghost buttons for a light page: reset them here */
+.chronos-app .chronos-ceremony h2,
+.chronos-app .chronos-ceremony .chronos-ceremony__caption,
+.chronos-app .chronos-ceremony .chronos-ceremony__intro {
+	color: #f6f1e7;
+	text-shadow: 0 2px 24px rgba(0, 0, 0, 0.5);
+}
+
+.chronos-app .chronos-ceremony .chronos-button--ghost {
+	color: rgba(246, 241, 231, 0.92);
+	border-color: rgba(246, 241, 231, 0.35);
+	background: rgba(255, 255, 255, 0.06);
+}
+
+.chronos-app .chronos-ceremony .chronos-button--ghost:hover {
+	background: rgba(255, 255, 255, 0.14);
+}
+
+.chronos-app .chronos-ceremony .chronos-button:focus-visible,
+.chronos-app .chronos-ceremony button:focus-visible {
+	outline: 3px solid var(--chronos-amber-glow);
+	outline-offset: 3px;
+}
+
+/* the capsule scales up during the ceremony: leave room so text never overlaps */
+.chronos-ceremony__capsule {
+	margin: 36px 0 44px;
+	flex: 0 0 auto;
+}
+
+.chronos-ceremony--seal .chronos-ceremony__caption {
+	margin-top: 8px;
+	min-height: 2.6em;
+}
+
+.chronos-ceremony__halo {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 280px;
+	height: 280px;
+	margin: -140px 0 0 -140px;
+	border-radius: 50%;
+	border: 2px solid rgba(255, 208, 138, 0.55);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.chronos-ceremony--seal.is-final .chronos-ceremony__halo {
+	animation: chronos-halo 2.4s ease-out 2;
+}
+
+.chronos-ceremony--seal.is-final .chronos-ceremony__capsule {
+	filter: drop-shadow(0 0 28px rgba(242, 165, 65, 0.35));
+}
+
+@keyframes chronos-halo {
+	from {
+		opacity: 0.9;
+		transform: scale(0.6);
+	}
+
+	to {
+		opacity: 0;
+		transform: scale(1.7);
+	}
+}
+
+/* unseal: item cards show the photo itself */
+.chronos-ceremony__fan {
+	height: 150px;
+}
+
+.chronos-ceremony__card {
+	width: 128px;
+	min-height: 96px;
+	padding: 0;
+	display: flex;
+	align-items: flex-end;
+	overflow: hidden;
+}
+
+.chronos-ceremony__card-label {
+	position: relative;
+	z-index: 1;
+	display: block;
+	width: 100%;
+	padding: 6px 8px;
+	font-size: 12px;
+	line-height: 1.25;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.chronos-ceremony__card:not(.chronos-ceremony__card--photo) {
+	align-items: center;
+	justify-content: center;
+}
+
+.chronos-ceremony__card--photo img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.chronos-ceremony__card--photo .chronos-ceremony__card-label {
+	color: #fff;
+	background: linear-gradient(0deg, rgba(10, 11, 18, 0.8), transparent);
+	padding-top: 22px;
+}
+
+.chronos-ceremony--unseal.is-done .chronos-ceremony__capsule,
+.chronos-ceremony--unseal.is-letter .chronos-ceremony__capsule {
+	margin: 12px 0 0;
+	transform: scale(0.7);
+	height: 160px;
+}
+
+@media (max-width: 640px) {
+	.chronos-ceremony {
+		justify-content: flex-start;
+		padding-top: 56px;
+	}
+
+	.chronos-ceremony__capsule {
+		margin: 24px 0 36px;
+	}
+
+	.chronos-ceremony__card {
+		width: 96px;
+		min-height: 72px;
+	}
+
+	.chronos-ceremony__fan {
+		height: 110px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chronos-ceremony--seal.is-final .chronos-ceremony__halo {
+		animation: none;
+		opacity: 0.4;
+		transform: scale(1.2);
+	}
+}
+
+@media (forced-colors: active) {
+	.chronos-ceremony {
+		forced-color-adjust: none;
+	}
+}
+
+.chronos-app .chronos-capsule__cover .chronos-mosaic__crack svg {
+	width: 100%;
+	height: 100%;
+	transform: none;
+}
+
+.chronos-app .chronos-capsule:hover .chronos-capsule__cover .chronos-mosaic__crack svg {
+	transform: rotate(-4deg);
+}
+
+/* state chips: text in the normal text colour, state shown by border and tint,
+ * so they stay readable in light and dark themes */
+.chronos-app .chronos-chip--opened {
+	color: var(--color-main-text);
+	border-color: color-mix(in srgb, var(--color-success) 70%, transparent);
+	background: color-mix(in srgb, var(--color-success) 16%, var(--color-main-background));
+}
+
+.chronos-app .chronos-media__meta {
+	flex-wrap: wrap;
+	gap: 2px 10px;
+}
+
+.chronos-app .chronos-media__meta span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	flex: 1 1 8ch;
+}
+
+/* timelapse player: same scrubber as the film player, plus speed */
+.chronos-timelapse-stage {
+	border: 1px solid var(--chronos-line);
+}
+
+.chronos-film-controls__speed {
+	flex: 0 0 auto;
+	width: 84px;
+}
+
+.chronos-app .chronos-film-controls__speed .chronos-select {
+	min-height: 40px;
+	padding: 6px 10px;
+}
+
+.chronos-app .chronos-timelapse-scrubber {
+	-webkit-appearance: none;
+	appearance: none;
+	background: transparent;
+	height: 32px;
+	margin: 0;
+	cursor: pointer;
+}
+
+.chronos-timelapse-scrubber::-webkit-slider-runnable-track {
+	height: 6px;
+	border-radius: 3px;
+	background: linear-gradient(90deg, var(--chronos-amber) var(--chronos-progress, 0%), var(--chronos-line-strong) var(--chronos-progress, 0%));
+}
+
+.chronos-timelapse-scrubber::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 16px;
+	height: 16px;
+	margin-top: -5px;
+	border-radius: 50%;
+	background: #fff;
+	border: 3px solid var(--chronos-amber);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.chronos-timelapse-scrubber::-moz-range-track {
+	height: 6px;
+	border-radius: 3px;
+	background: var(--chronos-line-strong);
+}
+
+.chronos-timelapse-scrubber::-moz-range-progress {
+	height: 6px;
+	border-radius: 3px;
+	background: var(--chronos-amber);
+}
+
+.chronos-timelapse-scrubber::-moz-range-thumb {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #fff;
+	border: 3px solid var(--chronos-amber);
+}
+
+.chronos-timelapse-scrubber:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 4px;
+	border-radius: 4px;
+}
+
+.chronos-timelapse-stage:focus-visible {
+	outline: 3px solid var(--color-primary-element);
+	outline-offset: 3px;
+}
+
+/* breathing room between a form and the results below it */
+.chronos-app .chronos-section > .chronos-panel + .chronos-section__head,
+.chronos-app .chronos-section > form.chronos-panel + .chronos-section__head {
+	margin-top: 12px;
+}

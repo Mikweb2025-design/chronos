@@ -13,20 +13,28 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			<CountdownRing v-else-if="capsule.state === 'draft'" :progress="0" :label="t('Draft')">
 				<ChronosMark class="chronos-capsule__mark" />
 			</CountdownRing>
-			<svg
-				v-else
-				class="chronos-capsule__open"
-				viewBox="0 0 24 24"
-				width="64"
-				height="64"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1.4"
-				aria-hidden="true">
-				<path d="M7 3h10l1.5 4H5.5L7 3Z" />
-				<path d="M5.5 7h13v13h-13z" />
-				<path d="m5.5 7 6.5 7 6.5-7" />
-			</svg>
+			<template v-else>
+				<CapsuleMosaic
+					v-if="coverUrls.length"
+					:urls="coverUrls"
+					:broken="capsule.state === 'broken'"
+					:label="capsule.title || t('Untitled capsule')" />
+				<BrokenSeal v-else-if="capsule.state === 'broken'" class="chronos-capsule__broken" />
+				<svg
+					v-else
+					class="chronos-capsule__open"
+					viewBox="0 0 24 24"
+					width="64"
+					height="64"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.4"
+					aria-hidden="true">
+					<path d="M7 3h10l1.5 4H5.5L7 3Z" />
+					<path d="M5.5 7h13v13h-13z" />
+					<path d="m5.5 7 6.5 7 6.5-7" />
+				</svg>
+			</template>
 		</div>
 		<div class="chronos-capsule__body">
 			<span class="chronos-chip" :class="stateClass">{{ stateLabel }}</span>
@@ -49,14 +57,36 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import type { CapsuleSummary } from '@/types'
 
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import BrokenSeal from '@/components/BrokenSeal.vue'
+import CapsuleMosaic from '@/components/CapsuleMosaic.vue'
 import ChronosMark from '@/components/ChronosMark.vue'
 import CountdownClock from '@/components/CountdownClock.vue'
 import CountdownRing from '@/components/CountdownRing.vue'
+import { api } from '@/api/client'
 import { n, t } from '@/i18n'
 
 const props = defineProps<{ capsule: CapsuleSummary }>()
+
+const coverUrls = ref<string[]>([])
+
+// An opened (or broken) capsule shows its first photos as a 2x2 cover. They are
+// read from the capsule itself, so nothing is cached outside the vault.
+onMounted(async () => {
+	if (props.capsule.state !== 'opened' && props.capsule.state !== 'broken') {
+		return
+	}
+	try {
+		const detail = await api.capsule(props.capsule.id)
+		coverUrls.value = detail.items
+			.filter((item) => item.kind === 'file' && item.mime.startsWith('image/') && (item.url || item.downloadUrl))
+			.slice(0, 4)
+			.map((item) => (item.url || item.downloadUrl) as string)
+	} catch {
+		// no cover: the icon stays
+	}
+})
 
 const stateClass = computed(() => 'chronos-chip--' + props.capsule.state)
 const stateLabel = computed(() => {

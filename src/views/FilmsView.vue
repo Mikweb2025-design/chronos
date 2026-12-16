@@ -213,9 +213,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 							</option>
 						</optgroup>
 					</select>
-					<p class="chronos-muted chronos-field__hint">
-						{{ ownTracks.length ? t('Your own songs from Files are listed first.') : t('Tip: put your own songs (MP3, M4A) anywhere in Files and they appear here.') }}
-					</p>
 				</div>
 
 				<div class="chronos-field chronos-field--wide">
@@ -229,6 +226,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				</div>
 			</div>
 
+			<p class="chronos-hint chronos-form__hint">
+				{{ ownTracks.length ? t('Your own songs from Files are listed first.') : t('Tip: put your own songs (MP3, M4A) anywhere in Files and they appear here.') }}
+			</p>
 			<p v-if="error" class="chronos-alert" role="alert">
 				{{ error }}
 			</p>
@@ -247,25 +247,32 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<h2>{{ lastProject.title }}</h2>
 				<span class="chronos-chip">{{ t('Draft storyboard') }}</span>
 			</div>
-			<StoryboardPlayer :storyboard="lastProject.storyboard as Storyboard" />
-			<div class="chronos-link-row">
-				<button
-					v-if="app.caps?.ffmpeg || app.caps?.exapp"
-					type="button"
-					class="chronos-button chronos-button--primary"
-					:disabled="rendering"
-					@click="render">
-					{{ rendering ? t('Rendering…') : t('Render the film') }}
-				</button>
-				<a
-					v-if="lastProject.outputFileId"
-					class="chronos-button"
-					:href="fileUrl(lastProject.outputFileId)"
-					target="_blank"
-					rel="noopener">
-					{{ t('Download the rendered film') }}
-				</a>
-			</div>
+			<FilmEditor
+				v-if="lastProject.type === 'film'"
+				:key="editorKey"
+				ref="editor"
+				:project="lastProject"
+				@saved="onSaved"
+				@error="(message) => error = message">
+				<template #actions>
+					<button
+						v-if="app.caps?.ffmpeg || app.caps?.exapp"
+						type="button"
+						class="chronos-button chronos-button--primary"
+						:disabled="rendering"
+						@click="render">
+						{{ rendering ? t('Rendering…') : t('Render the film') }}
+					</button>
+					<a
+						v-if="lastProject.outputFileId"
+						class="chronos-button"
+						:href="fileUrl(lastProject.outputFileId)"
+						target="_blank"
+						rel="noopener">
+						{{ t('Download the rendered film') }}
+					</a>
+				</template>
+			</FilmEditor>
 			<div
 				v-if="lastProject.status === 'rendering' || lastProject.status === 'queued'"
 				class="chronos-progress"
@@ -305,7 +312,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					</button>
 				</article>
 			</div>
-			<EmptyState v-else>
+			<EmptyState
+				v-else
+				kind="film"
+				:hint="t('Pick a year or a folder above and build your first film. You can tune every clip before it renders.')"
+				:actionLabel="t('Build the first film')"
+				@action="scrollToForm">
 				<span>{{ t('No saved films yet.') }}</span>
 			</EmptyState>
 		</section>
@@ -316,20 +328,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Project, Storyboard } from '@/types'
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import EmptyState from '@/components/EmptyState.vue'
-import StoryboardPlayer from '@/components/StoryboardPlayer.vue'
+import FilmEditor from '@/components/FilmEditor.vue'
 import { api, fileUrl } from '@/api/client'
 import { projectStatusLabel } from '@/composables/projectStatus'
+import { useReducedMotion } from '@/composables/useReducedMotion'
 import { n, t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useProjectsStore } from '@/stores/projects'
 
 const app = useAppStore()
+const route = useRoute()
 const projects = useProjectsStore()
 const building = ref(false)
 const rendering = ref(false)
 const error = ref<string | null>(null)
 const lastProject = ref<Project | null>(null)
+const editor = ref<InstanceType<typeof FilmEditor> | null>(null)
+const editorSeq = ref(0)
+const editorKey = computed(() => `${lastProject.value?.id ?? 0}:${editorSeq.value}`)
 let poll: number | undefined
 
 const defaultYear = new Date().getFullYear() - 1
@@ -402,12 +420,22 @@ function params(): Record<string, unknown> {
 }
 
 /**
+ * Empty-state call to action: bring the form into view and focus its first field.
+ */
+function scrollToForm(): void {
+	const form = document.querySelector<HTMLElement>('form.chronos-panel')
+	form?.scrollIntoView({ behavior: useReducedMotion().active() ? 'auto' : 'smooth', block: 'start' })
+	form?.querySelector<HTMLElement>('select, input')?.focus({ preventScroll: true })
+}
+
+/**
  *
  */
 async function build(): Promise<void> {
 	building.value = true
 	error.value = null
 	try {
+		editorSeq.value++
 		lastProject.value = await projects.create({
 			type: 'film',
 			template: form.template,
@@ -431,6 +459,11 @@ async function render(): Promise<void> {
 	rendering.value = true
 	error.value = null
 	try {
+		// the server renders what is stored: save pending edits first
+		if (editor.value && !(await editor.value.saveFirst())) {
+			rendering.value = false
+			return
+		}
 		lastProject.value = await projects.render(lastProject.value.id)
 		poll = window.setInterval(pollProgress, 2000)
 	} catch (e) {
@@ -473,10 +506,19 @@ function stopPolling(): void {
 }
 
 /**
+ * @param project the saved project returned by the server
+ */
+function onSaved(project: Project): void {
+	// keep the status fields from the server but do not rebuild the editor
+	lastProject.value = project
+}
+
+/**
  *
  * @param project
  */
 function select(project: Project): void {
+	editorSeq.value++
 	lastProject.value = project
 	rendering.value = project.status === 'rendering' || project.status === 'queued'
 	if (rendering.value) {
@@ -497,6 +539,14 @@ async function remove(id: number): Promise<void> {
 
 onMounted(async () => {
 	await Promise.all([app.load(), app.loadPickers(), projects.load('film')])
+	// the year-film notification and card link here with ?project=<id>
+	const wanted = Number(route.query.project)
+	if (Number.isInteger(wanted) && wanted > 0) {
+		const found = projects.films.find((p) => p.id === wanted)
+		if (found) {
+			select(found)
+		}
+	}
 })
 
 onBeforeUnmount(stopPolling)
