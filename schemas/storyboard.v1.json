@@ -113,7 +113,22 @@
 					}
 				},
 				"grade": { "$ref": "#/$defs/grade" },
-				"meta": { "type": "object" }
+				"meta": {
+					"type": "object",
+					"properties": {
+						"render": {
+							"description": "Optional render options. Missing or unknown values render the classic 1080p, 30 fps film. The same keys are accepted in the project params (params.render or flat).",
+							"type": "object",
+							"properties": {
+								"quality": { "enum": ["standard", "high", "ultra"], "description": "standard = 720p, high = the storyboard canvas (1080p), ultra = 4K (only for films up to 90 s with sources of at least 2560 px)" },
+								"aspect": { "enum": ["16:9", "9:16", "1:1"] },
+								"fps": { "enum": [30, 60] },
+								"grain": { "type": "boolean", "description": "Subtle moving film grain, off by default" }
+							},
+							"additionalProperties": true
+						}
+					}
+				}
 			},
 			"additionalProperties": false
 		},

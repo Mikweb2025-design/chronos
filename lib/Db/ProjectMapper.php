@@ -23,6 +23,22 @@ class ProjectMapper extends QBMapper {
 		parent::__construct($db, 'chronos_projects', Project::class);
 	}
 
+	/**
+	 * Used by the render job and `occ chronos:render`, which run without a
+	 * user session. (Both called this method before it existed.)
+	 */
+	public function findById(int $id): ?Project {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->tableName)
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		try {
+			return $this->findEntity($qb);
+		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+			return null;
+		}
+	}
+
 	public function findByIdAndUser(int $id, string $userId): ?Project {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

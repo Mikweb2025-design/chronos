@@ -16,6 +16,8 @@ use OCA\Chronos\Music\MusicLibrary;
 use OCA\Chronos\Music\UserMusic;
 use OCA\Chronos\Render\ExAppRenderer;
 use OCA\Chronos\Render\LocalFfmpegRenderer;
+use OCA\Chronos\Render\RenderException;
+use OCA\Chronos\Render\RenderProfile;
 use OCA\Chronos\Render\RendererInterface;
 use OCA\Chronos\Storyboard\StoryboardValidator;
 use OCP\Files\File;
@@ -99,7 +101,9 @@ class RenderService {
 				}
 				$this->validator->assertValid($storyboard);
 				$trackId = (string)($storyboard['music']['trackId'] ?? '');
-				$renderer->renderFilm($storyboard, [
+				// optional quality / aspect / fps / grain: unknown or missing = the classic 1080p film
+				$renderOptions = RenderProfile::extractOptions($project->getParams(), $storyboard);
+				$renderer->renderFilm($storyboard, $renderOptions + [
 					'canvas' => $storyboard['canvas'] ?? null,
 					'style' => $storyboard['style'] ?? 'cinema',
 					'format' => $project->getOutputFormat(),
@@ -109,6 +113,9 @@ class RenderService {
 					'musicPath' => $this->musicPath($trackId, $project->getUserId(), $workDir),
 					'fontPath' => $this->fontPath(),
 					'burnOverlays' => true,
+					'onLog' => function (string $line) use ($project): void {
+						$this->logger->info('Chronos: project ' . $project->getId() . ': ' . $line);
+					},
 					'onProgress' => function (int $percent, string $stage) use ($project, $progress): void {
 						$project->setProgress(min(95, $percent));
 						$project->setUpdatedAt(time());
@@ -134,7 +141,9 @@ class RenderService {
 			$project->setError($this->shortError($e->getMessage()));
 			$project->setUpdatedAt(time());
 			$this->projects->update($project);
-			$this->logger->error('Chronos: Render of project ' . $project->getId() . ' failed: ' . $e->getMessage());
+			// the raw ffmpeg output (it can name files of other users) goes to the server log only
+			$detail = $e instanceof RenderException && $e->detail() !== '' ? ' | ' . $e->detail() : '';
+			$this->logger->error('Chronos: Render of project ' . $project->getId() . ' failed: ' . $e->getMessage() . $detail);
 			$this->report($progress, 0, 'failed');
 			throw $e;
 		} finally {
@@ -277,7 +286,7 @@ class RenderService {
 	}
 
 	private function shortError(string $message): string {
-		return mb_substr(trim($message), 0, 500);
+		return mb_substr(RenderException::scrub($message), 0, 500);
 	}
 
 	/**

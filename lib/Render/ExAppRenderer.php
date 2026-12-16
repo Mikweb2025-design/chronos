@@ -129,7 +129,12 @@ class ExAppRenderer implements RendererInterface {
 	 * @return array<string, mixed>
 	 */
 	private function clientOptions(array $options): array {
-		return [
+		// optional render options are only sent when the user chose them
+		$extra = array_filter(
+			array_intersect_key($options, array_flip(['quality', 'aspect', 'grain'])),
+			static fn ($value): bool => $value !== null && $value !== ''
+		);
+		return $extra + [
 			'canvas' => $options['canvas'] ?? null,
 			'style' => $options['style'] ?? 'cinema',
 			'format' => $options['format'] ?? 'mp4',
