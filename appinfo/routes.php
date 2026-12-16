@@ -60,6 +60,12 @@ return [
 		['name' => 'project#cancel', 'url' => '/api/v1/projects/{id}/cancel', 'verb' => 'POST'],
 		['name' => 'project#rescue', 'url' => '/api/v1/projects/{id}/rescue', 'verb' => 'POST'],
 
+		// Year in review (automatic yearly film)
+		['name' => 'yearFilm#state', 'url' => '/api/v1/yearfilm', 'verb' => 'GET'],
+		['name' => 'yearFilm#save', 'url' => '/api/v1/yearfilm', 'verb' => 'PUT'],
+		['name' => 'yearFilm#skip', 'url' => '/api/v1/yearfilm/skip', 'verb' => 'POST'],
+		['name' => 'yearFilm#generate', 'url' => '/api/v1/yearfilm/generate', 'verb' => 'POST'],
+
 		// Capsules
 		['name' => 'capsule#index', 'url' => '/api/v1/capsules', 'verb' => 'GET'],
 		['name' => 'capsule#create', 'url' => '/api/v1/capsules', 'verb' => 'POST'],

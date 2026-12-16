@@ -11,6 +11,7 @@ namespace OCA\Chronos\Controller;
 
 use OCA\Chronos\Service\CapabilityService;
 use OCA\Chronos\Service\SettingsService;
+use OCA\Chronos\Service\YearFilmService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -28,6 +29,7 @@ class SettingsController extends Controller {
 		string $appName,
 		IRequest $request,
 		private SettingsService $settings,
+		private YearFilmService $yearFilm,
 		private CapabilityService $capabilities,
 		private IURLGenerator $urlGenerator,
 		private IUserSession $userSession,
@@ -64,6 +66,10 @@ class SettingsController extends Controller {
 		?bool $reduceEffects = null,
 		?bool $soundEnabled = null,
 		?int $defaultFilmLength = null,
+		?bool $yearFilmForm = null,
+		?bool $yearFilmEnabled = null,
+		?int $yearFilmMonth = null,
+		?int $yearFilmDay = null,
 	): RedirectResponse {
 		$user = $this->userSession->getUser();
 		if ($user !== null) {
@@ -72,6 +78,10 @@ class SettingsController extends Controller {
 			$this->settings->setSoundEnabled($uid, (bool)$soundEnabled);
 			if ($defaultFilmLength !== null) {
 				$this->settings->setDefaultFilmLength($uid, $defaultFilmLength);
+			}
+			// only a form that has the year film fields may switch it off (an unchecked box sends nothing)
+			if ($yearFilmForm) {
+				$this->yearFilm->saveSettings($uid, (bool)$yearFilmEnabled, $yearFilmMonth, $yearFilmDay);
 			}
 		}
 		return new RedirectResponse($this->urlGenerator->linkToRoute('settings.PersonalSettings.index', ['section' => 'chronos']));

@@ -11,6 +11,7 @@ namespace OCA\Chronos\BackgroundJob;
 
 use OCA\Chronos\Db\ProjectMapper;
 use OCA\Chronos\Service\RenderService;
+use OCA\Chronos\Service\YearFilmService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -25,6 +26,7 @@ class RenderJob extends QueuedJob {
 		ITimeFactory $time,
 		private ProjectMapper $projects,
 		private RenderService $renderer,
+		private YearFilmService $yearFilm,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct($time);
@@ -43,6 +45,12 @@ class RenderJob extends QueuedJob {
 			$this->renderer->renderProject($project);
 		} catch (\Throwable $e) {
 			$this->logger->error('Chronos: Render job ' . $projectId . ' failed: ' . $e->getMessage());
+		}
+		// year films tell their owner when they are done (or failed); other projects are untouched
+		try {
+			$this->yearFilm->onRenderFinished($projectId);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Chronos: Year film follow-up for ' . $projectId . ' failed: ' . $e->getMessage());
 		}
 	}
 }
