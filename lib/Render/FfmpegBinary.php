@@ -18,6 +18,11 @@ use RuntimeException;
  * file name containing spaces or quotes cannot break out.
  */
 class FfmpegBinary {
+	/** @var array<string, int> */
+	private static array $versions = [];
+	/** @var array<string, string> */
+	private static array $filters = [];
+
 	public function __construct(
 		private string $ffmpegPath = 'ffmpeg',
 		private string $ffprobePath = 'ffprobe',
@@ -50,9 +55,10 @@ class FfmpegBinary {
 
 	/**
 	 * @param string[] $args
+	 * @param callable(string): void|null $onStdout called with every new chunk of stdout (progress parsing)
 	 * @return array{code: int, stdout: string, stderr: string}
 	 */
-	public function run(array $args, int $timeoutSeconds = 600): array {
+	public function run(array $args, int $timeoutSeconds = 600, ?callable $onStdout = null): array {
 		$descriptors = [
 			0 => ['pipe', 'r'],
 			1 => ['pipe', 'w'],
@@ -74,7 +80,11 @@ class FfmpegBinary {
 
 		while (true) {
 			$status = proc_get_status($process);
-			$stdout .= (string)stream_get_contents($pipes[1]);
+			$chunk = (string)stream_get_contents($pipes[1]);
+			$stdout .= $chunk;
+			if ($onStdout !== null && $chunk !== '') {
+				$onStdout($chunk);
+			}
 			$stderr .= (string)stream_get_contents($pipes[2]);
 			if (!$status['running']) {
 				break;
@@ -97,6 +107,63 @@ class FfmpegBinary {
 			throw new RuntimeException('ffmpeg timed out after ' . $timeoutSeconds . 's');
 		}
 		return ['code' => $code, 'stdout' => $stdout, 'stderr' => $stderr];
+	}
+
+	/**
+	 * Major version of the binary (0 when unknown, e.g. a git snapshot).
+	 */
+	public function majorVersion(): int {
+		$key = $this->ffmpegPath;
+		if (!isset(self::$versions[$key])) {
+			$line = $this->version();
+			self::$versions[$key] = preg_match('/version\s+n?(\d+)\./i', $line, $m) ? (int)$m[1] : 0;
+		}
+		return self::$versions[$key];
+	}
+
+	/**
+	 * Arguments that load a filtergraph from a file. `-filter_complex_script`
+	 * was removed from recent ffmpeg (8.x/9.x), `-/filter_complex` exists since
+	 * 7.0; older builds (5.x/6.x, Debian and Ubuntu LTS) only know the former.
+	 * Unknown version: the new spelling.
+	 *
+	 * @return string[]
+	 */
+	public function filterGraphArgs(string $file): array {
+		$major = $this->majorVersion();
+		if ($major > 0 && $major < 7) {
+			return ['-filter_complex_script', $file];
+		}
+		return ['-/filter_complex', $file];
+	}
+
+	/**
+	 * True when this build has the filter (drawtext needs libfreetype and is
+	 * missing from some minimal builds).
+	 */
+	public function hasFilter(string $name): bool {
+		$key = $this->ffmpegPath;
+		if (!isset(self::$filters[$key])) {
+			try {
+				$result = $this->run([$this->ffmpegPath, '-hide_banner', '-filters'], 10);
+				self::$filters[$key] = $result['code'] === 0 ? $result['stdout'] : '';
+			} catch (\Throwable $e) {
+				self::$filters[$key] = '';
+			}
+		}
+		return (bool)preg_match('/^\s*\S+\s+' . preg_quote($name, '/') . '\s/m', self::$filters[$key]);
+	}
+
+	/**
+	 * True when the file has an audio stream.
+	 */
+	public function hasAudio(string $path): bool {
+		try {
+			$result = $this->run([$this->ffprobePath, '-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', $path], 20);
+			return $result['code'] === 0 && trim($result['stdout']) === 'audio';
+		} catch (\Throwable $e) {
+			return false;
+		}
 	}
 
 	public function version(): string {
