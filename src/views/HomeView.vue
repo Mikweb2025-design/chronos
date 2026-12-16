@@ -81,24 +81,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<span>{{ t('Your story starts here.') }}</span>
 	</EmptyState>
 
-	<section v-if="onThisDay.length" class="chronos-section chronos-otd">
-		<div class="chronos-section__head">
-			<h2>{{ t('On this day') }}</h2>
-			<RouterLink to="/films" class="chronos-nav__link spacer">
-				{{ t('Make a film from it') }}
-			</RouterLink>
-		</div>
-		<ul class="chronos-otd__strip">
-			<li
-				v-for="(item, index) in onThisDay"
-				:key="item.fileId"
-				class="chronos-otd__card"
-				:style="{ '--i': index }">
-				<img :src="frameUrl(item.fileId, 640, 800)" alt="" loading="lazy">
-				<span class="chronos-otd__label">{{ yearsAgo(item.takenAt) }}</span>
-			</li>
-		</ul>
-	</section>
+	<OnThisDayCard />
 
 	<p v-if="app.loading" class="chronos-status" role="status">
 		{{ t('Loading…') }}
@@ -223,8 +206,9 @@ import { RouterLink } from 'vue-router'
 import CapsuleCard from '@/components/CapsuleCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import HeroReel from '@/components/HeroReel.vue'
+import OnThisDayCard from '@/components/OnThisDayCard.vue'
 import YearFilmCard from '@/components/YearFilmCard.vue'
-import { api, frameUrl } from '@/api/client'
+import { api } from '@/api/client'
 import { n, t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useCapsulesStore } from '@/stores/capsules'
@@ -233,20 +217,9 @@ const app = useAppStore()
 const capsules = useCapsulesStore()
 const indexing = ref(false)
 const reel = ref<MediaItem[]>([])
-const onThisDay = ref<MediaItem[]>([])
 const countUp = ref(0)
 const countYears = ref(0)
 const countCapsules = ref(0)
-
-/**
- * "3 years ago" label for a photo taken on this calendar day.
- *
- * @param takenAt unix seconds
- */
-function yearsAgo(takenAt: number): string {
-	const years = new Date().getFullYear() - new Date(takenAt * 1000).getFullYear()
-	return n('%n year ago', '%n years ago', Math.max(1, years))
-}
 
 /**
  * Count the photo number up once, like a film counter.
@@ -436,7 +409,6 @@ onMounted(async () => {
 	animateCount(capsules.all.length, countCapsules)
 	api.highlights().then((data) => {
 		reel.value = data.reel
-		onThisDay.value = data.onThisDay
 	}).catch(() => {
 		// the home screen works without photos
 	})

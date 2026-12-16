@@ -66,6 +66,33 @@
 			</select>
 		</p>
 
+		<input type="hidden" name="onThisDayForm" value="1">
+		<p>
+			<input id="chronos-otd-card" type="checkbox" name="onThisDayCard" value="1" <?php if (!empty($_['onThisDay']['card'])) {
+				p('checked');
+			} ?>>
+			<label for="chronos-otd-card"><?php p($l->t('Show “On this day” on the Chronos home page')); ?></label>
+		</p>
+		<p>
+			<input id="chronos-otd-notify" type="checkbox" name="onThisDayNotify" value="1" <?php if (!empty($_['onThisDay']['notify'])) {
+				p('checked');
+			} ?>>
+			<label for="chronos-otd-notify"><?php p($l->t('Send me a daily “On this day” notification when there are memories')); ?></label>
+		</p>
+		<p class="settings-hint" id="chronos-otd-hint">
+			<?php p($l->t('At most one notification a day, only if you have at least three photos or videos of this day in an earlier year. Chronos only reads its own index for this.')); ?>
+		</p>
+		<p>
+			<label for="chronos-otd-hour"><?php p($l->t('Notify me at')); ?></label>
+			<select id="chronos-otd-hour" name="onThisDayHour" aria-describedby="chronos-otd-hint">
+				<?php for ($h = 0; $h < 24; $h++) { ?>
+					<option value="<?php p((string)$h); ?>" <?php if ((int)($_['onThisDay']['hour'] ?? 8) === $h) {
+						p('selected');
+					} ?>><?php p(sprintf('%02d:00', $h)); ?></option>
+				<?php } ?>
+			</select>
+		</p>
+
 		<p class="settings-hint">
 			<?php p($l->t('Rendered films are stored in %s.', [$_['filmFolder']])); ?>
 		</p>

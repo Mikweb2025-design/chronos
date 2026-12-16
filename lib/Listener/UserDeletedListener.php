@@ -13,8 +13,10 @@ use OCA\Chronos\Db\CapsuleMapper;
 use OCA\Chronos\Db\CapsuleRecipientMapper;
 use OCA\Chronos\Db\ContributionLinkMapper;
 use OCA\Chronos\Db\ContributionMapper;
+use OCA\Chronos\Db\FilmLinkMapper;
 use OCA\Chronos\Service\ContributionStorage;
 use OCA\Chronos\Service\MediaIndexService;
+use OCA\Chronos\Service\OnThisDayService;
 use OCA\Chronos\Service\YearFilmService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -37,6 +39,8 @@ class UserDeletedListener implements IEventListener {
 		private ContributionLinkMapper $contributionLinks,
 		private ContributionStorage $contributionStorage,
 		private YearFilmService $yearFilm,
+		private OnThisDayService $onThisDay,
+		private FilmLinkMapper $filmLinks,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -50,6 +54,20 @@ class UserDeletedListener implements IEventListener {
 			$this->indexer->reset($userId);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Chronos: Could not clear media index of deleted user: ' . $e->getMessage());
+		}
+
+		// Public film links go before the films they point to, and on their own:
+		// a failure elsewhere must never leave a link to a deleted account behind
+		try {
+			$this->filmLinks->deleteByOwner($userId);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Chronos: Could not remove the film links of a deleted user: ' . $e->getMessage());
+		}
+
+		try {
+			$this->onThisDay->forgetUser($userId);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Chronos: Could not clear the on this day settings of a deleted user: ' . $e->getMessage());
 		}
 
 		// Year film setting, the auto films and their rendered files

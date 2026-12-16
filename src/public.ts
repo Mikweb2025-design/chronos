@@ -6,6 +6,7 @@
 import { createApp } from 'vue'
 import PublicApp from './PublicApp.vue'
 import ContributeView from './views/ContributeView.vue'
+import PublicFilmView from './views/PublicFilmView.vue'
 import frauncesUrl from '../fonts/Fraunces-SemiBold.woff2?url'
 
 import './styles/main.css'
@@ -33,8 +34,14 @@ async function loadFont(): Promise<void> {
 // "Collect memories": the contributor page has its own mount point and no
 // capsule payload; everything else is the capsule link page below.
 const contribute = document.getElementById('chronos-contribute')
+const film = document.getElementById('chronos-film')
 const container = document.getElementById('chronos-public')
-if (contribute) {
+if (film) {
+	// "Share a film": the page of a public film link
+	document.body.classList.add('chronos-body', 'chronos-body--film')
+	void loadFont()
+	createApp(PublicFilmView).mount(film)
+} else if (contribute) {
 	document.body.classList.add('chronos-body', 'chronos-body--contribute')
 	void loadFont()
 	createApp(ContributeView).mount(contribute)

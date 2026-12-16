@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Chronos\Controller;
 
 use OCA\Chronos\Service\CapabilityService;
+use OCA\Chronos\Service\OnThisDayService;
 use OCA\Chronos\Service\SettingsService;
 use OCA\Chronos\Service\YearFilmService;
 use OCP\AppFramework\Controller;
@@ -30,6 +31,7 @@ class SettingsController extends Controller {
 		IRequest $request,
 		private SettingsService $settings,
 		private YearFilmService $yearFilm,
+		private OnThisDayService $onThisDay,
 		private CapabilityService $capabilities,
 		private IURLGenerator $urlGenerator,
 		private IUserSession $userSession,
@@ -70,6 +72,10 @@ class SettingsController extends Controller {
 		?bool $yearFilmEnabled = null,
 		?int $yearFilmMonth = null,
 		?int $yearFilmDay = null,
+		?bool $onThisDayForm = null,
+		?bool $onThisDayCard = null,
+		?bool $onThisDayNotify = null,
+		?int $onThisDayHour = null,
 	): RedirectResponse {
 		$user = $this->userSession->getUser();
 		if ($user !== null) {
@@ -82,6 +88,10 @@ class SettingsController extends Controller {
 			// only a form that has the year film fields may switch it off (an unchecked box sends nothing)
 			if ($yearFilmForm) {
 				$this->yearFilm->saveSettings($uid, (bool)$yearFilmEnabled, $yearFilmMonth, $yearFilmDay);
+			}
+			// same for "On this day"
+			if ($onThisDayForm) {
+				$this->onThisDay->saveSettings($uid, (bool)$onThisDayCard, (bool)$onThisDayNotify, $onThisDayHour);
 			}
 		}
 		return new RedirectResponse($this->urlGenerator->linkToRoute('settings.PersonalSettings.index', ['section' => 'chronos']));

@@ -326,4 +326,46 @@ class MediaMapper extends QBMapper {
 		}
 		return array_slice($found, 0, $limit);
 	}
+
+	/**
+	 * Index rows (no entities, no pixels) inside any of the UTC windows. One
+	 * query for all years; the caller groups and filters.
+	 *
+	 * @param list<array{year: int, from: int, to: int}> $windows
+	 * @return list<array{fileId: int, kind: string, takenAt: int, quality: float, favorite: bool, path: string}>
+	 */
+	public function findInWindows(string $userId, array $windows, int $limit = 4000): array {
+		if ($windows === []) {
+			return [];
+		}
+		$qb = $this->db->getQueryBuilder();
+		$ranges = [];
+		foreach ($windows as $window) {
+			$ranges[] = $qb->expr()->andX(
+				$qb->expr()->gte('taken_at', $qb->createNamedParameter($window['from'], IQueryBuilder::PARAM_INT)),
+				$qb->expr()->lte('taken_at', $qb->createNamedParameter($window['to'], IQueryBuilder::PARAM_INT)),
+			);
+		}
+		$qb->select('file_id', 'kind', 'taken_at', 'quality', 'favorite', 'path')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->in('kind', $qb->createNamedParameter(['image', 'video'], IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->orX(...$ranges))
+			->orderBy('taken_at', 'ASC')
+			->setMaxResults($limit);
+		$result = $qb->executeQuery();
+		$rows = [];
+		while ($row = $result->fetch()) {
+			$rows[] = [
+				'fileId' => (int)$row['file_id'],
+				'kind' => (string)$row['kind'],
+				'takenAt' => (int)$row['taken_at'],
+				'quality' => (float)$row['quality'],
+				'favorite' => (bool)$row['favorite'],
+				'path' => (string)$row['path'],
+			];
+		}
+		$result->closeCursor();
+		return $rows;
+	}
 }

@@ -26,6 +26,7 @@ class Notifier implements INotifier {
 	public const SUBJECT_OPENED = 'capsule_opened';
 	public const SUBJECT_CONTRIBUTION = 'contribution_received';
 	public const SUBJECT_YEAR_FILM = 'year_film';
+	public const SUBJECT_ON_THIS_DAY = 'on_this_day';
 
 	public function __construct(
 		private IFactory $l10nFactory,
@@ -85,6 +86,19 @@ class Notifier implements INotifier {
 					$notification->setParsedMessage($l->t('Chronos made your year in review. Watch it, change it or share it.'));
 				}
 				$link = $this->urlGenerator->linkToRouteAbsolute('chronos.page.films') . '#/films?project=' . (int)($params['projectId'] ?? 0);
+				break;
+			case self::SUBJECT_ON_THIS_DAY:
+				$count = max(1, (int)($params['count'] ?? 1));
+				$yearCount = max(1, (int)($params['yearCount'] ?? 1));
+				$yearsAgo = max(1, (int)($params['yearsAgo'] ?? 1));
+				if ($yearCount === 1) {
+					$notification->setParsedSubject($l->n('%n year ago today', '%n years ago today', $yearsAgo));
+				} else {
+					$notification->setParsedSubject($l->n('On this day: memories from %n year', 'On this day: memories from %n different years', $yearCount));
+				}
+				$notification->setParsedMessage($l->n('You have %n photo or video from this day. Open them and make a film.', 'You have %n photos and videos from this day. Open them and make a film.', $count));
+				$date = (string)($params['date'] ?? '');
+				$link = $this->urlGenerator->linkToRouteAbsolute('chronos.page.index') . '#/onthisday' . (preg_match('/^\d{2}-\d{2}$/', $date) === 1 ? '?date=' . $date : '');
 				break;
 			default:
 				throw new UnknownNotificationException();

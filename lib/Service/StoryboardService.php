@@ -250,7 +250,7 @@ class StoryboardService {
 				'from' => $this->parseDate($params['from'] ?? null, $year . '-01-01'),
 				'to' => $this->parseDate($params['to'] ?? null, $year . '-12-31', true),
 			],
-			'album', 'folder', 'person', 'place' => [
+			'album', 'folder', 'person', 'place', 'otd' => [
 				'from' => isset($params['from']) ? $this->parseDate($params['from'], '1970-01-01') : 0,
 				'to' => isset($params['to']) ? $this->parseDate($params['to'], '2100-01-01', true) : PHP_INT_MAX,
 			],
@@ -282,6 +282,12 @@ class StoryboardService {
 			$fileIds = $this->recognize->filesForCluster($userId, $clusterId, self::MAX_CANDIDATES);
 			$media = array_values($this->mediaMapper->findByFileIds($userId, $fileIds));
 			return array_values(array_filter($media, static fn (Media $m) => $m->getTakenAt() >= $range['from'] && $m->getTakenAt() <= $range['to']));
+		}
+
+		if ($template === 'otd') {
+			// "on this day": the memories were chosen by id (and checked for access) by OnThisDayService
+			$ids = array_slice(array_values(array_unique(array_filter(array_map('intval', (array)($params['fileIds'] ?? [])), static fn (int $id): bool => $id > 0))), 0, 200);
+			return array_values($this->mediaMapper->findByFileIds($userId, $ids));
 		}
 
 		if ($template === 'place') {

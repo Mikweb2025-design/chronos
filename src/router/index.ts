@@ -12,6 +12,7 @@ export const router = createRouter({
 		{ path: '/', name: 'home', component: HomeView },
 		{ path: '/capsules', name: 'capsules', component: () => import('@/views/CapsulesView.vue') },
 		{ path: '/capsules/:id(\\d+)', name: 'capsule', component: () => import('@/views/CapsuleDetailView.vue'), props: true },
+		{ path: '/onthisday', name: 'onthisday', component: () => import('@/views/OnThisDayView.vue') },
 		{ path: '/films', name: 'films', component: () => import('@/views/FilmsView.vue') },
 		{ path: '/timelapse', name: 'timelapse', component: () => import('@/views/TimelapseView.vue') },
 		{ path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },
