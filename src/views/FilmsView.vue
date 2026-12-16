@@ -285,7 +285,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import type { Project, Storyboard } from '@/types'
 
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import EmptyState from '@/components/EmptyState.vue'
 import StoryboardPlayer from '@/components/StoryboardPlayer.vue'
 import { api, fileUrl } from '@/api/client'
@@ -318,6 +318,13 @@ const form = reactive({
 	lon: 0,
 	radiusKm: 25,
 })
+
+// Land on a year that actually has photos instead of an empty select.
+watch(() => app.years, (years) => {
+	if (years.length && !years.some((y) => y.year === form.year)) {
+		form.year = Math.max(...years.map((y) => y.year))
+	}
+}, { immediate: true })
 
 const ownTracks = computed(() => app.tracks.filter((track) => track.source === 'files'))
 const bundledTracks = computed(() => app.tracks.filter((track) => track.source !== 'files'))
