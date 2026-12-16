@@ -442,6 +442,14 @@ OC.L10N.register(
         "“%s” is already in the list.": "„%s“ ist schon in der Liste.",
         "“%s” is larger than %s and was left out.": "„%s“ ist größer als %s und wurde ausgelassen.",
         "“%s” is not a photo and was left out.": "„%s“ ist kein Foto und wurde ausgelassen.",
-        "“%s” was opened": "„%s“ wurde geöffnet"
+        "“%s” was opened": "„%s“ wurde geöffnet",
+        "Quality": "Qualität",
+        "Standard (720p, fast)": "Standard (720p, schnell)",
+        "High (1080p)": "Hoch (1080p)",
+        "Ultra (4K, slow, up to 90 seconds)": "Ultra (4K, langsam, bis 90 Sekunden)",
+        "Format": "Format",
+        "Landscape 16:9": "Querformat 16:9",
+        "Vertical 9:16 (phone, stories)": "Hochformat 9:16 (Handy, Stories)",
+        "Square 1:1": "Quadrat 1:1"
     },
 "nplurals=2; plural=(n != 1);");

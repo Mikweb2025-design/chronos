@@ -441,7 +441,15 @@
         "“%s” is already in the list.": "“%s” è già nell’elenco.",
         "“%s” is larger than %s and was left out.": "“%s” supera %s ed è stata esclusa.",
         "“%s” is not a photo and was left out.": "“%s” non è una foto ed è stata esclusa.",
-        "“%s” was opened": "«%s» è stata aperta"
+        "“%s” was opened": "«%s» è stata aperta",
+        "Quality": "Qualità",
+        "Standard (720p, fast)": "Standard (720p, veloce)",
+        "High (1080p)": "Alta (1080p)",
+        "Ultra (4K, slow, up to 90 seconds)": "Ultra (4K, lento, fino a 90 secondi)",
+        "Format": "Formato",
+        "Landscape 16:9": "Orizzontale 16:9",
+        "Vertical 9:16 (phone, stories)": "Verticale 9:16 (telefono, storie)",
+        "Square 1:1": "Quadrato 1:1"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

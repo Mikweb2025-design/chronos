@@ -167,6 +167,36 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				</div>
 
 				<div class="chronos-field">
+					<label for="film-quality">{{ t('Quality') }}</label>
+					<select id="film-quality" v-model="form.quality" class="chronos-select">
+						<option value="standard">
+							{{ t('Standard (720p, fast)') }}
+						</option>
+						<option value="high">
+							{{ t('High (1080p)') }}
+						</option>
+						<option value="ultra">
+							{{ t('Ultra (4K, slow, up to 90 seconds)') }}
+						</option>
+					</select>
+				</div>
+
+				<div class="chronos-field">
+					<label for="film-aspect">{{ t('Format') }}</label>
+					<select id="film-aspect" v-model="form.aspect" class="chronos-select">
+						<option value="16:9">
+							{{ t('Landscape 16:9') }}
+						</option>
+						<option value="9:16">
+							{{ t('Vertical 9:16 (phone, stories)') }}
+						</option>
+						<option value="1:1">
+							{{ t('Square 1:1') }}
+						</option>
+					</select>
+				</div>
+
+				<div class="chronos-field">
 					<label for="film-track">{{ t('Music') }}</label>
 					<select id="film-track" v-model="form.trackId" class="chronos-select">
 						<option value="">
@@ -312,6 +342,8 @@ const form = reactive({
 	folder: '',
 	style: 'cinema',
 	durationSeconds: 60,
+	quality: 'high',
+	aspect: '16:9',
 	trackId: '',
 	title: '',
 	lat: 0,
@@ -337,6 +369,8 @@ function params(): Record<string, unknown> {
 		template: form.template,
 		style: form.style,
 		durationSeconds: form.durationSeconds,
+		quality: form.quality,
+		aspect: form.aspect,
 		locale: navigator.language.slice(0, 2),
 		title: form.title,
 	}

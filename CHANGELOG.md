@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.2.0 — 2026-12-17
+
+- **New: collect memories.** On a draft capsule you can switch on a public
+  link where friends and family, without an account, leave a name, a short
+  text and up to five photos. You approve or reject every memory in the
+  capsule; approved text joins the letter and photos become items. The link
+  has an optional password, an expiry (30 days by default), a limit of
+  pending memories and a QR code. Photos are re-encoded (EXIF and hidden data
+  are dropped), nothing identifying is stored, and sealing the capsule closes
+  the link. You get at most one notification per capsule per day.
+- **Better films.** A smoother Ken Burns movement (no more sub-pixel wobble),
+  correct Rec.709 colour tags, music ducked under clips, loudness normalised
+  to -16 LUFS with fades, and a render time budget. New options in the film
+  form: Quality (720p fast, 1080p, 4K for films up to 90 seconds with big
+  sources) and Format (16:9, vertical 9:16 for phones and stories, square).
+  Films that do not use the options render exactly as before.
+- **New look.** Cinematic home with film-strip edges and a turning aperture,
+  stat tiles that count up, capsule cards with a countdown ring around the
+  wax seal, lighter surfaces in the light theme, framed film stage and
+  readable controls, and a mobile layout without horizontal scroll.
+- Fix: rendering from the command line and from the background job failed
+  because a project could not be loaded.
+- The Films year select now starts on the newest year that has photos.
+
 ## 1.1.1 — 2026-12-14
 
 - More cinematic films: a soft bloom makes the highlights glow like light on
