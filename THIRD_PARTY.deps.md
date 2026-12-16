@@ -132,10 +132,6 @@ framer-motion
 version: 15.0.2
 license: MIT
 
-lottie-web
-version: 5.13.0
-license: MIT
-
 motion-dom
 version: 15.0.2
 license: MIT
