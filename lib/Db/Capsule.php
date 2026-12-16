@@ -18,6 +18,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setTitle(string $title)
  * @method string getCoverStyle()
  * @method void setCoverStyle(string $coverStyle)
+ * @method string getOccasion()
+ * @method void setOccasion(string $occasion)
  * @method int getUnlockAt()
  * @method void setUnlockAt(int $unlockAt)
  * @method string getUnlockTz()
@@ -50,6 +52,7 @@ class Capsule extends Entity {
 	protected string $ownerId = '';
 	protected string $title = '';
 	protected string $coverStyle = 'wax';
+	protected string $occasion = 'classic';
 	protected int $unlockAt = 0;
 	protected string $unlockTz = 'UTC';
 	protected ?string $unlockRuleJson = null;
@@ -100,6 +103,7 @@ class Capsule extends Entity {
 			'id' => (int)$this->id,
 			'title' => $this->title,
 			'coverStyle' => $this->coverStyle,
+			'occasion' => $this->occasion,
 			'unlockAt' => (int)$this->unlockAt,
 			'unlockTz' => $this->unlockTz,
 			'unlockRule' => $this->getUnlockRule(),

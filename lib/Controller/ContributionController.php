@@ -10,13 +10,14 @@ declare(strict_types=1);
 namespace OCA\Chronos\Controller;
 
 use OCA\Chronos\Exception\CapsuleNotFoundException;
-use OCA\Chronos\Service\ContributionImage;
+use OCA\Chronos\Service\ContributionMedia;
 use OCA\Chronos\Service\ContributionService;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
+use OCP\AppFramework\Http\StreamResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\OCSController;
 use OCP\IPreview;
@@ -69,10 +70,10 @@ class ContributionController extends OCSController {
 	}
 
 	/**
-	 * Pending photo for the review list. Only the owner gets here; the bytes
-	 * were re-encoded on upload (where possible) and are served as an image
-	 * with nosniff and a CSP that allows nothing, so even a hostile file
-	 * cannot run anything in the browser.
+	 * Pending photo or video for the review list. Only the owner gets here;
+	 * the bytes were re-encoded on upload (where possible) and are served as
+	 * an image or video with nosniff and a CSP that allows nothing, so even a
+	 * hostile file cannot run anything in the browser.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -82,6 +83,17 @@ class ContributionController extends OCSController {
 		} catch (CapsuleNotFoundException) {
 			// A real HTTP 404 (a DataResponse would be wrapped in an OCS envelope with status 200).
 			return new DataDisplayResponse('', 404, ['Content-Type' => 'text/plain']);
+		}
+		if (ContributionMedia::isVideoMime($mime) && !$thumb) {
+			$stream = $file->fopen('rb');
+			if (!is_resource($stream)) {
+				return new DataDisplayResponse('', 404, ['Content-Type' => 'text/plain']);
+			}
+			$response = new StreamResponse($stream, 200, ['Content-Type' => $mime]);
+			$response->addHeader('X-Content-Type-Options', 'nosniff');
+			$response->addHeader('Cache-Control', 'private, max-age=300');
+			$response->setContentSecurityPolicy(new EmptyContentSecurityPolicy());
+			return $response;
 		}
 		$content = null;
 		if ($thumb && $mime !== 'image/gif' && $this->preview->isMimeSupported($mime)) {
@@ -94,7 +106,7 @@ class ContributionController extends OCSController {
 			}
 		}
 		if ($content === null) {
-			if (!in_array($mime, array_keys(ContributionImage::TYPES), true)) {
+			if (!in_array($mime, array_keys(ContributionMedia::TYPES), true)) {
 				$mime = 'application/octet-stream';
 			}
 			$content = $file->getContent();

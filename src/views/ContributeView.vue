@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Chronos contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-	<div class="cv">
+	<div class="cv" :class="occasionClass">
 		<main class="cv__card" :aria-busy="sending">
 			<div class="cv__brand" aria-hidden="true">
 				<ChronosMark />
@@ -37,11 +37,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 			<template v-else>
 				<p class="cv__eyebrow">
-					{{ t('A memory for') }}
+					{{ t(occasion.eyebrow) }}
+				</p>
+				<p v-if="!done && info.occasion && info.occasion !== 'classic'" class="cv__occasion">
+					<span class="cv__occasion-glyph" aria-hidden="true">{{ occasion.glyph }}</span>
+					{{ t(occasion.label) }}
 				</p>
 				<h1>{{ info.title || t('a special day') }}</h1>
 				<p class="cv__lead">
-					{{ t('%s is collecting memories. Leave a few words, a photo, or both. It only takes a minute.', { s: info.owner }) }}
+					{{ t('%s is collecting memories. Leave a few words, photos or videos. It only takes a minute.', { s: info.owner }) }}
 				</p>
 
 				<form class="cv__form" novalidate @submit.prevent="submit">
@@ -77,8 +81,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					</div>
 
 					<div class="cv__field">
-						<span id="cv-photos-label" class="cv__label">{{ t('Photos') }} <span class="cv__optional">{{ t('(optional)') }}</span></span>
-						<label class="cv__picker" :class="{ 'cv__picker--full': photos.length >= limits.files }">
+						<span id="cv-photos-label" class="cv__label">{{ t('Photos and videos') }} <span class="cv__optional">{{ t('(optional)') }}</span></span>
+						<label class="cv__picker" :class="{ 'cv__picker--full': mediaFull }">
 							<input
 								ref="fileInput"
 								class="cv__file"
@@ -86,7 +90,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 								multiple
 								:accept="ACCEPT_ATTRIBUTE"
 								aria-labelledby="cv-photos-label"
-								:disabled="photos.length >= limits.files"
+								:disabled="mediaFull"
 								@change="onPick">
 							<svg
 								viewBox="0 0 24 24"
@@ -107,8 +111,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 								<circle cx="9" cy="11" r="2" />
 								<path d="M21 16l-5-5-8 8" />
 							</svg>
-							<span>{{ photos.length ? t('Add more photos') : t('Choose photos') }}</span>
-							<small>{{ t('Up to %s photos, %s each', { s: [limits.files, formatBytes(limits.fileBytes)] }) }}</small>
+							<span>{{ photos.length ? t('Add more photos or videos') : t('Choose photos or videos') }}</span>
+							<small>{{ t('Up to %s photos (max %s each) and %s videos (max %s each)', { s: [limits.files, formatBytes(limits.fileBytes), limits.videos, formatBytes(limits.videoBytes)] }) }}</small>
 						</label>
 
 						<p v-if="pickNote" class="cv__note" role="status">
@@ -117,8 +121,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 						<ul v-if="photos.length" class="cv__previews">
 							<li v-for="photo in photos" :key="photo.id" class="cv__preview">
+								<video
+									v-if="photo.kind === 'video'"
+									:src="photo.url"
+									:aria-label="t('Preview of %s', { s: photo.file.name })"
+									controls
+									muted
+									playsinline
+									preload="metadata" />
 								<img
-									v-if="!photo.broken"
+									v-else-if="!photo.broken"
 									:src="photo.url"
 									:alt="t('Preview of %s', { s: photo.file.name })"
 									@error="photo.broken = true">
@@ -195,7 +207,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					</button>
 
 					<p class="cv__privacy">
-						{{ t('Only %s will see what you send. Nothing is published, and nothing about you is stored except your name, your message and your photos.', { s: info.owner }) }}
+						{{ t('Only %s will see what you send. Nothing is published, and nothing about you is stored except your name, your message, your photos and your videos.', { s: info.owner }) }}
 					</p>
 				</form>
 			</template>
@@ -216,12 +228,15 @@ import {
 	DEFAULT_LIMITS,
 	errorSource,
 	formatBytes,
-	pickPhotos,
+	looksLikeVideo,
+	pickMedia,
 } from '@/utils/contribute'
+import { occasionClass as occasionClassOf, occasionMeta } from '@/utils/occasion'
 
 interface ContributeInfo {
 	title: string
 	owner: string
+	occasion?: string
 	requiresPassword: boolean
 	expiresAt: number
 	limits: ContributeLimits
@@ -232,6 +247,7 @@ interface Photo {
 	file: File
 	url: string
 	broken: boolean
+	kind: 'image' | 'video'
 }
 
 const info = loadState<ContributeInfo>('chronos', 'contribute', {
@@ -242,11 +258,16 @@ const info = loadState<ContributeInfo>('chronos', 'contribute', {
 	limits: DEFAULT_LIMITS,
 })
 const limits = { ...DEFAULT_LIMITS, ...info.limits }
+const occasion = computed(() => occasionMeta(info.occasion))
+const occasionClass = computed(() => occasionClassOf(info.occasion))
 
 const name = ref('')
 const text = ref('')
 const password = ref('')
 const photos = ref<Photo[]>([])
+const videoCount = computed(() => photos.value.filter((p) => p.kind === 'video').length)
+const photoCount = computed(() => photos.value.length - videoCount.value)
+const mediaFull = computed(() => photoCount.value >= limits.files && videoCount.value >= limits.videos)
 const sending = ref(false)
 const progress = ref(0)
 const done = ref(false)
@@ -275,22 +296,30 @@ function onPick(event: Event): void {
 	const input = event.target as HTMLInputElement
 	const picked = Array.from(input.files ?? [])
 	input.value = ''
-	const { accepted, problems } = pickPhotos(photos.value.map((p) => p.file), picked, limits)
+	const { accepted, problems } = pickMedia(photos.value.map((p) => p.file), picked, limits)
 	const known = new Set(photos.value.map((p) => p.file))
 	for (const file of accepted) {
 		if (!known.has(file)) {
-			photos.value.push({ id: ++counter, file, url: URL.createObjectURL(file), broken: false })
+			photos.value.push({
+				id: ++counter,
+				file,
+				url: URL.createObjectURL(file),
+				broken: false,
+				kind: looksLikeVideo(file) ? 'video' : 'image',
+			})
 		}
 	}
 	const first = problems[0]
 	if (!first) {
 		pickNote.value = null
-	} else if (first.problem === 'too_many') {
+	} else if (first.problem === 'too_many_photos') {
 		pickNote.value = t('You can add up to %s photos.', { s: limits.files })
+	} else if (first.problem === 'too_many_videos') {
+		pickNote.value = t('You can add up to %s videos.', { s: limits.videos })
 	} else if (first.problem === 'too_large') {
-		pickNote.value = t('“%s” is larger than %s and was left out.', { s: [first.name, formatBytes(limits.fileBytes)] })
-	} else if (first.problem === 'not_image') {
-		pickNote.value = t('“%s” is not a photo and was left out.', { s: first.name })
+		pickNote.value = t('“%s” is larger than %s and was left out.', { s: [first.name, formatBytes(first.maxBytes ?? limits.fileBytes)] })
+	} else if (first.problem === 'not_media') {
+		pickNote.value = t('“%s” is not a photo or video and was left out.', { s: first.name })
 	} else {
 		pickNote.value = t('“%s” is already in the list.', { s: first.name })
 	}
@@ -449,6 +478,8 @@ onBeforeUnmount(clearPhotos)
 	--cv-accent-text: #1a1305;
 	--cv-error: #ffb4a8;
 	--cv-error-bg: rgba(255, 99, 71, 0.14);
+	--cv-accent: #f2a541;
+	--cv-glow: rgba(242, 165, 65, 0.22);
 	/* Cover the Nextcloud guest layout (logo, footer, blue backdrop): this page is a card of its own. */
 	position: fixed;
 	inset: 0;
@@ -508,6 +539,27 @@ onBeforeUnmount(clearPhotos)
 .cv__brand :deep(svg) {
 	width: 100%;
 	height: 100%;
+}
+
+.cv__occasion {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	align-self: flex-start;
+	margin: -4px 0 -4px;
+	padding: 5px 12px;
+	border: 1px solid color-mix(in srgb, var(--cv-accent) 55%, transparent);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--cv-accent) 14%, transparent);
+	color: var(--cv-accent);
+	font-size: 0.82rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+
+.cv__occasion-glyph {
+	font-size: 1rem;
+	line-height: 1;
 }
 
 .cv__eyebrow {
@@ -677,7 +729,8 @@ onBeforeUnmount(clearPhotos)
 	background: var(--cv-field);
 }
 
-.cv__preview img {
+.cv__preview img,
+.cv__preview video {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -857,6 +910,32 @@ onBeforeUnmount(clearPhotos)
 	.cv__previews {
 		grid-template-columns: repeat(5, minmax(0, 1fr));
 	}
+}
+
+/* Occasion templates: each occasion gives the page its own warm glow and accent. */
+.cv.chronos-occasion--wedding {
+	--cv-accent: #f0b7c0;
+	--cv-glow: rgba(240, 183, 192, 0.28);
+}
+
+.cv.chronos-occasion--baptism {
+	--cv-accent: #9ed8ef;
+	--cv-glow: rgba(158, 216, 239, 0.28);
+}
+
+.cv.chronos-occasion--anniversary {
+	--cv-accent: #f3d9a4;
+	--cv-glow: rgba(243, 217, 164, 0.28);
+}
+
+.cv.chronos-occasion--birthday {
+	--cv-accent: #ffb37a;
+	--cv-glow: rgba(255, 179, 122, 0.3);
+}
+
+.cv.chronos-occasion--graduation {
+	--cv-accent: #9fe0c0;
+	--cv-glow: rgba(159, 224, 192, 0.28);
 }
 
 @media (prefers-reduced-motion: reduce) {

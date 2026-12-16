@@ -8,6 +8,7 @@ import { generateOcsUrl } from '@nextcloud/router'
 
 export interface ContributionPhoto {
 	index: number
+	kind: 'photo' | 'video'
 	mime: string
 	size: number
 	url: string

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	<RouterLink :to="'/capsules/' + capsule.id" class="chronos-capsule">
 		<div
 			class="chronos-capsule__cover"
-			:class="'chronos-capsule__cover--' + capsule.state">
+			:class="['chronos-capsule__cover--' + capsule.state, occasionClass]">
 			<CountdownRing v-if="capsule.state === 'sealed'" :progress="capsule.progress" :label="t('Sealed capsule')">
 				<span class="chronos-wax" aria-hidden="true">{{ monogram }}</span>
 			</CountdownRing>
@@ -37,7 +37,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			</template>
 		</div>
 		<div class="chronos-capsule__body">
-			<span class="chronos-chip" :class="stateClass">{{ stateLabel }}</span>
+			<div class="chronos-capsule__chips">
+				<span class="chronos-chip" :class="stateClass">{{ stateLabel }}</span>
+				<span v-if="occasion.id !== 'classic'" class="chronos-chip chronos-chip--occasion">
+					<span aria-hidden="true">{{ occasion.glyph }}</span> {{ t(occasion.label) }}
+				</span>
+			</div>
 			<h3>{{ capsule.title || t('Untitled capsule') }}</h3>
 			<p v-if="capsule.state === 'draft'" class="chronos-hint">
 				{{ t('Draft, not sealed yet') }}
@@ -66,6 +71,7 @@ import CountdownClock from '@/components/CountdownClock.vue'
 import CountdownRing from '@/components/CountdownRing.vue'
 import { api } from '@/api/client'
 import { n, t } from '@/i18n'
+import { occasionClass as occasionClassOf, occasionMeta } from '@/utils/occasion'
 
 const props = defineProps<{ capsule: CapsuleSummary }>()
 
@@ -104,6 +110,8 @@ const stateLabel = computed(() => {
 	}
 })
 const monogram = computed(() => (props.capsule.title.trim()[0] ?? '✦').toUpperCase())
+const occasion = computed(() => occasionMeta(props.capsule.occasion))
+const occasionClass = computed(() => occasionClassOf(props.capsule.occasion))
 const roleLabel = computed(() => (props.capsule.role === 'recipient' ? t('For you') : t('Your capsule')))
 
 /**

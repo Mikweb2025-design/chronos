@@ -3650,3 +3650,281 @@ a.chronos-card:focus-visible {
 .chronos-app .chronos-section > form.chronos-panel + .chronos-section__head {
 	margin-top: 12px;
 }
+
+/* =====================================================================
+ * Occasion templates: a colour story per celebration. The classes are
+ * set from the whitelisted occasion id on cards, detail, guest page and
+ * ceremonies; nothing here changes layout or readability.
+ * ===================================================================== */
+.chronos-occasion--classic {
+	--chronos-oc-accent: #f2a541;
+	--chronos-oc-glow: rgba(242, 165, 65, 0.4);
+	--chronos-oc-particle: #ffd98e;
+	--chronos-oc-wax-dark: #b8721c;
+	--chronos-oc-ink: #5b3407;
+}
+
+.chronos-occasion--wedding {
+	--chronos-oc-accent: #f0b7c0;
+	--chronos-oc-glow: rgba(240, 183, 192, 0.42);
+	--chronos-oc-particle: #ffe0e5;
+	--chronos-oc-wax-dark: #b46478;
+	--chronos-oc-ink: #4d1e2c;
+}
+
+.chronos-occasion--baptism {
+	--chronos-oc-accent: #9ed8ef;
+	--chronos-oc-glow: rgba(158, 216, 239, 0.4);
+	--chronos-oc-particle: #dff5ff;
+	--chronos-oc-wax-dark: #4f93b5;
+	--chronos-oc-ink: #173a4c;
+}
+
+.chronos-occasion--anniversary {
+	--chronos-oc-accent: #f3d9a4;
+	--chronos-oc-glow: rgba(243, 217, 164, 0.4);
+	--chronos-oc-particle: #fff1cf;
+	--chronos-oc-wax-dark: #b8964f;
+	--chronos-oc-ink: #49370f;
+}
+
+.chronos-occasion--birthday {
+	--chronos-oc-accent: #ffb37a;
+	--chronos-oc-glow: rgba(255, 179, 122, 0.42);
+	--chronos-oc-particle: #ffe3c2;
+	--chronos-oc-wax-dark: #c96a3c;
+	--chronos-oc-ink: #4d210d;
+}
+
+.chronos-occasion--graduation {
+	--chronos-oc-accent: #9fe0c0;
+	--chronos-oc-glow: rgba(159, 224, 192, 0.4);
+	--chronos-oc-particle: #dcfff0;
+	--chronos-oc-wax-dark: #4f9777;
+	--chronos-oc-ink: #123c2b;
+}
+
+.chronos-capsule__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+}
+
+.chronos-chip--occasion,
+.chronos-public__occasion,
+.chronos-ceremony__occasion {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--chronos-oc-accent, #f2a541);
+	border-color: color-mix(in srgb, var(--chronos-oc-accent, #f2a541) 45%, transparent);
+	background: color-mix(in srgb, var(--chronos-oc-accent, #f2a541) 12%, transparent);
+	font-weight: 650;
+	letter-spacing: 0.03em;
+}
+
+.chronos-public__occasion {
+	align-self: flex-start;
+	padding: 5px 12px;
+	border: 1px solid;
+	border-radius: 999px;
+	font-size: 0.82rem;
+	margin: 0 0 6px;
+}
+
+.chronos-ceremony__occasion {
+	padding: 6px 14px;
+	border: 1px solid;
+	border-radius: 999px;
+	font-size: 0.85rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	text-shadow: none;
+}
+
+/* capsule cards and cover: themed wax, ring and halo */
+.chronos-app .chronos-capsule__cover.chronos-occasion--wedding:not(.chronos-capsule__cover--open):not(.chronos-capsule__cover--opened):not(.chronos-capsule__cover--broken),
+.chronos-capsule__cover.chronos-occasion--wedding {
+	background:
+		radial-gradient(80% 90% at 30% 10%, var(--chronos-oc-glow), transparent 60%),
+		linear-gradient(150deg, #2a2027, #14151f);
+	color: var(--chronos-oc-accent);
+}
+
+.chronos-capsule__cover.chronos-occasion--baptism {
+	background:
+		radial-gradient(80% 90% at 30% 10%, var(--chronos-oc-glow), transparent 60%),
+		linear-gradient(150deg, #172530, #14151f);
+	color: var(--chronos-oc-accent);
+}
+
+.chronos-capsule__cover.chronos-occasion--anniversary {
+	background:
+		radial-gradient(80% 90% at 30% 10%, var(--chronos-oc-glow), transparent 60%),
+		linear-gradient(150deg, #27231b, #14151f);
+	color: var(--chronos-oc-accent);
+}
+
+.chronos-capsule__cover.chronos-occasion--birthday {
+	background:
+		radial-gradient(80% 90% at 30% 10%, var(--chronos-oc-glow), transparent 60%),
+		linear-gradient(150deg, #2d211b, #14151f);
+	color: var(--chronos-oc-accent);
+}
+
+.chronos-capsule__cover.chronos-occasion--graduation {
+	background:
+		radial-gradient(80% 90% at 30% 10%, var(--chronos-oc-glow), transparent 60%),
+		linear-gradient(150deg, #182823, #14151f);
+	color: var(--chronos-oc-accent);
+}
+
+.chronos-capsule__cover.chronos-occasion--wedding:not(.chronos-capsule__cover--open):not(.chronos-capsule__cover--opened):not(.chronos-capsule__cover--broken),
+.chronos-capsule__cover.chronos-occasion--birthday:not(.chronos-capsule__cover--open):not(.chronos-capsule__cover--opened):not(.chronos-capsule__cover--broken) {
+	background:
+		radial-gradient(80% 90% at 30% 10%, var(--chronos-oc-glow), transparent 60%),
+		linear-gradient(150deg, #2a2027, #14151f);
+}
+
+.chronos-capsule__cover.chronos-occasion--birthday:not(.chronos-capsule__cover--open):not(.chronos-capsule__cover--opened):not(.chronos-capsule__cover--broken) {
+	background:
+		radial-gradient(80% 90% at 30% 10%, var(--chronos-oc-glow), transparent 60%),
+		linear-gradient(150deg, #2d211b, #14151f);
+}
+
+.chronos-occasion--wedding .chronos-wax,
+.chronos-occasion--baptism .chronos-wax,
+.chronos-occasion--anniversary .chronos-wax,
+.chronos-occasion--birthday .chronos-wax,
+.chronos-occasion--graduation .chronos-wax {
+	background: radial-gradient(circle at 35% 28%, var(--chronos-oc-particle), var(--chronos-oc-accent) 55%, var(--chronos-oc-wax-dark));
+	color: var(--chronos-oc-ink);
+}
+
+.chronos-occasion--wedding .chronos-ring__arc,
+.chronos-occasion--baptism .chronos-ring__arc,
+.chronos-occasion--anniversary .chronos-ring__arc,
+.chronos-occasion--birthday .chronos-ring__arc,
+.chronos-occasion--graduation .chronos-ring__arc {
+	stroke: var(--chronos-oc-accent);
+	filter: drop-shadow(0 0 6px var(--chronos-oc-glow));
+}
+
+.chronos-occasion--wedding .chronos-ring,
+.chronos-occasion--baptism .chronos-ring,
+.chronos-occasion--anniversary .chronos-ring,
+.chronos-occasion--birthday .chronos-ring,
+.chronos-occasion--graduation .chronos-ring {
+	color: var(--chronos-oc-accent);
+}
+
+/* ceremonies: themed light, seal, halo and particles */
+.chronos-ceremony.chronos-occasion--wedding,
+.chronos-ceremony.chronos-occasion--baptism,
+.chronos-ceremony.chronos-occasion--anniversary,
+.chronos-ceremony.chronos-occasion--birthday,
+.chronos-ceremony.chronos-occasion--graduation {
+	background:
+		radial-gradient(1.5px 1.5px at 12% 22%, var(--chronos-oc-particle), transparent 60%),
+		radial-gradient(1px 1px at 82% 16%, var(--chronos-oc-particle), transparent 60%),
+		radial-gradient(1.5px 1.5px at 70% 74%, var(--chronos-oc-particle), transparent 60%),
+		radial-gradient(1px 1px at 24% 80%, var(--chronos-oc-particle), transparent 60%),
+		radial-gradient(1px 1px at 92% 52%, var(--chronos-oc-particle), transparent 60%),
+		radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--chronos-oc-accent) 22%, #3d3f5e) 0%, var(--chronos-dusk) 52%, var(--chronos-ink) 100%);
+}
+
+.chronos-occasion--wedding .chronos-ceremony__seal,
+.chronos-occasion--baptism .chronos-ceremony__seal,
+.chronos-occasion--anniversary .chronos-ceremony__seal,
+.chronos-occasion--birthday .chronos-ceremony__seal,
+.chronos-occasion--graduation .chronos-ceremony__seal {
+	background: radial-gradient(circle at 35% 30%, var(--chronos-oc-particle), var(--chronos-oc-accent) 55%, var(--chronos-oc-wax-dark));
+	color: var(--chronos-oc-ink);
+}
+
+.chronos-occasion--wedding .chronos-ceremony__glow,
+.chronos-occasion--baptism .chronos-ceremony__glow,
+.chronos-occasion--anniversary .chronos-ceremony__glow,
+.chronos-occasion--birthday .chronos-ceremony__glow,
+.chronos-occasion--graduation .chronos-ceremony__glow {
+	background: radial-gradient(circle, var(--chronos-oc-glow) 0%, color-mix(in srgb, var(--chronos-oc-accent) 30%, transparent) 35%, transparent 70%);
+}
+
+.chronos-occasion--wedding .chronos-ceremony__halo,
+.chronos-occasion--baptism .chronos-ceremony__halo,
+.chronos-occasion--anniversary .chronos-ceremony__halo,
+.chronos-occasion--birthday .chronos-ceremony__halo,
+.chronos-occasion--graduation .chronos-ceremony__halo {
+	border-color: color-mix(in srgb, var(--chronos-oc-accent) 70%, transparent);
+}
+
+.chronos-occasion--wedding .chronos-ceremony__particle,
+.chronos-occasion--baptism .chronos-ceremony__particle,
+.chronos-occasion--anniversary .chronos-ceremony__particle,
+.chronos-occasion--birthday .chronos-ceremony__particle,
+.chronos-occasion--graduation .chronos-ceremony__particle {
+	background: var(--chronos-oc-particle);
+	box-shadow: 0 0 8px var(--chronos-oc-glow);
+}
+
+.chronos-occasion--wedding .chronos-ceremony__particle {
+	width: 8px;
+	height: 8px;
+	border-radius: 70% 0 70% 0;
+	background: linear-gradient(135deg, var(--chronos-oc-particle), var(--chronos-oc-accent));
+}
+
+.chronos-occasion--baptism .chronos-ceremony__particle {
+	width: 7px;
+	height: 9px;
+	border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+	background: linear-gradient(180deg, var(--chronos-oc-particle), var(--chronos-oc-accent));
+}
+
+.chronos-occasion--anniversary .chronos-ceremony__particle {
+	width: 9px;
+	height: 9px;
+	border-radius: 0;
+	clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+	background: var(--chronos-oc-particle);
+}
+
+.chronos-occasion--birthday .chronos-ceremony__particle {
+	width: 4px;
+	height: 11px;
+	border-radius: 1px;
+	background: linear-gradient(180deg, var(--chronos-oc-particle), var(--chronos-oc-accent));
+}
+
+.chronos-occasion--graduation .chronos-ceremony__particle {
+	width: 8px;
+	height: 8px;
+	border-radius: 0;
+	clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+	background: linear-gradient(135deg, var(--chronos-oc-particle), var(--chronos-oc-accent));
+}
+
+.chronos-occasion--wedding .chronos-ceremony__lid,
+.chronos-occasion--baptism .chronos-ceremony__lid,
+.chronos-occasion--anniversary .chronos-ceremony__lid,
+.chronos-occasion--birthday .chronos-ceremony__lid,
+.chronos-occasion--graduation .chronos-ceremony__lid,
+.chronos-occasion--wedding .chronos-ceremony__body,
+.chronos-occasion--baptism .chronos-ceremony__body,
+.chronos-occasion--anniversary .chronos-ceremony__body,
+.chronos-occasion--birthday .chronos-ceremony__body,
+.chronos-occasion--graduation .chronos-ceremony__body {
+	background: linear-gradient(160deg, color-mix(in srgb, var(--chronos-oc-accent) 26%, #50536f), color-mix(in srgb, var(--chronos-oc-accent) 10%, #23253a));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chronos-occasion--classic,
+	.chronos-occasion--wedding,
+	.chronos-occasion--baptism,
+	.chronos-occasion--anniversary,
+	.chronos-occasion--birthday,
+	.chronos-occasion--graduation {
+		animation: none;
+	}
+}

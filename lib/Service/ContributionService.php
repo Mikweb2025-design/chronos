@@ -46,9 +46,11 @@ class ContributionService {
 	public const MAX_NAME = 60;
 	public const MAX_TEXT = 2000;
 	public const MAX_FILES = 5;
+	public const MAX_VIDEOS = 2;
 	public const MAX_FILE_BYTES = 15 * 1024 * 1024;
-	/** Pending photos per capsule, so one link cannot fill an owner's disk. */
-	public const MAX_PENDING_BYTES = 500 * 1024 * 1024;
+	public const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
+	/** Pending photos and videos per capsule, so one link cannot fill an owner's disk. */
+	public const MAX_PENDING_BYTES = 1024 * 1024 * 1024;
 	public const DEFAULT_DAYS = 30;
 	public const MAX_DAYS = 365;
 	public const DEFAULT_MAX_PENDING = 50;
@@ -90,6 +92,7 @@ class ContributionService {
 
 		return [
 			'available' => $draft,
+			'occasion' => $capsule->getOccasion(),
 			'enabled' => $active,
 			'expired' => $link !== null && $link->getEnabled() === true && $link->getExpiresAt() <= $now,
 			'url' => $active ? $this->urlFor($link) : null,
@@ -103,6 +106,8 @@ class ContributionService {
 				'text' => self::MAX_TEXT,
 				'files' => self::MAX_FILES,
 				'fileBytes' => self::MAX_FILE_BYTES,
+				'videos' => self::MAX_VIDEOS,
+				'videoBytes' => self::MAX_VIDEO_BYTES,
 				'defaultDays' => self::DEFAULT_DAYS,
 				'maxDays' => self::MAX_DAYS,
 				'defaultMaxPending' => self::DEFAULT_MAX_PENDING,
@@ -225,7 +230,7 @@ class ContributionService {
 					$item = $this->capsuleService->addStreamItem($userId, $capsuleId, [
 						'name' => self::itemName($contribution->getDisplayName(), $number, $file['mime']),
 						'mime' => $file['mime'],
-						'kind' => 'file',
+						'kind' => ContributionMedia::isVideoMime($file['mime']) ? 'video' : 'file',
 						'size' => $file['size'],
 					], $stream);
 				} finally {
@@ -327,6 +332,7 @@ class ContributionService {
 		return [
 			'title' => $capsule->getTitle(),
 			'owner' => $owner !== null ? $owner->getDisplayName() : $capsule->getOwnerId(),
+			'occasion' => $capsule->getOccasion(),
 			'requiresPassword' => $link->getPasswordHash() !== null,
 			'expiresAt' => $link->getExpiresAt(),
 			'limits' => [
@@ -334,12 +340,14 @@ class ContributionService {
 				'text' => self::MAX_TEXT,
 				'files' => self::MAX_FILES,
 				'fileBytes' => self::MAX_FILE_BYTES,
+				'videos' => self::MAX_VIDEOS,
+				'videoBytes' => self::MAX_VIDEO_BYTES,
 			],
 		];
 	}
 
 	/**
-	 * @param list<string> $photos raw bytes of every uploaded photo
+	 * @param list<string|array{path: string, size?: int}> $photos raw bytes or temp file paths of every uploaded photo or video
 	 * @throws CapsuleNotFoundException when the link is not usable
 	 * @throws ContributionException when the contribution is refused
 	 */
@@ -362,11 +370,12 @@ class ContributionService {
 		if (mb_strlen($text) > self::MAX_TEXT) {
 			throw new ContributionException(ContributionException::TEXT_TOO_LONG, 'The message is too long');
 		}
-		if (count($photos) > self::MAX_FILES) {
-			throw new ContributionException(ContributionException::TOO_MANY_FILES, 'Too many photos');
+		$entries = array_values($photos);
+		if (count($entries) > self::MAX_FILES + self::MAX_VIDEOS) {
+			throw new ContributionException(ContributionException::TOO_MANY_FILES, 'Too many photos or videos');
 		}
-		if ($text === '' && $photos === []) {
-			throw new ContributionException(ContributionException::EMPTY, 'Write a message or add a photo');
+		if ($text === '' && $entries === []) {
+			throw new ContributionException(ContributionException::EMPTY, 'Write a message or add a photo or video');
 		}
 
 		$capsuleId = (int)$capsule->getId();
@@ -383,14 +392,63 @@ class ContributionService {
 
 		// Inspect and clean everything before anything is written.
 		$prepared = [];
-		foreach ($photos as $bytes) {
-			if (strlen($bytes) > self::MAX_FILE_BYTES) {
+		$images = 0;
+		$videos = 0;
+		foreach ($entries as $entry) {
+			if (is_array($entry) && isset($entry['path']) && is_string($entry['path'])) {
+				$path = $entry['path'];
+				if (!is_file($path)) {
+					throw new ContributionException(ContributionException::UPLOAD, 'The upload failed');
+				}
+				$size = (int)filesize($path);
+				if (ContributionMedia::looksLikeVideoFile($path)) {
+					if ($size > self::MAX_VIDEO_BYTES) {
+						throw new ContributionException(ContributionException::VIDEO_TOO_LARGE, 'A video is larger than 100 MB');
+					}
+					$info = ContributionMedia::inspectPath($path, $size);
+					$videos++;
+					$pendingBytes += $size;
+					$prepared[] = ['source' => 'path', 'path' => $path, 'size' => $size, 'bytes' => '', 'info' => $info];
+					continue;
+				}
+				if ($size > self::MAX_FILE_BYTES) {
+					throw new ContributionException(ContributionException::FILE_TOO_LARGE, 'A photo is larger than 15 MB');
+				}
+				$bytes = file_get_contents($path);
+				if ($bytes === false) {
+					throw new ContributionException(ContributionException::UPLOAD, 'The upload failed');
+				}
+			} elseif (is_string($entry)) {
+				$bytes = $entry;
+			} else {
+				throw new ContributionException(ContributionException::UPLOAD, 'The upload failed');
+			}
+			$looksVideo = ContributionMedia::looksLikeVideoBytes($bytes);
+			if (!$looksVideo && strlen($bytes) > self::MAX_FILE_BYTES) {
 				throw new ContributionException(ContributionException::FILE_TOO_LARGE, 'A photo is larger than 15 MB');
 			}
-			$info = ContributionImage::inspect($bytes);
-			$clean = ContributionImage::sanitize($bytes, $info);
+			$info = ContributionMedia::inspect($bytes);
+			if ($info['kind'] === 'video') {
+				if (strlen($bytes) > self::MAX_VIDEO_BYTES) {
+					throw new ContributionException(ContributionException::VIDEO_TOO_LARGE, 'A video is larger than 100 MB');
+				}
+				$videos++;
+				$clean = ['bytes' => $bytes];
+			} else {
+				if (strlen($bytes) > self::MAX_FILE_BYTES) {
+					throw new ContributionException(ContributionException::FILE_TOO_LARGE, 'A photo is larger than 15 MB');
+				}
+				$images++;
+				$clean = ContributionMedia::sanitize($bytes, $info);
+			}
 			$pendingBytes += strlen($clean['bytes']);
-			$prepared[] = ['bytes' => $clean['bytes'], 'info' => $info];
+			$prepared[] = ['source' => 'bytes', 'bytes' => $clean['bytes'], 'size' => strlen($clean['bytes']), 'info' => $info];
+		}
+		if ($images > self::MAX_FILES) {
+			throw new ContributionException(ContributionException::TOO_MANY_FILES, 'Too many photos');
+		}
+		if ($videos > self::MAX_VIDEOS) {
+			throw new ContributionException(ContributionException::TOO_MANY_VIDEOS, 'Too many videos');
 		}
 		if ($pendingBytes > self::MAX_PENDING_BYTES) {
 			throw new ContributionException(ContributionException::FULL, 'This memory box is full for now');
@@ -400,6 +458,15 @@ class ContributionService {
 		$stored = [];
 		try {
 			foreach ($prepared as $photo) {
+				if ($photo['source'] === 'path') {
+					$stream = @fopen($photo['path'], 'rb');
+					if (!is_resource($stream)) {
+						throw new ContributionException(ContributionException::UPLOAD, 'The upload failed');
+					}
+					$fileName = $this->storage->writeStream($ownerId, $capsuleId, $stream, $photo['size'], $photo['info']['ext']);
+					$stored[] = ['name' => $fileName, 'mime' => $photo['info']['mime'], 'size' => $photo['size']];
+					continue;
+				}
 				$fileName = $this->storage->write($ownerId, $capsuleId, $photo['bytes'], $photo['info']['ext']);
 				$stored[] = ['name' => $fileName, 'mime' => $photo['info']['mime'], 'size' => strlen($photo['bytes'])];
 			}
@@ -460,7 +527,7 @@ class ContributionService {
 	}
 
 	public static function itemName(string $contributor, int $number, string $mime): string {
-		$ext = ContributionImage::TYPES[$mime] ?? 'jpg';
+		$ext = ContributionMedia::TYPES[$mime] ?? 'jpg';
 		$who = trim(str_replace(['/', '\\', '"', '..'], '-', $contributor));
 		return mb_substr($who !== '' ? $who : 'Guest', 0, 120) . ' - ' . $number . '.' . $ext;
 	}
@@ -477,6 +544,7 @@ class ContributionService {
 		foreach ($contribution->files() as $index => $file) {
 			$photos[] = [
 				'index' => $index,
+				'kind' => ContributionMedia::isVideoMime($file['mime']) ? 'video' : 'photo',
 				'mime' => $file['mime'],
 				'size' => $file['size'],
 				'url' => $this->urlGenerator->linkToRoute('chronos.contribution.photo', [

@@ -62,6 +62,7 @@ class CapsuleController extends OCSController {
 	public function create(
 		string $title = '',
 		string $coverStyle = 'wax',
+		string $occasion = 'classic',
 		?string $unlockAt = null,
 		?array $unlockRule = null,
 		string $tz = 'UTC',
@@ -70,6 +71,7 @@ class CapsuleController extends OCSController {
 		$capsule = $this->capsules->create($this->userId(), [
 			'title' => $title,
 			'coverStyle' => $coverStyle,
+			'occasion' => $occasion,
 			'unlockAt' => $unlockAt,
 			'unlockRule' => $unlockRule,
 			'tz' => $tz,
@@ -95,13 +97,14 @@ class CapsuleController extends OCSController {
 		int $id,
 		?string $title = null,
 		?string $coverStyle = null,
+		?string $occasion = null,
 		?string $unlockAt = null,
 		?array $unlockRule = null,
 		?string $tz = null,
 		?array $recipients = null,
 	): DataResponse {
 		$data = [];
-		foreach (['title' => $title, 'coverStyle' => $coverStyle, 'unlockAt' => $unlockAt, 'unlockRule' => $unlockRule, 'tz' => $tz, 'recipients' => $recipients] as $key => $value) {
+		foreach (['title' => $title, 'coverStyle' => $coverStyle, 'occasion' => $occasion, 'unlockAt' => $unlockAt, 'unlockRule' => $unlockRule, 'tz' => $tz, 'recipients' => $recipients] as $key => $value) {
 			if ($value !== null) {
 				$data[$key] = $value;
 			}
@@ -143,11 +146,12 @@ class CapsuleController extends OCSController {
 		if (!is_resource($in)) {
 			return new DataResponse(['error' => 'Upload not readable'], 400);
 		}
+		$mime = (string)($file['type'] ?? 'application/octet-stream');
 		try {
 			$item = $this->capsules->addStreamItem($this->userId(), $id, [
 				'name' => (string)$file['name'],
-				'mime' => (string)($file['type'] ?? 'application/octet-stream'),
-				'kind' => CapsuleItem::KIND_FILE,
+				'mime' => $mime,
+				'kind' => str_starts_with($mime, 'video/') ? CapsuleItem::KIND_VIDEO : CapsuleItem::KIND_FILE,
 				'size' => (int)($file['size'] ?? 0),
 			], $in);
 		} finally {

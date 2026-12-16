@@ -21,7 +21,9 @@ class ContributionException extends \InvalidArgumentException {
 	public const EMPTY = 'empty';
 	public const BAD_TEXT = 'bad_text';
 	public const TOO_MANY_FILES = 'too_many_files';
+	public const TOO_MANY_VIDEOS = 'too_many_videos';
 	public const FILE_TOO_LARGE = 'file_too_large';
+	public const VIDEO_TOO_LARGE = 'video_too_large';
 	public const NOT_IMAGE = 'not_image';
 	public const IMAGE_TOO_BIG = 'image_too_big';
 	public const FULL = 'full';

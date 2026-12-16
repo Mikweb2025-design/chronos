@@ -6,13 +6,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	<div
 		ref="stageEl"
 		class="chronos-ceremony chronos-ceremony--seal"
-		:class="{ 'is-final': phase === 'caption' || phase === 'done' }"
+		:class="[occasionClass, { 'is-final': phase === 'caption' || phase === 'done' }]"
 		role="dialog"
 		aria-modal="true"
 		:aria-label="t('Sealing the capsule')"
 		@keydown.esc.prevent="skip">
 		<p class="chronos-sr-only" aria-live="assertive">
 			{{ liveText }}
+		</p>
+
+		<p v-if="occasion.id !== 'classic'" class="chronos-ceremony__occasion">
+			<span aria-hidden="true">{{ occasion.glyph }}</span> {{ t(occasion.label) }}
 		</p>
 
 		<div ref="capsuleEl" class="chronos-ceremony__capsule" aria-hidden="true">
@@ -67,8 +71,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { t } from '@/i18n'
 import { playSeal } from '@/motion/choreographies/sealCeremony'
+import { occasionClass as occasionClassOf, occasionMeta } from '@/utils/occasion'
 
-const props = defineProps<{ title: string, unlockAt: number }>()
+const props = defineProps<{ title: string, unlockAt: number, occasion?: string }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 
 const reduced = useReducedMotion()
@@ -85,6 +90,8 @@ const letterEls = ref<HTMLElement[]>([])
 const abort = new AbortController()
 
 const monogram = computed(() => (props.title.trim()[0] ?? '✦').toUpperCase())
+const occasion = computed(() => occasionMeta(props.occasion))
+const occasionClass = computed(() => occasionClassOf(props.occasion))
 const caption = computed(() => t('Sealed until %s', {
 	s: new Date(props.unlockAt * 1000).toLocaleDateString(undefined, { dateStyle: 'long' }),
 }))

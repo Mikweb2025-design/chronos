@@ -24,7 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					{{ t('Collect memories') }}
 				</h2>
 				<p class="cc__lead">
-					{{ t('Friends and family can leave a message or photos through a link, without an account. You decide what goes into the capsule.') }}
+					{{ t('Friends and family can leave a message, photos or videos through a link, without an account. You decide what goes into the capsule.') }}
 				</p>
 			</div>
 			<span v-if="status && status.pendingCount > 0" class="cc__badge" :aria-label="n('%n memory waiting', '%n memories waiting', status.pendingCount)">
@@ -188,7 +188,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						<ul v-if="item.photos.length" class="cc__photos">
 							<li v-for="photo in item.photos" :key="photo.index">
 								<a :href="photo.url" target="_blank" rel="noopener">
+									<video
+										v-if="photo.kind === 'video'"
+										:src="photo.url"
+										:aria-label="t('Video %s from %s', { s: [photo.index + 1, item.name] })"
+										controls
+										muted
+										playsinline
+										preload="metadata"
+										width="128"
+										height="96" />
 									<img
+										v-else
 										:src="photo.url + '?thumb=1'"
 										:alt="t('Photo %s from %s', { s: [photo.index + 1, item.name] })"
 										loading="lazy"
@@ -216,7 +227,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					</li>
 				</ul>
 				<p v-if="status.pending.length" class="cc__muted">
-					{{ t('Approved text is added to the letter under the sender’s name, approved photos become items of the capsule. You have to review everything before you can seal the capsule.') }}
+					{{ t('Approved text is added to the letter under the sender’s name, approved photos and videos become items of the capsule. You have to review everything before you can seal the capsule.') }}
 				</p>
 			</div>
 		</template>
@@ -416,7 +427,7 @@ async function approve(item: PendingContribution): Promise<void> {
 async function reject(item: PendingContribution): Promise<void> {
 	const ok = await askConfirm({
 		title: t('Reject this memory?'),
-		message: t('The message and the photos from %s are deleted for good.', { s: item.name }),
+		message: t('The message and the photos and videos from %s are deleted for good.', { s: item.name }),
 		confirmLabel: t('Delete'),
 		cancelLabel: t('Cancel'),
 		danger: true,
@@ -781,7 +792,8 @@ onMounted(async () => {
 	gap: 8px;
 }
 
-.cc__photos img {
+.cc__photos img,
+.cc__photos video {
 	display: block;
 	width: 96px;
 	height: 96px;
@@ -789,6 +801,11 @@ onMounted(async () => {
 	border-radius: 10px;
 	border: 1px solid var(--color-border);
 	background: var(--color-background-dark);
+}
+
+.cc__photos video {
+	width: 128px;
+	background: #000;
 }
 
 .cc__actions {

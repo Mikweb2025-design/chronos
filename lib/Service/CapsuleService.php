@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Chronos\Service;
 
 use OCA\Chronos\AppInfo\Application;
+use OCA\Chronos\Capsule\Occasion;
 use OCA\Chronos\Capsule\UnlockRule;
 use OCA\Chronos\Db\Capsule;
 use OCA\Chronos\Db\CapsuleItem;
@@ -70,6 +71,7 @@ class CapsuleService {
 		$capsule->setOwnerId($userId);
 		$capsule->setTitle($this->title($data['title'] ?? ''));
 		$capsule->setCoverStyle((string)($data['coverStyle'] ?? 'wax'));
+		$capsule->setOccasion(Occasion::normalize($data['occasion'] ?? null));
 		$capsule->setState(Capsule::STATE_DRAFT);
 		$capsule->setFormatVersion(Application::VAULT_FORMAT_VERSION);
 		$capsule->setCreatedAt($now);
@@ -104,6 +106,9 @@ class CapsuleService {
 		}
 		if (isset($data['coverStyle'])) {
 			$capsule->setCoverStyle((string)$data['coverStyle']);
+		}
+		if (isset($data['occasion'])) {
+			$capsule->setOccasion(Occasion::normalize($data['occasion']));
 		}
 		if (isset($data['unlockAt']) || isset($data['unlockRule']) || isset($data['tz'])) {
 			$rule = $this->normalizeRule($data);

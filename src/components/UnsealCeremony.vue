@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
 	<div
 		class="chronos-ceremony chronos-ceremony--unseal"
-		:class="'is-' + phase"
+		:class="[occasionClass, 'is-' + phase]"
 		role="dialog"
 		aria-modal="true"
 		:aria-label="t('Open the time capsule')"
@@ -16,6 +16,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 		<p v-if="phase === 'waiting'" class="chronos-ceremony__intro">
 			{{ sealedText }}
+		</p>
+
+		<p v-if="occasion.id !== 'classic'" class="chronos-ceremony__occasion">
+			<span aria-hidden="true">{{ occasion.glyph }}</span> {{ t(occasion.label) }}
 		</p>
 
 		<div class="chronos-ceremony__capsule" aria-hidden="true">
@@ -112,6 +116,7 @@ import { askConfirm } from '@/composables/useConfirm'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { n, t } from '@/i18n'
 import { HOLD_MS, playUnseal } from '@/motion/choreographies/unsealCeremony'
+import { occasionClass as occasionClassOf, occasionMeta } from '@/utils/occasion'
 
 const props = withDefaults(defineProps<{
 	title: string
@@ -120,7 +125,8 @@ const props = withDefaults(defineProps<{
 	items: Array<{ id: number | string, name: string, kind: string, mime?: string, url?: string, downloadUrl?: string }>
 	hideAdopt?: boolean
 	hideReply?: boolean
-}>(), { hideAdopt: false, hideReply: false })
+	occasion?: string
+}>(), { hideAdopt: false, hideReply: false, occasion: 'classic' })
 const emit = defineEmits<{ (e: 'close'): void, (e: 'adopt'): void, (e: 'reply'): void }>()
 
 const reduced = useReducedMotion()
@@ -138,6 +144,8 @@ let holdFrame = 0
 let holdStart = 0
 
 const monogram = computed(() => (props.title.trim()[0] ?? '✦').toUpperCase())
+const occasion = computed(() => occasionMeta(props.occasion))
+const occasionClass = computed(() => occasionClassOf(props.occasion))
 const fanItems = computed(() => [
 	...(props.letter ? [{ id: 'letter', name: t('Letter'), kind: 'letter' }] : []),
 	...props.items.filter((i) => i.kind !== 'letter'),

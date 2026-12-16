@@ -47,6 +47,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					</div>
 
 					<div class="chronos-field">
+						<label for="capsule-occasion">{{ t('Occasion') }}</label>
+						<select id="capsule-occasion" v-model="form.occasion" class="chronos-select">
+							<option v-for="o in OCCASIONS" :key="o.id" :value="o.id">
+								{{ o.glyph }} {{ t(o.label) }}
+							</option>
+						</select>
+						<p class="chronos-hint">
+							{{ t('Sets the colours, seal and animation of this capsule.') }}
+						</p>
+					</div>
+
+					<div class="chronos-field">
 						<label for="capsule-kind">{{ t('Unlock on') }}</label>
 						<select id="capsule-kind" v-model="form.mode" class="chronos-select">
 							<option value="fixed">
@@ -182,6 +194,7 @@ import CapsuleCard from '@/components/CapsuleCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { t } from '@/i18n'
 import { useCapsulesStore } from '@/stores/capsules'
+import { OCCASIONS } from '@/utils/occasion'
 
 const store = useCapsulesStore()
 const router = useRouter()
@@ -193,6 +206,7 @@ const nextYear = new Date().getFullYear() + 10
 const form = reactive({
 	title: '',
 	coverStyle: 'wax',
+	occasion: 'classic',
 	mode: 'fixed' as 'fixed' | 'birthday',
 	at: '',
 	year: nextYear,
@@ -231,6 +245,7 @@ async function create(): Promise<void> {
 		const payload: Record<string, unknown> = {
 			title: form.title,
 			coverStyle: form.coverStyle,
+			occasion: form.occasion,
 			unlockRule: previewRule.value,
 			tz: form.tz,
 		}
@@ -240,6 +255,7 @@ async function create(): Promise<void> {
 		const capsule = await store.create(payload)
 		showForm.value = false
 		form.title = ''
+		form.occasion = 'classic'
 		await router.push('/capsules/' + capsule.id)
 	} catch (e) {
 		error.value = e instanceof Error ? e.message : String(e)

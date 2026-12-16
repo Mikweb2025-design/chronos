@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Chronos contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-	<article class="chronos-public__card">
+	<article class="chronos-public__card" :class="occasionClass">
 		<p class="chronos-hero__eyebrow">
 			{{ t('A capsule for you') }}
 		</p>
@@ -20,6 +20,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 		<template v-else-if="info">
 			<h1>{{ info.title || t('A time capsule') }}</h1>
+			<p v-if="occasion.id !== 'classic'" class="chronos-public__occasion">
+				<span aria-hidden="true">{{ occasion.glyph }}</span> {{ t(occasion.label) }}
+			</p>
 			<p class="chronos-public__meta">
 				{{ t('From %s', { s: info.owner }) }} ·
 				{{ n('%n item', '%n items', info.itemCount) }}
@@ -67,6 +70,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			:sealedAt="inner.capsule?.sealedAt ?? null"
 			:letter="inner.letter?.text ?? ''"
 			:items="inner.items"
+			:occasion="info.occasion"
 			hideAdopt
 			hideReply
 			@close="ceremony = false" />
@@ -119,9 +123,12 @@ import CountdownClock from '@/components/CountdownClock.vue'
 import UnsealCeremony from '@/components/UnsealCeremony.vue'
 import { api } from '@/api/client'
 import { n, t } from '@/i18n'
+import { occasionClass as occasionClassOf, occasionMeta } from '@/utils/occasion'
 
 const props = defineProps<{ token: string }>()
 const info = ref<PublicInfo | null>(null)
+const occasion = computed(() => occasionMeta(info.value?.occasion))
+const occasionClass = computed(() => occasionClassOf(info.value?.occasion))
 const inner = ref<CapsuleDetail | null>(null)
 const loading = ref(true)
 const opening = ref(false)

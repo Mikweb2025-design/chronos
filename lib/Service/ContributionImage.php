@@ -42,7 +42,7 @@ class ContributionImage {
 	 */
 	public static function inspect(string $bytes): array {
 		if ($bytes === '') {
-			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos are accepted');
+			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos and videos can be added');
 		}
 
 		if (self::isHeic($bytes)) {
@@ -51,7 +51,7 @@ class ContributionImage {
 
 		$info = @getimagesizefromstring($bytes);
 		if ($info === false) {
-			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos are accepted');
+			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos and videos can be added');
 		}
 		$mime = match ($info[2]) {
 			IMAGETYPE_JPEG => 'image/jpeg',
@@ -61,7 +61,7 @@ class ContributionImage {
 			default => null,
 		};
 		if ($mime === null) {
-			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos are accepted');
+			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos and videos can be added');
 		}
 
 		// Second opinion from libmagic: a file that only looks like an image to
@@ -69,14 +69,14 @@ class ContributionImage {
 		if (class_exists(\finfo::class)) {
 			$sniffed = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
 			if ($sniffed !== $mime) {
-				throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos are accepted');
+				throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos and videos can be added');
 			}
 		}
 
 		$width = (int)$info[0];
 		$height = (int)$info[1];
 		if ($width < 1 || $height < 1) {
-			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos are accepted');
+			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos and videos can be added');
 		}
 		if ($width * $height > self::MAX_PIXELS) {
 			throw new ContributionException(ContributionException::IMAGE_TOO_BIG, 'This photo has too many pixels');
@@ -120,7 +120,7 @@ class ContributionImage {
 
 		$image = @imagecreatefromstring($bytes);
 		if ($image === false) {
-			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos are accepted');
+			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos and videos can be added');
 		}
 		try {
 			$image = self::applyOrientation($image, $orientation);
@@ -138,7 +138,7 @@ class ContributionImage {
 			unset($image);
 		}
 		if (!$ok || $out === '') {
-			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos are accepted');
+			throw new ContributionException(ContributionException::NOT_IMAGE, 'Only photos and videos can be added');
 		}
 		return ['bytes' => $out, 'stripped' => true];
 	}

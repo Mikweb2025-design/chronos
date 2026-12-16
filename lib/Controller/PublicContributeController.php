@@ -95,8 +95,8 @@ class PublicContributeController extends Controller {
 	#[BruteForceProtection(action: self::ACTION)]
 	public function submit(string $token, string $name = '', string $text = '', ?string $password = null): DataResponse {
 		try {
-			$photos = $this->readPhotos($name);
-			$this->contributions->submit($token, $password, $name, $text, $photos);
+			$files = $this->readUploads();
+			$this->contributions->submit($token, $password, $name, $text, $files);
 		} catch (CapsuleNotFoundException) {
 			return new DataResponse(['error' => 'Not available', 'code' => 'unavailable'], Http::STATUS_NOT_FOUND);
 		} catch (ContributionException $e) {
@@ -104,7 +104,8 @@ class PublicContributeController extends Controller {
 				ContributionException::PASSWORD => Http::STATUS_FORBIDDEN,
 				ContributionException::FULL => Http::STATUS_CONFLICT,
 				ContributionException::QUOTA => 507,
-				ContributionException::FILE_TOO_LARGE => Http::STATUS_REQUEST_ENTITY_TOO_LARGE,
+				ContributionException::FILE_TOO_LARGE,
+				ContributionException::VIDEO_TOO_LARGE => Http::STATUS_REQUEST_ENTITY_TOO_LARGE,
 				default => Http::STATUS_BAD_REQUEST,
 			};
 			$response = new DataResponse(['error' => $e->getMessage(), 'code' => $e->reason], $status);
@@ -117,13 +118,14 @@ class PublicContributeController extends Controller {
 	}
 
 	/**
-	 * Collects the uploaded photos (fields photo0 .. photo9) after checking
-	 * count, PHP's own upload status and declared size, before reading any
-	 * of them into memory.
+	 * Collects the uploaded photos and videos (fields photo0 .. photo9) after
+	 * checking count, PHP's own upload status and declared size, before
+	 * reading any photo into memory. Videos stay on disk and are streamed
+	 * into the owner's storage by the service.
 	 *
-	 * @return list<string>
+	 * @return list<array{path: string, size: int}>
 	 */
-	private function readPhotos(string $name): array {
+	private function readUploads(): array {
 		$uploads = [];
 		for ($i = 0; $i < 10; $i++) {
 			$file = $this->request->getUploadedFile('photo' . $i);
@@ -136,17 +138,17 @@ class PublicContributeController extends Controller {
 		// PHP drops the whole body silently when post_max_size is exceeded.
 		$postMax = self::iniBytes((string)ini_get('post_max_size'));
 		if ($postMax > 0 && (int)$this->request->getHeader('Content-Length') > $postMax) {
-			throw new ContributionException(ContributionException::FILE_TOO_LARGE, 'The upload is too large');
+			throw new ContributionException(ContributionException::FILE_TOO_LARGE, 'A photo is larger than 15 MB or a video larger than 100 MB');
 		}
-		if (count($uploads) > ContributionService::MAX_FILES) {
-			throw new ContributionException(ContributionException::TOO_MANY_FILES, 'Too many photos');
+		if (count($uploads) > ContributionService::MAX_FILES + ContributionService::MAX_VIDEOS) {
+			throw new ContributionException(ContributionException::TOO_MANY_FILES, 'Too many photos or videos');
 		}
 
-		$photos = [];
+		$files = [];
 		foreach ($uploads as $file) {
 			$error = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
 			if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
-				throw new ContributionException(ContributionException::FILE_TOO_LARGE, 'A photo is larger than 15 MB');
+				throw new ContributionException(ContributionException::FILE_TOO_LARGE, 'A photo is larger than 15 MB or a video larger than 100 MB');
 			}
 			if ($error !== UPLOAD_ERR_OK) {
 				throw new ContributionException(ContributionException::UPLOAD, 'The upload failed');
@@ -156,16 +158,12 @@ class PublicContributeController extends Controller {
 				throw new ContributionException(ContributionException::UPLOAD, 'The upload failed');
 			}
 			$size = filesize($tmp);
-			if ($size === false || $size > ContributionService::MAX_FILE_BYTES) {
-				throw new ContributionException(ContributionException::FILE_TOO_LARGE, 'A photo is larger than 15 MB');
+			if ($size === false || $size > ContributionService::MAX_VIDEO_BYTES) {
+				throw new ContributionException(ContributionException::FILE_TOO_LARGE, 'A photo is larger than 15 MB or a video larger than 100 MB');
 			}
-			$bytes = file_get_contents($tmp);
-			if ($bytes === false) {
-				throw new ContributionException(ContributionException::UPLOAD, 'The upload failed');
-			}
-			$photos[] = $bytes;
+			$files[] = ['path' => $tmp, 'size' => (int)$size];
 		}
-		return $photos;
+		return $files;
 	}
 
 	private static function iniBytes(string $value): int {

@@ -3,11 +3,14 @@ SPDX-FileCopyrightText: 2026 Chronos contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-	<div class="chronos-section">
+	<div class="chronos-section" :class="occasionClass">
 		<div class="chronos-section__head">
 			<RouterLink to="/capsules" class="chronos-nav__link">{{ t('Back') }}</RouterLink>
 			<h1>{{ detail?.capsule.title || t('Untitled capsule') }}</h1>
 			<span v-if="detail" class="chronos-chip" :class="stateClass">{{ stateLabel }}</span>
+			<span v-if="detail && occasion.id !== 'classic'" class="chronos-chip chronos-chip--occasion">
+				<span aria-hidden="true">{{ occasion.glyph }}</span> {{ t(occasion.label) }}
+			</span>
 		</div>
 
 		<p v-if="loading" class="chronos-status" role="status">
@@ -21,6 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			v-if="sealCeremony && detail"
 			:title="detail.capsule.title"
 			:unlockAt="detail.capsule.unlockAt"
+			:occasion="detail.capsule.occasion"
 			@close="sealCeremony = false" />
 		<UnsealCeremony
 			v-if="unsealCeremony && detail"
@@ -28,6 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			:sealedAt="detail.capsule.sealedAt ?? null"
 			:letter="letter"
 			:items="items"
+			:occasion="detail.capsule.occasion"
 			@adopt="adopt"
 			@reply="reply"
 			@close="unsealCeremony = false" />
@@ -60,6 +65,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					<p v-if="detail.editable" class="chronos-hint">
 						{{ t('This is a draft. Nothing is encrypted until you seal it.') }}
 					</p>
+
+					<div v-if="detail.editable" class="chronos-field">
+						<label for="capsule-edit-occasion">{{ t('Occasion') }}</label>
+						<select
+							id="capsule-edit-occasion"
+							v-model="editOccasion"
+							class="chronos-select"
+							:disabled="busyOccasion"
+							@change="saveOccasion">
+							<option v-for="o in OCCASIONS" :key="o.id" :value="o.id">
+								{{ o.glyph }} {{ t(o.label) }}
+							</option>
+						</select>
+						<p class="chronos-hint">
+							{{ t('Sets the colours, seal and animation of this capsule.') }}
+						</p>
+					</div>
 
 					<div v-if="detail.editable" class="chronos-draft-date">
 						<div class="chronos-field">
@@ -282,6 +304,7 @@ import { api } from '@/api/client'
 import { askConfirm } from '@/composables/useConfirm'
 import { n, t } from '@/i18n'
 import { useCapsulesStore } from '@/stores/capsules'
+import { occasionClass as occasionClassOf, occasionMeta, OCCASIONS } from '@/utils/occasion'
 
 const route = useRoute()
 const router = useRouter()
@@ -303,6 +326,8 @@ const busyAdopt = ref(false)
 const busyLink = ref(false)
 const busyDate = ref(false)
 const editAt = ref('')
+const editOccasion = ref('classic')
+const busyOccasion = ref(false)
 
 /**
  * Local "YYYY-MM-DDTHH:mm" for a datetime-local input.
@@ -314,6 +339,8 @@ function toLocalInput(date: Date): string {
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+const occasion = computed(() => occasionMeta(detail.value?.capsule.occasion))
+const occasionClass = computed(() => occasionClassOf(detail.value?.capsule.occasion))
 const items = computed<CapsuleItem[]>(() => detail.value?.items ?? [])
 const media = computed(() => items.value.filter((item) => item.kind !== 'letter'))
 const coverUrls = computed(() => media.value
@@ -401,6 +428,7 @@ async function load(): Promise<void> {
 		}
 		letterText.value = detail.value.letter?.text ?? detail.value.items.find((i) => i.isLetter)?.text ?? ''
 		editAt.value = toLocalInput(new Date(detail.value.capsule.unlockAt * 1000))
+		editOccasion.value = detail.value.capsule.occasion ?? 'classic'
 	} catch (e) {
 		error.value = e instanceof Error ? e.message : String(e)
 	} finally {
@@ -425,6 +453,27 @@ async function saveDate(): Promise<void> {
 		error.value = e instanceof Error ? e.message : String(e)
 	} finally {
 		busyDate.value = false
+	}
+}
+
+/**
+ *
+ */
+async function saveOccasion(): Promise<void> {
+	if (!detail.value) {
+		return
+	}
+	const previous = detail.value.capsule.occasion ?? 'classic'
+	busyOccasion.value = true
+	error.value = null
+	try {
+		const capsule = await store.update(id, { occasion: editOccasion.value })
+		detail.value = { ...detail.value, capsule: { ...detail.value.capsule, ...capsule } }
+	} catch (e) {
+		editOccasion.value = previous
+		error.value = e instanceof Error ? e.message : String(e)
+	} finally {
+		busyOccasion.value = false
 	}
 }
 

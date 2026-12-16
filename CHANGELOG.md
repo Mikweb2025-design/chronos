@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.5.0 — 2026-12-16
+
+- **New: guest videos.** Friends and family can now leave short videos (MP4,
+  WebM, MOV up to 100 MB each, at most 2 per contribution) through the public
+  "collect memories" link, next to photos and a message. Videos are validated
+  by signature and libmagic, never re-encoded, streamed straight into the
+  owner's storage and become capsule items only after the owner approves them
+  in the review panel. Video previews work in the guest picker, review list
+  and capsule views; limits are 5 photos (15 MB each) + 2 videos (100 MB each)
+  and 1 GB pending per capsule.
+- **New: occasion templates.** Capsules can be created for an occasion:
+  classic, wedding, baptism, anniversary, birthday or graduation. The
+  occasion is a whitelisted id (unknown values fall back to classic) that
+  gives capsule cards, the detail page, the guest contribution page and the
+  seal/unseal ceremonies their own colours, wax-seal palette and animated
+  particles, respecting `prefers-reduced-motion`. The occasion can be changed
+  on a draft capsule.
+- Needs a database migration (new `occasion` column): run `occ upgrade`.
+
 ## 1.4.0 — 2026-12-17
 
 - **New: On this day.** The Home page shows a mosaic of what you photographed

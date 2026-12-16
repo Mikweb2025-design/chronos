@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
  */
 class ContributionStorage {
 	public const BASE = 'Chronos/Contributions';
-	private const NAME_PATTERN = '/^[a-f0-9]{32}\.(?:jpg|png|webp|gif|heic)$/';
+	private const NAME_PATTERN = '/^[a-f0-9]{32}\.(?:jpg|png|webp|gif|heic|mp4|webm|mov)$/';
 
 	public function __construct(
 		private IRootFolder $rootFolder,
@@ -71,6 +71,60 @@ class ContributionStorage {
 			$this->logger->warning('Chronos: Could not store a contributed photo: ' . $e->getMessage(), ['app' => 'chronos']);
 			$this->discard($ownerId, $capsuleId, $name);
 			throw new ContributionException(ContributionException::UPLOAD, 'The photo could not be saved');
+		}
+		return $name;
+	}
+
+	/**
+	 * Streams bytes from a file (guest videos are not loaded into memory).
+	 *
+	 * @param resource $stream consumed and closed
+	 */
+	public function writeStream(string $ownerId, int $capsuleId, $stream, int $size, string $ext): string {
+		$name = bin2hex(random_bytes(16)) . '.' . $ext;
+		if (!self::isValidName($name)) {
+			if (is_resource($stream)) {
+				fclose($stream);
+			}
+			throw new ContributionException(ContributionException::UPLOAD, 'Invalid file type');
+		}
+		try {
+			$home = $this->rootFolder->getUserFolder($ownerId);
+			$free = $home->getFreeSpace();
+			if ($free !== FileInfo::SPACE_UNLIMITED && $free !== FileInfo::SPACE_UNKNOWN && $free < $size) {
+				throw new ContributionException(ContributionException::QUOTA, 'The memory box is full right now');
+			}
+			$folder = $this->folder($home, $capsuleId, true);
+			$file = $folder->newFile($name);
+			$out = $file->fopen('w');
+			if (!is_resource($out)) {
+				throw new ContributionException(ContributionException::UPLOAD, 'The upload could not be saved');
+			}
+			$copied = stream_copy_to_stream($stream, $out);
+			fclose($out);
+			fclose($stream);
+			if ($copied === false || $copied !== $size) {
+				$this->discard($ownerId, $capsuleId, $name);
+				throw new ContributionException(ContributionException::UPLOAD, 'The upload could not be saved');
+			}
+		} catch (ContributionException $e) {
+			if (is_resource($stream)) {
+				fclose($stream);
+			}
+			throw $e;
+		} catch (NotEnoughSpaceException $e) {
+			if (is_resource($stream)) {
+				fclose($stream);
+			}
+			$this->discard($ownerId, $capsuleId, $name);
+			throw new ContributionException(ContributionException::QUOTA, 'The memory box is full right now');
+		} catch (\Throwable $e) {
+			if (is_resource($stream)) {
+				fclose($stream);
+			}
+			$this->logger->warning('Chronos: Could not store a contributed video: ' . $e->getMessage(), ['app' => 'chronos']);
+			$this->discard($ownerId, $capsuleId, $name);
+			throw new ContributionException(ContributionException::UPLOAD, 'The video could not be saved');
 		}
 		return $name;
 	}

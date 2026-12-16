@@ -32,7 +32,7 @@ try:
   print(eval(sys.argv[1], {'d': d.get('ocs',{}).get('data', d), 'full': d}))
 except Exception as e:
   print('ERR', e)" "$1"; }
-sql(){ docker exec "$CT" php -r '$d=new PDO("sqlite:/var/www/html/data/nc.db"); $s=$d->query($argv[1]); if($s){foreach($s as $r){echo $r[0],"\n";}}' "$1"; }
+sql(){ docker exec "$CT" php -r '$f="/var/www/html/data/nc.db"; if(!filesize($f) && file_exists($f.".db")) $f.=".db"; $d=new PDO("sqlite:".$f); $s=$d->query($argv[1]); if($s){foreach($s as $r){echo $r[0],"\n";}}' "$1"; }
 dexec(){ docker exec "$CT" sh -c "$1" 2>&1; }
 occ(){ docker exec -u www-data "$CT" php occ "$@"; }
 
@@ -68,6 +68,8 @@ open(t + "/evil.png", "wb").write(b'<svg xmlns="http://www.w3.org/2000/svg"><scr
 open(t + "/shell.jpg", "wb").write(b"<?php system($_GET['c']); ?>")
 open(t + "/header.gif", "wb").write(b"GIF89a" + b"\0" * 30)
 open(t + "/big.jpg", "wb").write(jpeg + b"\0" * (16 * 1024 * 1024))
+open(t + "/clip.mp4", "wb").write(b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" + b"\0" * 64)
+open(t + "/fake.mp4", "wb").write(b"<html><script>alert(1)</script></html>")
 PY
 
 # ---------------------------------------------------------------- setup
@@ -245,6 +247,32 @@ occ user:delete temp2 >/dev/null 2>&1
 eq "$(sql "select count(*) from oc_chronos_contribs where owner_id='temp2'")" 0 "user deleted: pending rows gone"
 eq "$(sql "select count(*) from oc_chronos_contrib_links where owner_id='temp2'")" 0 "user deleted: link gone"
 unavailable "deleted user" "$C_TOK"
+
+# ---------------------------------------------------------------- videos and occasions
+CAPV=$(own POST /capsules "{\"title\":\"Video test\",\"unlockAt\":\"$AT\",\"tz\":\"UTC\",\"occasion\":\"wedding\"}" | jq_ "d['id']")
+eq "$(own GET /capsules/$CAPV | jq_ "d['capsule']['occasion']")" wedding "occasion stored on create"
+own PATCH /capsules/$CAPV '{"occasion":"baptism"}' >/dev/null
+eq "$(own GET /capsules/$CAPV | jq_ "d['capsule']['occasion']")" baptism "occasion can be changed on a draft"
+own PATCH /capsules/$CAPV '{"occasion":"<script>evil</script>"}' >/dev/null
+eq "$(own GET /capsules/$CAPV | jq_ "d['capsule']['occasion']")" classic "unknown occasion falls back to classic"
+TOKV=$(own POST /capsules/$CAPV/contribute '{}' | jq_ "d['url']"); TOKV=${TOKV##*/}
+submit "$TOKV" -F name=Vid -F photo0=@$T/clip.mp4; eq "$CODE" 201 "video upload accepted"
+submit "$TOKV" -F name=Vid -F photo0=@$T/fake.mp4; eq "$CODE/$(echo "$BODY" | code_of)" "400/not_image" "html named .mp4 refused"
+submit "$TOKV" -F name=Two -F photo0=@$T/clip.mp4 -F photo1=@$T/clip.mp4; eq "$CODE" 201 "two videos accepted"
+ARGS=(); for i in 0 1 2; do ARGS+=(-F "photo$i=@$T/clip.mp4"); done
+submit "$TOKV" -F name=Three "${ARGS[@]}"; eq "$CODE/$(echo "$BODY" | code_of)" "400/too_many_videos" "three videos refused"
+VST=$(own GET /capsules/$CAPV/contribute)
+eq "$(echo "$VST" | jq_ "d['occasion']")" classic "owner review status carries occasion"
+has "$(echo "$VST" | jq_ "[(p['name'], p['photos'][0]['kind']) for p in d['pending']]")" "('Vid', 'video')" "pending video is reported as video"
+VID=$(echo "$VST" | jq_ "[p['id'] for p in d['pending'] if p['name']=='Vid'][0]")
+VURL=$(echo "$VST" | jq_ "[p['photos'][0]['url'] for p in d['pending'] if p['name']=='Vid'][0]")
+curl -s -D "$T/vh" -o "$T/vout" -u "$OWNER:$OWNER_PASS" "$NC$VURL"; VHDR=$(tr 'A-Z' 'a-z' < "$T/vh")
+has "$VHDR" ' 200' "owner can stream a pending video"
+has "$VHDR" 'content-type: video/mp4' "pending video served as video/mp4"
+has "$VHDR" 'x-content-type-options: nosniff' "pending video has nosniff"
+eq "$(cmp -s "$T/clip.mp4" "$T/vout" && echo same || echo diff)" same "pending video bytes are served unchanged"
+own POST /capsules/$CAPV/contributions/$VID/approve >/dev/null
+has "$(own GET /capsules/$CAPV | jq_ "[(i['name'], i['kind']) for i in d['items']]")" "('Vid - 1.mp4', 'video')" "approved video becomes a video item"
 
 # ---------------------------------------------------------------- brute force on the password (per IP)
 CAP3=$(own POST /capsules "{\"title\":\"bruteforce\",\"unlockAt\":\"$AT\",\"tz\":\"UTC\"}" | jq_ "d['id']")

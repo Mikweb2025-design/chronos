@@ -13,6 +13,8 @@ export interface ContributeLimits {
 	text: number
 	files: number
 	fileBytes: number
+	videos: number
+	videoBytes: number
 }
 
 export const DEFAULT_LIMITS: ContributeLimits = {
@@ -20,12 +22,35 @@ export const DEFAULT_LIMITS: ContributeLimits = {
 	text: 2000,
 	files: 5,
 	fileBytes: 15 * 1024 * 1024,
+	videos: 2,
+	videoBytes: 100 * 1024 * 1024,
 }
 
 export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif']
-export const ACCEPT_ATTRIBUTE = '.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif'
+export const ACCEPTED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime']
+export const ACCEPT_ATTRIBUTE = [
+	'.jpg',
+	'.jpeg',
+	'.png',
+	'.webp',
+	'.gif',
+	'.heic',
+	'.heif',
+	'.mp4',
+	'.webm',
+	'.mov',
+	'image/jpeg',
+	'image/png',
+	'image/webp',
+	'image/gif',
+	'image/heic',
+	'image/heif',
+	'video/mp4',
+	'video/webm',
+	'video/quicktime',
+].join(',')
 
-export type PhotoProblem = 'too_many' | 'too_large' | 'not_image' | 'duplicate'
+export type MediaProblem = 'too_many_photos' | 'too_many_videos' | 'too_large' | 'not_media' | 'duplicate'
 
 export interface PickedFile {
 	name: string
@@ -35,7 +60,7 @@ export interface PickedFile {
 
 export interface PickResult<T extends PickedFile> {
 	accepted: T[]
-	problems: Array<{ name: string, problem: PhotoProblem }>
+	problems: Array<{ name: string, problem: MediaProblem, maxBytes?: number }>
 }
 
 /**
@@ -51,27 +76,48 @@ export function looksLikeImage(file: PickedFile): boolean {
 }
 
 /**
- * Adds newly picked files to the ones already chosen and says what was left out.
- * This is a convenience check only; the server sniffs the real content.
+ * @param file name and type of the picked file
+ */
+export function looksLikeVideo(file: PickedFile): boolean {
+	if (ACCEPTED_VIDEO_TYPES.includes(file.type.toLowerCase())) {
+		return true
+	}
+	return file.type === '' && /\.(mp4|webm|mov)$/i.test(file.name)
+}
+
+/**
+ * Adds newly picked photos and videos to the ones already chosen and says
+ * what was left out. This is a convenience check only; the server sniffs the
+ * real content.
  *
  * @param current files chosen so far
  * @param picked files from the file input
- * @param limits maximum count and size
+ * @param limits maximum counts and sizes
  */
-export function pickPhotos<T extends PickedFile>(current: T[], picked: T[], limits: ContributeLimits = DEFAULT_LIMITS): PickResult<T> {
+export function pickMedia<T extends PickedFile>(current: T[], picked: T[], limits: ContributeLimits = DEFAULT_LIMITS): PickResult<T> {
 	const accepted = [...current]
 	const problems: PickResult<T>['problems'] = []
+	let photos = accepted.filter((f) => !looksLikeVideo(f)).length
+	let videos = accepted.filter((f) => looksLikeVideo(f)).length
 	for (const file of picked) {
-		if (!looksLikeImage(file)) {
-			problems.push({ name: file.name, problem: 'not_image' })
-		} else if (file.size > limits.fileBytes) {
-			problems.push({ name: file.name, problem: 'too_large' })
+		const video = looksLikeVideo(file)
+		if (!video && !looksLikeImage(file)) {
+			problems.push({ name: file.name, problem: 'not_media' })
+		} else if (file.size > (video ? limits.videoBytes : limits.fileBytes)) {
+			problems.push({ name: file.name, problem: 'too_large', maxBytes: video ? limits.videoBytes : limits.fileBytes })
 		} else if (accepted.some((f) => f.name === file.name && f.size === file.size)) {
 			problems.push({ name: file.name, problem: 'duplicate' })
-		} else if (accepted.length >= limits.files) {
-			problems.push({ name: file.name, problem: 'too_many' })
+		} else if (video && videos >= limits.videos) {
+			problems.push({ name: file.name, problem: 'too_many_videos' })
+		} else if (!video && photos >= limits.files) {
+			problems.push({ name: file.name, problem: 'too_many_photos' })
 		} else {
 			accepted.push(file)
+			if (video) {
+				videos++
+			} else {
+				photos++
+			}
 		}
 	}
 	return { accepted, problems }
@@ -107,13 +153,15 @@ export const ERROR_MESSAGES: Record<string, string> = {
 	name_required: 'Please tell us your name.',
 	name_too_long: 'The name is too long.',
 	text_too_long: 'The message is too long.',
-	empty: 'Write a message or add a photo.',
+	empty: 'Write a message or add a photo or video.',
 	too_many_files: 'You can add up to 5 photos.',
+	too_many_videos: 'You can add up to 2 videos.',
 	file_too_large: 'A photo is larger than 15 MB.',
-	not_image: 'Only photos can be added (JPEG, PNG, WebP, GIF, HEIC).',
+	video_too_large: 'A video is larger than 100 MB.',
+	not_image: 'Only photos and videos can be added (JPEG, PNG, WebP, GIF, HEIC, MP4, WebM, MOV).',
 	image_too_big: 'A photo has too many pixels. Please choose a smaller one.',
 	full: 'This memory box is full for now. Please tell the person who invited you.',
-	quota: 'The memory box cannot take more photos right now. Please tell the person who invited you.',
+	quota: 'The memory box cannot take more files right now. Please tell the person who invited you.',
 	password: 'That password does not match.',
 	unavailable: 'This link is no longer available.',
 	upload: 'The upload did not work. Please try again.',

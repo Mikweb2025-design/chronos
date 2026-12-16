@@ -6,7 +6,10 @@ recognition.
 
 - **Time capsule** — seal letters, photos, videos and films that only open on a
   chosen date. For yourself or for someone else, with an optional public link
-  and password.
+  and password. Friends and family can leave a message, photos and short videos
+  through the link; you review everything before sealing. Occasion templates
+  (wedding, baptism, anniversary, birthday, graduation) theme the capsule,
+  guest page and seal/unseal ceremony.
 - **Retrospective film** — turn a year, a period, a person, a place or a folder
   into a film with music. Tune the storyboard in the browser, then let the
   server render exactly what you saw.

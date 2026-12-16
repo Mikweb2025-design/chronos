@@ -144,6 +144,7 @@ export interface CapsuleSummary {
 	id: number
 	title: string
 	coverStyle: string
+	occasion?: string
 	unlockAt: number
 	unlockTz: string
 	unlockRule: Record<string, unknown> | null
@@ -195,6 +196,7 @@ export interface CapsuleDetail {
 export interface PublicInfo {
 	title: string
 	coverStyle: string
+	occasion?: string
 	owner: string
 	unlockAt: number
 	state: string

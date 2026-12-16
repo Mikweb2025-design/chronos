@@ -81,6 +81,7 @@ class PublicCapsuleService {
 		return [
 			'title' => $capsule->getTitle(),
 			'coverStyle' => $capsule->getCoverStyle(),
+			'occasion' => $capsule->getOccasion(),
 			'owner' => $this->displayName($capsule->getOwnerId()),
 			'unlockAt' => $capsule->getUnlockAt(),
 			'state' => $state,

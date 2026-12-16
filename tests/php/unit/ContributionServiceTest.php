@@ -147,6 +147,26 @@ class FakeStorage extends ContributionStorage {
 		return $name;
 	}
 
+	public function writeStream(string $ownerId, int $capsuleId, $stream, int $size, string $ext): string {
+		$this->writes++;
+		if ($this->failOnWrite !== null && $this->writes >= (int)$this->failOnWrite) {
+			if (is_resource($stream)) {
+				fclose($stream);
+			}
+			throw new ContributionException(ContributionException::QUOTA, 'The memory box is full right now');
+		}
+		$bytes = stream_get_contents($stream);
+		if (is_resource($stream)) {
+			fclose($stream);
+		}
+		if ($bytes === false || strlen($bytes) !== $size) {
+			throw new ContributionException(ContributionException::UPLOAD, 'The upload could not be saved');
+		}
+		$name = bin2hex(random_bytes(16)) . '.' . $ext;
+		$this->files[$name] = $bytes;
+		return $name;
+	}
+
 	public function find(string $ownerId, int $capsuleId, string $name): ?File {
 		if (!isset($this->files[$name])) {
 			return null;
@@ -248,6 +268,10 @@ class ContributionServiceTest extends TestCase {
 		ob_start();
 		imagepng($img);
 		return (string)ob_get_clean();
+	}
+
+	private function mp4(): string {
+		return "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" . str_repeat("\0", 32);
 	}
 
 	private function jpegWithGps(): string {
@@ -441,6 +465,87 @@ class ContributionServiceTest extends TestCase {
 		$this->expectException(ContributionException::class);
 		$this->expectExceptionMessage('Too many photos');
 		$this->service->submit($token, null, 'Anna', 'hi', array_fill(0, 6, $this->png()));
+	}
+
+	public function testOversizedVideoIsRefusedBeforeAnythingIsWritten(): void {
+		['token' => $token] = $this->enabled();
+		$path = tempnam(sys_get_temp_dir(), 'chronos-video-');
+		self::assertIsString($path);
+		try {
+			$handle = fopen($path, 'wb');
+			self::assertIsResource($handle);
+			fwrite($handle, "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom");
+			ftruncate($handle, ContributionService::MAX_VIDEO_BYTES + 1);
+			fclose($handle);
+			try {
+				$this->service->submit($token, null, 'Anna', 'hi', [['path' => $path, 'size' => filesize($path)]]);
+				self::fail('should be refused');
+			} catch (ContributionException $e) {
+				self::assertSame(ContributionException::VIDEO_TOO_LARGE, $e->reason);
+			}
+		} finally {
+			@unlink($path);
+		}
+		self::assertSame(0, $this->storage->writes);
+	}
+
+	public function testVideoBytesAndStreamedUploadsAreKeptAndApprovedAsVideos(): void {
+		['token' => $token] = $this->enabled();
+		$bytes = $this->mp4();
+		$path = tempnam(sys_get_temp_dir(), 'chronos-video-');
+		self::assertIsString($path);
+		file_put_contents($path, $bytes);
+		try {
+			$c = $this->service->submit($token, null, 'Anna', 'Auguri!', [
+				$bytes,
+				['path' => $path, 'size' => strlen($bytes)],
+				$this->png(),
+			]);
+		} finally {
+			@unlink($path);
+		}
+		$files = $c->files();
+		self::assertCount(3, $files);
+		self::assertSame('video/mp4', $files[0]['mime']);
+		self::assertSame('video/mp4', $files[1]['mime']);
+		self::assertSame('image/png', $files[2]['mime']);
+		self::assertStringEndsWith('.mp4', $files[0]['name']);
+		self::assertSame($bytes, $this->storage->files[$files[0]['name']], 'video is stored untouched');
+		self::assertSame($bytes, $this->storage->files[$files[1]['name']], 'streamed video is stored untouched');
+
+		$status = $this->service->status('alice', 7);
+		self::assertSame('video', $status['pending'][0]['photos'][0]['kind']);
+		self::assertSame('video', $status['pending'][0]['photos'][1]['kind']);
+		self::assertSame('photo', $status['pending'][0]['photos'][2]['kind']);
+
+		$kinds = [];
+		$mimes = [];
+		$this->capsuleService->expects(self::exactly(3))->method('addStreamItem')
+			->willReturnCallback(function (string $u, int $id, array $data, $stream) use (&$kinds, &$mimes): CapsuleItem {
+				$kinds[] = $data['kind'];
+				$mimes[] = $data['mime'];
+				self::assertNotSame('', stream_get_contents($stream));
+				$item = new CapsuleItem();
+				$item->setId(count($kinds));
+				return $item;
+			});
+		$this->capsuleService->expects(self::once())->method('appendToLetter')->willReturn(new CapsuleItem());
+		$result = $this->service->approve('alice', 7, (int)$c->getId());
+		self::assertSame(['video', 'video', 'file'], $kinds);
+		self::assertSame(['video/mp4', 'video/mp4', 'image/png'], $mimes);
+		self::assertSame(['photos' => 3, 'letter' => true], $result);
+	}
+
+	public function testAtMostTwoVideosAndFivePhotos(): void {
+		['token' => $token] = $this->enabled();
+		$videos = array_fill(0, 3, $this->mp4());
+		try {
+			$this->service->submit($token, null, 'Anna', 'hi', $videos);
+			self::fail('should be refused');
+		} catch (ContributionException $e) {
+			self::assertSame(ContributionException::TOO_MANY_VIDEOS, $e->reason);
+		}
+		self::assertSame(0, $this->storage->writes);
 	}
 
 	public function testOversizedPhotoIsRefusedBeforeAnythingIsWritten(): void {
@@ -639,6 +744,13 @@ class ContributionServiceTest extends TestCase {
 		self::assertSame("a\n\n\nb", ContributionService::normalizeText("a\n\n\n\n\n\nb"));
 		self::assertSame('<b>x</b>', ContributionService::normalizeText('<b>x</b>'), 'stored verbatim, escaped on output');
 		self::assertTrue(mb_check_encoding(ContributionService::normalizeName("\xC3\x28"), 'UTF-8'), 'invalid utf-8 never reaches the database');
+	}
+
+	public function testOccasionIsExposedToOwnerAndPublicPage(): void {
+		$this->capsules->rows[7]->setOccasion('wedding');
+		['token' => $token] = $this->enabled();
+		self::assertSame('wedding', $this->service->status('alice', 7)['occasion']);
+		self::assertSame('wedding', $this->service->publicInfo($token)['occasion']);
 	}
 
 	public function testItemNamesCannotEscapeAFolder(): void {
