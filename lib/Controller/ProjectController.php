@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Chronos\Controller;
 
 use OCA\Chronos\BackgroundJob\RenderJob;
+use OCA\Chronos\Db\FilmLinkMapper;
 use OCA\Chronos\Db\Project;
 use OCA\Chronos\Db\ProjectMapper;
 use OCA\Chronos\Music\MusicLibrary;
@@ -48,6 +49,7 @@ class ProjectController extends OCSController {
 		private IRootFolder $rootFolder,
 		private MusicLibrary $music,
 		private UserMusic $userMusic,
+		private FilmLinkMapper $filmLinks,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -185,6 +187,8 @@ class ProjectController extends OCSController {
 	#[NoAdminRequired]
 	public function destroy(int $id): DataResponse {
 		$project = $this->owned($id);
+		// the public links of a film go with it, before the film itself
+		$this->filmLinks->deleteByProject((int)$project->getId());
 		$this->projects->delete($project);
 		return new DataResponse(['deleted' => true]);
 	}

@@ -58,6 +58,8 @@ const announcement = computed(() => {
 			return t('Time capsules')
 		case 'capsule':
 			return t('Capsule detail')
+		case 'onthisday':
+			return t('On this day')
 		case 'films':
 			return t('Films')
 		case 'timelapse':

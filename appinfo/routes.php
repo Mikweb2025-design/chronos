@@ -17,6 +17,9 @@ return [
 		['name' => 'publicCapsule#downloadFile', 'url' => '/s/{token}/items/{itemId}', 'verb' => 'GET'],
 		['name' => 'publicContribute#page', 'url' => '/contribute/{token}', 'verb' => 'GET'],
 		['name' => 'publicContribute#submit', 'url' => '/contribute/{token}', 'verb' => 'POST'],
+		['name' => 'publicFilm#page', 'url' => '/f/{token}', 'verb' => 'GET'],
+		['name' => 'publicFilm#start', 'url' => '/f/{token}/start', 'verb' => 'POST'],
+		['name' => 'publicFilm#video', 'url' => '/f/{token}/video', 'verb' => 'GET'],
 		['name' => 'contribution#photo', 'url' => '/contributions/{id}/{contribId}/{index}', 'verb' => 'GET', 'requirements' => ['id' => '\d+', 'contribId' => '\d+', 'index' => '\d+']],
 		['name' => 'capsule#downloadFile', 'url' => '/download/{id}/{itemId}', 'verb' => 'GET'],
 		['name' => 'stream#frame', 'url' => '/api/stream/{fileId}/frame', 'verb' => 'GET'],
@@ -66,6 +69,17 @@ return [
 		['name' => 'yearFilm#save', 'url' => '/api/v1/yearfilm', 'verb' => 'PUT'],
 		['name' => 'yearFilm#skip', 'url' => '/api/v1/yearfilm/skip', 'verb' => 'POST'],
 		['name' => 'yearFilm#generate', 'url' => '/api/v1/yearfilm/generate', 'verb' => 'POST'],
+
+		// On this day
+		['name' => 'onThisDay#show', 'url' => '/api/v1/onthisday', 'verb' => 'GET'],
+		['name' => 'onThisDay#save', 'url' => '/api/v1/onthisday', 'verb' => 'PUT'],
+		['name' => 'onThisDay#exclude', 'url' => '/api/v1/onthisday/exclude', 'verb' => 'POST'],
+		['name' => 'onThisDay#film', 'url' => '/api/v1/onthisday/film', 'verb' => 'POST'],
+
+		// Share a film (owner side; the public side is /f/{token})
+		['name' => 'filmShare#index', 'url' => '/api/v1/projects/{id}/shares', 'verb' => 'GET'],
+		['name' => 'filmShare#create', 'url' => '/api/v1/projects/{id}/shares', 'verb' => 'POST'],
+		['name' => 'filmShare#revoke', 'url' => '/api/v1/projects/{id}/shares/{linkId}', 'verb' => 'DELETE'],
 
 		// Capsules
 		['name' => 'capsule#index', 'url' => '/api/v1/capsules', 'verb' => 'GET'],

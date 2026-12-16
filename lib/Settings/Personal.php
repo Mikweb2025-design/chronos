@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Chronos\Settings;
 
 use OCA\Chronos\AppInfo\Application;
+use OCA\Chronos\Service\OnThisDayService;
 use OCA\Chronos\Service\SettingsService;
 use OCA\Chronos\Service\YearFilmService;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -22,6 +23,7 @@ class Personal implements ISettings {
 	public function __construct(
 		private SettingsService $settings,
 		private YearFilmService $yearFilm,
+		private OnThisDayService $onThisDay,
 		private IURLGenerator $urlGenerator,
 		private IUserSession $userSession,
 		private IL10N $l10n,
@@ -37,6 +39,7 @@ class Personal implements ISettings {
 			'defaultFilmLength' => $this->settings->getDefaultFilmLength($uid),
 			'filmFolder' => $this->settings->getFilmFolder(),
 			'yearFilm' => $uid !== '' ? $this->yearFilm->prefs($uid) : ['enabled' => false, 'month' => 12, 'day' => 15],
+			'onThisDay' => $uid !== '' ? $this->onThisDay->prefs($uid) : ['card' => true, 'notify' => false, 'hour' => 8, 'excluded' => []],
 			'monthNames' => $this->monthNames(),
 			'saveUrl' => $this->urlGenerator->linkToRoute('chronos.settings.savePersonal'),
 			'requestToken' => \OCP\Util::callRegister(),

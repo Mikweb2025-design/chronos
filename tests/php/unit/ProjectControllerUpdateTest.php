@@ -62,6 +62,7 @@ class ProjectControllerUpdateTest extends TestCase {
 			$root,
 			$this->music,
 			$this->createMock(UserMusic::class),
+			$this->createMock(\OCA\Chronos\Db\FilmLinkMapper::class),
 		);
 	}
 

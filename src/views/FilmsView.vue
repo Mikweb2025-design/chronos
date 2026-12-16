@@ -273,6 +273,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					</a>
 				</template>
 			</FilmEditor>
+			<ShareFilmCard
+				v-if="lastProject.type === 'film' && isShareable(lastProject)"
+				:key="'share-' + lastProject.id + '-' + lastProject.outputFileId"
+				:projectId="lastProject.id" />
 			<div
 				v-if="lastProject.status === 'rendering' || lastProject.status === 'queued'"
 				class="chronos-progress"
@@ -331,12 +335,14 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import EmptyState from '@/components/EmptyState.vue'
 import FilmEditor from '@/components/FilmEditor.vue'
+import ShareFilmCard from '@/components/ShareFilmCard.vue'
 import { api, fileUrl } from '@/api/client'
 import { projectStatusLabel } from '@/composables/projectStatus'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { n, t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useProjectsStore } from '@/stores/projects'
+import { isShareable } from '@/utils/shareFilm'
 
 const app = useAppStore()
 const route = useRoute()

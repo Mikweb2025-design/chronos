@@ -95,6 +95,19 @@ class ProjectMapper extends QBMapper {
 		return $count;
 	}
 
+	/** Renders of one user that are waiting or running: a user has one at a time. */
+	public function countActiveByUser(string $userId): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->count('id'))
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->in('status', $qb->createNamedParameter(['queued', 'rendering'], IQueryBuilder::PARAM_STR_ARRAY)));
+		$result = $qb->executeQuery();
+		$count = (int)$result->fetchOne();
+		$result->closeCursor();
+		return $count;
+	}
+
 	public function deleteByUser(string $userId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->tableName)
