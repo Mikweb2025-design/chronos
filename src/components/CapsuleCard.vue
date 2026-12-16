@@ -4,11 +4,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
 	<RouterLink :to="'/capsules/' + capsule.id" class="chronos-capsule">
-		<div class="chronos-capsule__cover" :class="{ 'chronos-capsule__cover--open': capsule.state === 'opened' }">
-			<SealStage v-if="capsule.state === 'sealed'" :label="t('Sealed capsule')" :title="capsule.title" />
-			<ChronosMark v-else-if="capsule.state === 'draft'" />
+		<div
+			class="chronos-capsule__cover"
+			:class="'chronos-capsule__cover--' + capsule.state">
+			<CountdownRing v-if="capsule.state === 'sealed'" :progress="capsule.progress" :label="t('Sealed capsule')">
+				<span class="chronos-wax" aria-hidden="true">{{ monogram }}</span>
+			</CountdownRing>
+			<CountdownRing v-else-if="capsule.state === 'draft'" :progress="0" :label="t('Draft')">
+				<ChronosMark class="chronos-capsule__mark" />
+			</CountdownRing>
 			<svg
 				v-else
+				class="chronos-capsule__open"
 				viewBox="0 0 24 24"
 				width="64"
 				height="64"
@@ -46,7 +53,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import ChronosMark from '@/components/ChronosMark.vue'
 import CountdownClock from '@/components/CountdownClock.vue'
-import SealStage from '@/components/SealStage.vue'
+import CountdownRing from '@/components/CountdownRing.vue'
 import { n, t } from '@/i18n'
 
 const props = defineProps<{ capsule: CapsuleSummary }>()
@@ -66,6 +73,7 @@ const stateLabel = computed(() => {
 			return props.capsule.state
 	}
 })
+const monogram = computed(() => (props.capsule.title.trim()[0] ?? '✦').toUpperCase())
 const roleLabel = computed(() => (props.capsule.role === 'recipient' ? t('For you') : t('Your capsule')))
 
 /**

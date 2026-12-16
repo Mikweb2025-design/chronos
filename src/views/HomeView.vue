@@ -5,6 +5,41 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
 	<section class="chronos-hero" :class="{ 'chronos-hero--reel': reel.length > 0 }">
 		<HeroReel v-if="reel.length" :items="reel" />
+		<span class="chronos-hero__strip chronos-hero__strip--top" aria-hidden="true" />
+		<span class="chronos-hero__strip chronos-hero__strip--bottom" aria-hidden="true" />
+		<svg
+			class="chronos-hero__aperture"
+			viewBox="0 0 200 200"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.2"
+			aria-hidden="true"
+			focusable="false">
+			<circle
+				cx="100"
+				cy="100"
+				r="92"
+				opacity=".5" />
+			<circle
+				cx="100"
+				cy="100"
+				r="68"
+				opacity=".35"
+				stroke-dasharray="2 7" />
+			<g class="chronos-hero__blades">
+				<path
+					v-for="blade in 6"
+					:key="blade"
+					d="M100 100 L100 14 L158 46 Z"
+					:transform="`rotate(${blade * 60} 100 100)`"
+					opacity=".55" />
+			</g>
+			<circle
+				cx="100"
+				cy="100"
+				r="26"
+				opacity=".7" />
+		</svg>
 		<p class="chronos-hero__eyebrow">
 			{{ t('Your memories, kept') }}
 		</p>
@@ -19,11 +54,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			</div>
 			<div v-if="app.years.length">
 				<dt>{{ t('Years of memories') }}</dt>
-				<dd>{{ app.years.length }}</dd>
+				<dd>{{ countYears.toLocaleString() }}</dd>
 			</div>
 			<div v-if="capsules.all.length">
 				<dt>{{ t('Capsules') }}</dt>
-				<dd>{{ capsules.all.length }}</dd>
+				<dd>{{ countCapsules.toLocaleString() }}</dd>
 			</div>
 		</dl>
 		<div class="chronos-hero__actions">
@@ -168,6 +203,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
+import type { Ref } from 'vue'
 import type { MediaItem } from '@/types'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -185,6 +221,8 @@ const indexing = ref(false)
 const reel = ref<MediaItem[]>([])
 const onThisDay = ref<MediaItem[]>([])
 const countUp = ref(0)
+const countYears = ref(0)
+const countCapsules = ref(0)
 
 /**
  * "3 years ago" label for a photo taken on this calendar day.
@@ -200,16 +238,17 @@ function yearsAgo(takenAt: number): string {
  * Count the photo number up once, like a film counter.
  *
  * @param target final value
+ * @param out
  */
-function animateCount(target: number): void {
+function animateCount(target: number, out: Ref<number> = countUp): void {
 	if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-		countUp.value = target
+		out.value = target
 		return
 	}
 	const start = performance.now()
 	const step = (now: number) => {
 		const p = Math.min(1, (now - start) / 1400)
-		countUp.value = Math.round(target * (1 - Math.pow(1 - p, 3)))
+		out.value = Math.round(target * (1 - Math.pow(1 - p, 3)))
 		if (p < 1) {
 			requestAnimationFrame(step)
 		}
@@ -379,6 +418,8 @@ async function chooseFolders(): Promise<void> {
 onMounted(async () => {
 	await Promise.all([app.load(), app.loadPickers(), capsules.load()])
 	animateCount(app.mediaCount)
+	animateCount(app.years.length, countYears)
+	animateCount(capsules.all.length, countCapsules)
 	api.highlights().then((data) => {
 		reel.value = data.reel
 		onThisDay.value = data.onThisDay
