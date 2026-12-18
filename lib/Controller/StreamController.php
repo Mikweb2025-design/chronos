@@ -9,11 +9,14 @@ declare(strict_types=1);
 
 namespace OCA\Chronos\Controller;
 
+use OCA\Chronos\FilmShare\ByteRange;
+use OCA\Chronos\FilmShare\RangeStreamResponse;
 use OCA\Chronos\Music\MusicLibrary;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\FileDisplayResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\StreamResponse;
@@ -21,6 +24,7 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IPreview;
 use OCP\IRequest;
+use OCP\ISession;
 use OCP\IUserSession;
 
 /**
@@ -35,6 +39,7 @@ class StreamController extends Controller {
 		string $appName,
 		IRequest $request,
 		private IUserSession $userSession,
+		private ISession $session,
 		private IRootFolder $rootFolder,
 		private IPreview $preview,
 		private MusicLibrary $music,
@@ -61,8 +66,24 @@ class StreamController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function file(int $fileId): Response {
-		$response = new FileDisplayResponse($this->fileFor($fileId));
-		$response->cacheFor(0);
+		$file = $this->fileFor($fileId);
+		// read-only: let the parallel range requests of the player run side by side
+		$this->session->close();
+		$mime = $file->getMimeType();
+		if (preg_match('#^(video|audio|image)/[a-z0-9.+-]+$#i', $mime) !== 1) {
+			// never let a browser render a stray file as a page
+			$mime = 'application/octet-stream';
+		}
+		$size = (int)$file->getSize();
+		$range = ByteRange::parse($this->request->getHeader('Range') ?: null, $size);
+		if ($range['type'] === ByteRange::UNSATISFIABLE) {
+			$response = new DataResponse(['error' => 'Range not satisfiable'], Http::STATUS_REQUEST_RANGE_NOT_SATISFIABLE);
+			$response->addHeader('Content-Range', 'bytes */' . $size);
+			return $response;
+		}
+		$response = new RangeStreamResponse($file, $mime, $range['start'], $range['end'], $size, $range['type'] === ByteRange::PARTIAL);
+		$response->addHeader('X-Content-Type-Options', 'nosniff');
+		$response->addHeader('Cache-Control', 'private, no-cache');
 		return $response;
 	}
 

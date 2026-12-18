@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.1 — 2026-12-18
+
+- **Films and videos open as video again.** Opening a video address directly
+  (for example from "open in a new tab") showed the raw bytes as text, because
+  the server sent the video as a web page. The stream now declares its real type
+  (video, audio or image; anything else is sent as a plain download), supports
+  byte ranges so a player can seek in a large film, and never renders a stray
+  file as a page.
+
 ## 1.6.0 — 2026-12-16
 
 - **Better occasion themes.** Choosing an occasion is now a visual gallery
