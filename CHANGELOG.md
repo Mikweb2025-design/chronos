@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.2 — 2026-12-18
+
+- **A film opened on its own now plays.** Opening a video address directly
+  showed an empty player: Nextcloud's default security policy blocked the player
+  from loading the file it was opened on. The stream now allows media and
+  pictures from this site only (still no scripts, frames or connections).
+
 ## 1.6.1 — 2026-12-18
 
 - **Films and videos open as video again.** Opening a video address directly

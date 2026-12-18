@@ -16,6 +16,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\FileDisplayResponse;
 use OCP\AppFramework\Http\Response;
@@ -84,6 +85,14 @@ class StreamController extends Controller {
 		$response = new RangeStreamResponse($file, $mime, $range['start'], $range['end'], $size, $range['type'] === ByteRange::PARTIAL);
 		$response->addHeader('X-Content-Type-Options', 'nosniff');
 		$response->addHeader('Cache-Control', 'private, no-cache');
+		// Opened on its own, the file is a document made of one player: Nextcloud's
+		// default policy (default-src 'none') would block that player from loading
+		// the very bytes it was navigated to. Allow media and pictures of this site
+		// only, nothing else (no script, no frame, no connection).
+		$csp = new EmptyContentSecurityPolicy();
+		$csp->addAllowedMediaDomain("'self'");
+		$csp->addAllowedImageDomain("'self'");
+		$response->setContentSecurityPolicy($csp);
 		return $response;
 	}
 
