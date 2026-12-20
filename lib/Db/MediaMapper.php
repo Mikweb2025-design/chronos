@@ -368,4 +368,38 @@ class MediaMapper extends QBMapper {
 		$result->closeCursor();
 		return $rows;
 	}
+
+	/**
+	 * Index rows (no entities) of a time range, oldest first.
+	 *
+	 * @return list<array{fileId: int, kind: string, takenAt: int, quality: float, favorite: bool, path: string}>
+	 */
+	public function findInRange(string $userId, int $from, int $to, int $limit = 20000): array {
+		if ($to < $from || $limit < 1) {
+			return [];
+		}
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('file_id', 'kind', 'taken_at', 'quality', 'favorite', 'path')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->in('kind', $qb->createNamedParameter(['image', 'video'], IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->gte('taken_at', $qb->createNamedParameter($from, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->lte('taken_at', $qb->createNamedParameter($to, IQueryBuilder::PARAM_INT)))
+			->orderBy('taken_at', 'ASC')
+			->setMaxResults($limit);
+		$result = $qb->executeQuery();
+		$rows = [];
+		while ($row = $result->fetch()) {
+			$rows[] = [
+				'fileId' => (int)$row['file_id'],
+				'kind' => (string)$row['kind'],
+				'takenAt' => (int)$row['taken_at'],
+				'quality' => (float)$row['quality'],
+				'favorite' => (bool)$row['favorite'],
+				'path' => (string)$row['path'],
+			];
+		}
+		$result->closeCursor();
+		return $rows;
+	}
 }

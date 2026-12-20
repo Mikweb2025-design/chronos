@@ -12,6 +12,9 @@ recognition.
   resized in the browser before they are uploaded. Occasion templates
   (wedding, baptism, anniversary, birthday, graduation) theme the capsule,
   guest page and seal/unseal ceremony.
+- **Memory calendar** — a year of your photos and videos on twelve month grids: every
+  day with memories is shaded by how many there are, the busiest day is one click away,
+  and picking a day opens its best thumbnails.
 - **Echoes** — open a capsule and see your own photos and videos from the same day in
   other years, only yours, only after it is open.
 - **Retrospective film** — turn a year, a period, a person, a place or a folder

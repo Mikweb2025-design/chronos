@@ -70,6 +70,9 @@ return [
 		['name' => 'yearFilm#skip', 'url' => '/api/v1/yearfilm/skip', 'verb' => 'POST'],
 		['name' => 'yearFilm#generate', 'url' => '/api/v1/yearfilm/generate', 'verb' => 'POST'],
 
+		// Memory calendar (a year of memories by day)
+		['name' => 'calendar#show', 'url' => '/api/v1/calendar', 'verb' => 'GET'],
+
 		// On this day
 		['name' => 'onThisDay#show', 'url' => '/api/v1/onthisday', 'verb' => 'GET'],
 		['name' => 'onThisDay#save', 'url' => '/api/v1/onthisday', 'verb' => 'PUT'],

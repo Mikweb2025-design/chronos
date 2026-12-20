@@ -19,6 +19,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			<RouterLink to="/timelapse" class="chronos-nav__link" activeClass="is-active">
 				{{ t('Timelapse') }}
 			</RouterLink>
+			<RouterLink to="/calendar" class="chronos-nav__link" activeClass="is-active">
+				{{ t('Calendar') }}
+			</RouterLink>
 		</nav>
 
 		<p v-if="app.error" class="chronos-alert" role="alert">
@@ -64,6 +67,8 @@ const announcement = computed(() => {
 			return t('Films')
 		case 'timelapse':
 			return t('Timelapse')
+		case 'calendar':
+			return t('Memory calendar')
 		default:
 			return ''
 	}

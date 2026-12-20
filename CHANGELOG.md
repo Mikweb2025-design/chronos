@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 — 2026-12-20
+
+- **New: Memory calendar.** A new Calendar page lays one year of your photos and videos on
+  twelve month grids (Monday first, days in your time zone). Each day with memories is
+  shaded by how many it holds, the busiest day is one click away, and picking any day
+  opens its best thumbnails (favourites and sharp photos first, video badge, original on
+  click). Year navigation with "This year", index only and limited to the folders you
+  chose for the index, never the film folder. New endpoint `GET /api/v1/calendar?year=`;
+  pure rules in `lib/Calendar/CalendarRules.php`. Italian, German and English.
+
 ## 1.7.0 — 2026-12-20
 
 - **New: Echoes.** When you open a capsule, a new section shows your own photos and videos from the same calendar day in
