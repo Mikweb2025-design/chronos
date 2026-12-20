@@ -43,7 +43,7 @@ class CalendarService {
 	public function calendar(string $userId, ?int $year = null, int $perDay = CalendarRules::MAX_PER_DAY): array {
 		$now = $this->time->getTime();
 		$tz = $this->dateTimeZone->getTimeZone($now, $userId);
-		$currentYear = CalendarRules::yearOf($now->getTimestamp(), $tz);
+		$currentYear = CalendarRules::yearOf($now, $tz);
 		$targetYear = $year === null ? $currentYear : $year;
 		$targetYear = max(CalendarRules::MIN_YEAR, min($currentYear, $targetYear));
 		$perDay = max(1, min(24, $perDay));

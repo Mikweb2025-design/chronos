@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1 — 2026-12-20
+
+- **Fix: the Calendar tab showed "Something went wrong."** The memory calendar called a date method on the
+  current time, which Nextcloud hands over as a plain number. It now loads the year. A test that runs the
+  whole service now guards it.
+
 ## 1.8.0 — 2026-12-20
 
 - **New: Memory calendar.** A new Calendar page lays one year of your photos and videos on
