@@ -20,7 +20,7 @@ Everything stays on your own server. No external services, no CDN, no cloud face
 * **Zeitraffer** – alle Fotos einer Person über Jahre finden und zu einem Zeitraffer ausrichten, der ein Gesicht altern lässt.
 
 Alles bleibt auf dem eigenen Server. Keine externen Dienste, kein CDN, keine Gesichtserkennung in der Cloud.]]></description>
-	<version>1.6.2</version>
+	<version>1.6.3</version>
 	<licence>agpl</licence>
 	<author homepage="https://github.com/Mikweb2025-design/chronos">Chronos contributors</author>
 	<namespace>Chronos</namespace>
@@ -29,7 +29,8 @@ Alles bleibt auf dem eigenen Server. Keine externen Dienste, kein CDN, keine Ges
 	<website>https://github.com/Mikweb2025-design/chronos</website>
 	<bugs>https://github.com/Mikweb2025-design/chronos/issues</bugs>
 	<repository type="git">https://github.com/Mikweb2025-design/chronos.git</repository>
-	<screenshot small-thumbnail="https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/unseal.png">https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/unseal.png</screenshot>
+	<screenshot small-thumbnail="https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/store-hero.png">https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/store-hero.png</screenshot>
+	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/unseal.png</screenshot>
 	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/capsule-sealed.png</screenshot>
 	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/home.png</screenshot>
 	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/capsules.png</screenshot>

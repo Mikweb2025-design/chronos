@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.3 — 2026-12-20
+
+- New headline picture for the Nextcloud App Store ("Seal it. Open it later.") and a new
+  screenshot order. No code changes.
+
 ## 1.6.2 — 2026-12-18
 
 - **A film opened on its own now plays.** Opening a video address directly

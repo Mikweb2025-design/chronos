@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Chronos store hero</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:900px;overflow:hidden;background:#0d0a1d;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:#f7f0ff}
+.stage{position:relative;width:1600px;height:900px;overflow:hidden;background:radial-gradient(1100px 700px at 78% 6%,#3d2a78 0%,transparent 60%),radial-gradient(900px 600px at 0% 100%,#6b3a12 0%,transparent 60%),#0d0a1d}
+.blob{position:absolute;border-radius:50%;filter:blur(100px)}
+.b1{width:520px;height:520px;left:-140px;top:-160px;background:#8b5cf6;opacity:.42}
+.b2{width:480px;height:480px;left:560px;top:420px;background:#fbbf24;opacity:.18}
+.b3{width:520px;height:420px;right:-140px;bottom:-140px;background:#ec4899;opacity:.3}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(70% 70% at 50% 50%,#000,transparent)}
+h1{position:absolute;left:84px;top:62px;font-size:96px;line-height:1.02;font-weight:850;letter-spacing:-.04em;background:linear-gradient(95deg,#fff 5%,#d8b4fe 52%,#fcd34d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{position:absolute;left:88px;top:288px;font-size:29px;font-weight:500;color:#d6c6f5;max-width:880px;line-height:1.38}
+.sub b{color:#fff}
+.badge{position:absolute;right:84px;top:70px;display:flex;align-items:center;gap:12px;padding:11px 20px;border-radius:999px;background:rgba(251,191,36,.14);border:1px solid rgba(252,211,77,.5);font-size:20px;font-weight:650;color:#fde68a}
+.badge svg{width:22px;height:22px}
+svg.art{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+.card{position:absolute;left:1010px;width:510px;height:100px;border-radius:22px;padding:15px 22px;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);box-shadow:0 20px 40px rgba(0,0,0,.35);display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.ico{width:48px;height:48px;border-radius:15px;display:grid;place-items:center}
+.ico svg{width:26px;height:26px}
+.card .t{font-size:21px;font-weight:700;line-height:1.2}
+.card .d{font-size:15px;color:#c7b3ef;margin-top:3px}
+.card .r{text-align:right;font-size:34px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1}
+.card .r small{display:block;font-size:14px;font-weight:650;margin-top:5px}
+.chips{position:absolute;left:84px;right:84px;bottom:46px;display:flex;gap:14px;flex-wrap:wrap}
+.chip{padding:11px 20px;border-radius:999px;font-size:21px;font-weight:650;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#efe6ff;display:flex;gap:9px;align-items:center}
+.chip i{width:10px;height:10px;border-radius:50%}
+
+</style></head><body>
+<div class="stage">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div>
+  <h1>Seal it.<br>Open it later.</h1>
+  <div class="sub"><b>Time capsules, films and timelapses</b> for your Nextcloud. Letters and photos that open on their day - for you or for someone you love.</div>
+  <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-5"/></svg>Private · no cloud, no face recognition service</div>
+<svg class="art" viewBox="0 0 1600 900"><defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+<linearGradient id="capb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs>
+<circle cx="540" cy="590" r="195" fill="none" stroke="#fcd34d" stroke-opacity="0.12" stroke-width="2" stroke-dasharray="3 9"/>
+<circle cx="540" cy="590" r="155" fill="none" stroke="#fcd34d" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="3 9"/>
+<circle cx="540" cy="590" r="115" fill="none" stroke="#fcd34d" stroke-opacity="0.26" stroke-width="2" stroke-dasharray="3 9"/>
+<g transform="translate(540 590) rotate(-24)" filter="url(#glow)"><rect x="-130" y="-62" width="260" height="124" rx="62" fill="url(#capb)"/><path d="M0 -62 H68 a62 62 0 0 1 0 124 H0Z" fill="url(#cap)"/><rect x="-6" y="-62" width="12" height="124" fill="rgba(255,255,255,.55)"/><ellipse cx="-70" cy="-30" rx="46" ry="12" fill="rgba(255,255,255,.35)"/></g>
+<g transform="translate(540 590)"><circle r="34" fill="#0d0a1f" stroke="#fcd34d" stroke-width="4"/><g transform="translate(-14 -15) scale(1.2)" fill="none" stroke="#fcd34d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M7 9V6a5 5 0 0 1 10 0v3"/></g></g>
+<g transform="translate(393 505) rotate(-9)"><rect x="-30" y="-38" width="60" height="76" rx="9" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.45)"/><circle cx="0" cy="-8" r="14" fill="none" stroke="#fde68a" stroke-width="2"/><circle cx="-5" cy="-10" r="1.800" fill="#fde68a"/><circle cx="5" cy="-10" r="1.800" fill="#fde68a"/><path d="M-22 30c4-10 12-14 22-14s18 4 22 14" fill="none" stroke="#fde68a" stroke-width="2"/></g>
+<g transform="translate(496 426) rotate(0)"><rect x="-30" y="-38" width="60" height="76" rx="9" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.45)"/><circle cx="0" cy="-8" r="14" fill="none" stroke="#fde68a" stroke-width="2"/><circle cx="-5" cy="-10" r="1.800" fill="#fde68a"/><circle cx="5" cy="-10" r="1.800" fill="#fde68a"/><path d="M-22 30c4-10 12-14 22-14s18 4 22 14" fill="none" stroke="#fde68a" stroke-width="2"/></g>
+<g transform="translate(649 460) rotate(-9)"><rect x="-30" y="-38" width="60" height="76" rx="9" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.45)"/><circle cx="0" cy="-8" r="14" fill="none" stroke="#fde68a" stroke-width="2"/><circle cx="-5" cy="-10" r="1.800" fill="#fde68a"/><circle cx="5" cy="-10" r="1.800" fill="#fde68a"/><path d="M-22 30c4-10 12-14 22-14s18 4 22 14" fill="none" stroke="#fde68a" stroke-width="2"/></g>
+<g transform="translate(700 648) rotate(0)"><rect x="-30" y="-38" width="60" height="76" rx="9" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.45)"/><circle cx="0" cy="-8" r="14" fill="none" stroke="#fde68a" stroke-width="2"/><circle cx="-5" cy="-10" r="1.800" fill="#fde68a"/><circle cx="5" cy="-10" r="1.800" fill="#fde68a"/><path d="M-22 30c4-10 12-14 22-14s18 4 22 14" fill="none" stroke="#fde68a" stroke-width="2"/></g>
+<g transform="translate(584 754) rotate(-9)"><rect x="-30" y="-38" width="60" height="76" rx="9" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.45)"/><circle cx="0" cy="-8" r="14" fill="none" stroke="#fde68a" stroke-width="2"/><circle cx="-5" cy="-10" r="1.800" fill="#fde68a"/><circle cx="5" cy="-10" r="1.800" fill="#fde68a"/><path d="M-22 30c4-10 12-14 22-14s18 4 22 14" fill="none" stroke="#fde68a" stroke-width="2"/></g>
+<g transform="translate(431 720) rotate(0)"><rect x="-30" y="-38" width="60" height="76" rx="9" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.45)"/><circle cx="0" cy="-8" r="14" fill="none" stroke="#fde68a" stroke-width="2"/><circle cx="-5" cy="-10" r="1.800" fill="#fde68a"/><circle cx="5" cy="-10" r="1.800" fill="#fde68a"/><path d="M-22 30c4-10 12-14 22-14s18 4 22 14" fill="none" stroke="#fde68a" stroke-width="2"/></g>
+</svg>
+  <div class="card" style="top:200px"><div class="ico" style="background:#fcd34d38;color:#fcd34d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div><div class="t">Time capsule</div><div class="d">Sealed · opens on a chosen date</div></div><div class="r" style="color:#fcd34d">2041<small style="color:#fcd34d">opens 14 Feb</small></div></div>
+  <div class="card" style="top:340px"><div class="ico" style="background:#f472b638;color:#f472b6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/></svg></div><div><div class="t">Guest contributions</div><div class="d">Photos and videos by link · you review</div></div><div class="r" style="color:#f472b6">3<small style="color:#f472b6">to review</small></div></div>
+  <div class="card" style="top:480px"><div class="ico" style="background:#a78bfa38;color:#a78bfa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div><div><div class="t">Retrospective film</div><div class="d">A year, a person or a place, with music</div></div><div class="r" style="color:#a78bfa">1 yr<small style="color:#a78bfa">in one film</small></div></div>
+  <div class="card" style="top:620px"><div class="ico" style="background:#67e8f938;color:#67e8f9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M8.500 15c1 1.200 2.200 1.800 3.500 1.800s2.500-.6 3.500-1.800"/></svg></div><div><div class="t">Face timelapse</div><div class="d">Aligned by the eyes, frame by frame</div></div><div class="r" style="color:#67e8f9">18 yrs<small style="color:#67e8f9">one face</small></div></div>
+  <div class="chips"><span class="chip"><i style="background:#fcd34d"></i>Capsules</span><span class="chip"><i style="background:#f472b6"></i>Occasion themes</span><span class="chip"><i style="background:#a78bfa"></i>Guest links</span><span class="chip"><i style="background:#67e8f9"></i>Films with music</span><span class="chip"><i style="background:#86efac"></i>Timelapse</span><span class="chip"><i style="background:#fdba74"></i>Seal ceremony</span></div>
+</div>
+</body></html>
