@@ -292,6 +292,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					</li>
 				</ul>
 			</section>
+
+			<CapsuleEchoes
+				v-if="contentVisible && detail.capsule.role === 'owner' && (detail.capsule.state === 'opened' || detail.capsule.state === 'broken')"
+				:capsuleId="id" />
 		</template>
 	</div>
 </template>
@@ -302,6 +306,7 @@ import type { CapsuleDetail, CapsuleItem } from '@/types'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import BrokenSeal from '@/components/BrokenSeal.vue'
+import CapsuleEchoes from '@/components/CapsuleEchoes.vue'
 import CapsuleMosaic from '@/components/CapsuleMosaic.vue'
 import ContributeCard from '@/components/ContributeCard.vue'
 import CountdownClock from '@/components/CountdownClock.vue'

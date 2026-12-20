@@ -16,6 +16,7 @@ use OCA\Chronos\Exception\ForbiddenException;
 use OCA\Chronos\Exception\SealedException;
 use OCA\Chronos\Service\CapsuleService;
 use OCA\Chronos\Service\CapsuleVault;
+use OCA\Chronos\Service\EchoService;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
@@ -40,6 +41,7 @@ class CapsuleController extends OCSController {
 		private IUserSession $userSession,
 		private CapsuleService $capsules,
 		private CapsuleVault $vault,
+		private EchoService $echoes,
 		private IRootFolder $rootFolder,
 		private LoggerInterface $logger,
 	) {
@@ -187,6 +189,17 @@ class CapsuleController extends OCSController {
 	#[NoAdminRequired]
 	public function open(int $id): DataResponse {
 		return new DataResponse($this->capsules->openForUser($this->userId(), $id));
+	}
+
+	/**
+	 * Echoes of an opened capsule: the owner's indexed photos and videos
+	 * from the same calendar day in other years. Owner only (a recipient
+	 * gets a 404 through getOwned(), never the owner's other photos);
+	 * sealed/draft capsules answer with their honest status and no years.
+	 */
+	#[NoAdminRequired]
+	public function echoes(int $id, int $perYear = 24): DataResponse {
+		return new DataResponse($this->echoes->echoes($this->userId(), $id, max(1, min(60, $perYear))));
 	}
 
 	#[NoAdminRequired]

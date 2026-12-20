@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0 — 2026-12-20
+
+- **New: Echoes.** When you open a capsule, a new section shows your own photos and videos from the same calendar day in
+  other years — a calendar leaf with the day, a rail of years and a gallery per year (video badge, "and N more").
+  Only for the owner of the capsule, only once it is open, and only from the media index and the folders you
+  chose (never the capsule's own files, never the film folder). A sealed capsule shows nothing but an honest
+  note. 29 February matches only 29 February. New endpoint `GET /api/v1/capsules/{id}/echoes`; the capsule
+  payload now carries `role` (`owner` / `recipient`). Italian, German and English.
+
 ## 1.6.3 — 2026-12-20
 
 - New headline picture for the Nextcloud App Store ("Seal it. Open it later.") and a new

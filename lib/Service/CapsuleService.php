@@ -154,7 +154,7 @@ class CapsuleService {
 		$isDraft = $capsule->getState() === Capsule::STATE_DRAFT;
 
 		return [
-			'capsule' => $capsule->toClientArray($this->time->getTime()),
+			'capsule' => array_merge($capsule->toClientArray($this->time->getTime()), ['role' => 'owner']),
 			'items' => array_map(
 				fn (CapsuleItem $item) => $this->itemPayload($capsule, $item, $isDraft),
 				$this->items->findByCapsule($capsuleId)
@@ -484,7 +484,9 @@ class CapsuleService {
 			$this->recipients->update($recipient);
 		}
 
-		return $this->contentPayload($capsule, true);
+		$payload = $this->contentPayload($capsule, true);
+		$payload['capsule']['role'] = $isOwner ? 'owner' : 'recipient';
+		return $payload;
 	}
 
 	/**

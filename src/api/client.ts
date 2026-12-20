@@ -7,6 +7,7 @@ import type { AxiosInstance } from '@nextcloud/axios'
 import type {
 	Capabilities,
 	CapsuleDetail,
+	CapsuleEchoes,
 	CapsuleSummary,
 	MediaItem,
 	MusicTrack,
@@ -202,6 +203,10 @@ export const api = {
 
 	async openCapsule(id: number): Promise<CapsuleDetail> {
 		return unwrap(await client.get(base('/capsules/' + id + '/open')))
+	},
+
+	async capsuleEchoes(id: number): Promise<CapsuleEchoes> {
+		return unwrap(await client.get(base('/capsules/' + id + '/echoes')))
 	},
 
 	async adoptCapsule(id: number): Promise<{ path: string, files: number }> {

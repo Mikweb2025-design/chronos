@@ -94,6 +94,7 @@ return [
 		['name' => 'capsule#seal', 'url' => '/api/v1/capsules/{id}/seal', 'verb' => 'POST'],
 		['name' => 'capsule#breakSeal', 'url' => '/api/v1/capsules/{id}/break', 'verb' => 'POST'],
 		['name' => 'capsule#open', 'url' => '/api/v1/capsules/{id}/open', 'verb' => 'GET'],
+		['name' => 'capsule#echoes', 'url' => '/api/v1/capsules/{id}/echoes', 'verb' => 'GET'],
 		['name' => 'capsule#downloadItem', 'url' => '/api/v1/capsules/{id}/items/{itemId}/download', 'verb' => 'GET'],
 		['name' => 'capsule#adopt', 'url' => '/api/v1/capsules/{id}/adopt', 'verb' => 'POST'],
 		['name' => 'capsule#createLink', 'url' => '/api/v1/capsules/{id}/link', 'verb' => 'POST'],

@@ -208,3 +208,28 @@ export interface PublicInfo {
 }
 
 export type PublicUnlock = CapsuleDetail & { public?: boolean }
+
+export interface EchoItem {
+	fileId: number
+	kind: 'image' | 'video'
+	takenAt: number
+}
+
+export interface EchoYear {
+	year: number
+	count: number
+	items: EchoItem[]
+}
+
+export interface CapsuleEchoes {
+	capsuleId: number
+	/** 'ok' only for an opened/broken capsule whose day has come; otherwise 'sealed' or 'not_opened' with no years. */
+	status: 'ok' | 'sealed' | 'not_opened'
+	unlockAt: number
+	month: number
+	day: number
+	unlockYear: number
+	timeZone: string
+	years: EchoYear[]
+	total: number
+}

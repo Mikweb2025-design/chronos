@@ -12,6 +12,8 @@ recognition.
   resized in the browser before they are uploaded. Occasion templates
   (wedding, baptism, anniversary, birthday, graduation) theme the capsule,
   guest page and seal/unseal ceremony.
+- **Echoes** — open a capsule and see your own photos and videos from the same day in
+  other years, only yours, only after it is open.
 - **Retrospective film** — turn a year, a period, a person, a place or a folder
   into a film with music. Tune the storyboard in the browser, then let the
   server render exactly what you saw.
