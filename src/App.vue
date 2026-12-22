@@ -10,18 +10,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<ChronosMark class="chronos-nav__mark" />
 				<span>Chronos</span>
 			</RouterLink>
-			<RouterLink to="/capsules" class="chronos-nav__link" activeClass="is-active">
-				{{ t('Time capsules') }}
-			</RouterLink>
-			<RouterLink to="/films" class="chronos-nav__link" activeClass="is-active">
-				{{ t('Films') }}
-			</RouterLink>
-			<RouterLink to="/timelapse" class="chronos-nav__link" activeClass="is-active">
-				{{ t('Timelapse') }}
-			</RouterLink>
-			<RouterLink to="/calendar" class="chronos-nav__link" activeClass="is-active">
-				{{ t('Calendar') }}
-			</RouterLink>
+			<div class="chronos-nav__links">
+				<RouterLink to="/capsules" class="chronos-nav__link" activeClass="is-active">
+					{{ t('Time capsules') }}
+				</RouterLink>
+				<RouterLink to="/films" class="chronos-nav__link" activeClass="is-active">
+					{{ t('Films') }}
+				</RouterLink>
+				<RouterLink to="/timelapse" class="chronos-nav__link" activeClass="is-active">
+					{{ t('Timelapse') }}
+				</RouterLink>
+				<RouterLink to="/calendar" class="chronos-nav__link" activeClass="is-active">
+					{{ t('Calendar') }}
+				</RouterLink>
+				<RouterLink to="/then-and-now" class="chronos-nav__link" activeClass="is-active">
+					{{ t('Then & now') }}
+				</RouterLink>
+			</div>
 		</nav>
 
 		<p v-if="app.error" class="chronos-alert" role="alert">
@@ -69,6 +74,8 @@ const announcement = computed(() => {
 			return t('Timelapse')
 		case 'calendar':
 			return t('Memory calendar')
+		case 'thennow':
+			return t('Then & now')
 		default:
 			return ''
 	}

@@ -402,4 +402,68 @@ class MediaMapper extends QBMapper {
 		$result->closeCursor();
 		return $rows;
 	}
+
+	/**
+	 * Photos of one user that carry a position, as light arrays, oldest first.
+	 * The positions stay on the server: callers group by them, nothing more.
+	 *
+	 * @param callable(string): bool $allowed decides by path; rejected rows are not kept in memory
+	 * @return list<array{id: int, takenAt: int, mtime: int, lat: float, lon: float, width: int, height: int, favorite: bool, etag: string}>
+	 */
+	public function findLocated(string $userId, callable $allowed, int $limit = 50000): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('file_id', 'taken_at', 'mtime', 'lat', 'lon', 'width', 'height', 'favorite', 'etag', 'path')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('kind', $qb->createNamedParameter('image')))
+			->andWhere($qb->expr()->isNotNull('lat'))
+			->andWhere($qb->expr()->isNotNull('lon'))
+			->orderBy('taken_at', 'ASC')
+			->addOrderBy('file_id', 'ASC')
+			->setMaxResults($limit);
+		$result = $qb->executeQuery();
+		$rows = [];
+		while ($row = $result->fetch()) {
+			if (!$allowed((string)$row['path'])) {
+				continue;
+			}
+			$rows[] = [
+				'id' => (int)$row['file_id'],
+				'takenAt' => (int)$row['taken_at'],
+				'mtime' => (int)$row['mtime'],
+				'lat' => (float)$row['lat'],
+				'lon' => (float)$row['lon'],
+				'width' => (int)$row['width'],
+				'height' => (int)$row['height'],
+				'favorite' => (bool)$row['favorite'],
+				'etag' => substr((string)$row['etag'], 0, 10),
+			];
+		}
+		$result->closeCursor();
+		return $rows;
+	}
+
+	/**
+	 * Cheap answer to "did the photos change?": every index update inserts a
+	 * new row, so the highest id moves; a removal changes the count.
+	 *
+	 * @return array{photos: int, located: int, last: int}
+	 */
+	public function photoFingerprint(string $userId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->selectAlias($qb->func()->count('id'), 'photos')
+			->selectAlias($qb->func()->count('lat'), 'located')
+			->selectAlias($qb->func()->max('id'), 'last_id')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('kind', $qb->createNamedParameter('image')));
+		$result = $qb->executeQuery();
+		$row = $result->fetch();
+		$result->closeCursor();
+		return [
+			'photos' => (int)($row['photos'] ?? 0),
+			'located' => (int)($row['located'] ?? 0),
+			'last' => (int)($row['last_id'] ?? 0),
+		];
+	}
 }

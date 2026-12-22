@@ -15,6 +15,9 @@ recognition.
 - **Memory calendar** — a year of your photos and videos on twelve month grids: every
   day with memories is shaded by how many there are, the busiest day is one click away,
   and picking a day opens its best thumbnails.
+- **Then & now** — photos you took at the same place years apart, lined up and laid over
+  each other with a line you can drag. Walk through the years of a place, fine-tune the
+  alignment, or compare any two photos by hand.
 - **Echoes** — open a capsule and see your own photos and videos from the same day in
   other years, only yours, only after it is open.
 - **Retrospective film** — turn a year, a period, a person, a place or a folder
@@ -94,6 +97,9 @@ occ chronos:yearfilm [<uid>] [--state]     # automatic year film: run the job no
   neither can an administrator through the app (see `docs/security.md` for the
   honest limits).
 - The media index stores metadata only. No pixels leave the instance.
+- Then & now uses the location of a photo only on the server, to group photos. The
+  browser never receives a position, no map service is called, and saved comparisons
+  carry no metadata of the photos.
 - Public capsule links use 192 bit tokens; only their SHA-256 hash is stored.
 
 ## Documentation

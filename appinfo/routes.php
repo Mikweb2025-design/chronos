@@ -73,6 +73,15 @@ return [
 		// Memory calendar (a year of memories by day)
 		['name' => 'calendar#show', 'url' => '/api/v1/calendar', 'verb' => 'GET'],
 
+		// Then & now (the same place years apart)
+		['name' => 'thenNow#index', 'url' => '/api/v1/thennow', 'verb' => 'GET'],
+		['name' => 'thenNow#look', 'url' => '/api/v1/thennow/look', 'verb' => 'POST'],
+		['name' => 'thenNow#add', 'url' => '/api/v1/thennow/pairs', 'verb' => 'POST'],
+		['name' => 'thenNow#dismiss', 'url' => '/api/v1/thennow/dismiss', 'verb' => 'POST'],
+		['name' => 'thenNow#restore', 'url' => '/api/v1/thennow/restore', 'verb' => 'POST'],
+		['name' => 'thenNow#align', 'url' => '/api/v1/thennow/align', 'verb' => 'PUT'],
+		['name' => 'thenNow#save', 'url' => '/api/v1/thennow/save', 'verb' => 'POST'],
+
 		// On this day
 		['name' => 'onThisDay#show', 'url' => '/api/v1/onthisday', 'verb' => 'GET'],
 		['name' => 'onThisDay#save', 'url' => '/api/v1/onthisday', 'verb' => 'PUT'],

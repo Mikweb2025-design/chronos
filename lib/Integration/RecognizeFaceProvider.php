@@ -144,6 +144,65 @@ class RecognizeFaceProvider {
 		}
 	}
 
+	/**
+	 * The people with the most photos and their largest faces, for features
+	 * that compare a person over the years. One query for the people and one
+	 * bounded query per person.
+	 *
+	 * @return list<array{id: int, title: string, faces: array<int, array{x: float, y: float, w: float, h: float}>}> faces by file id
+	 */
+	public function peopleWithFaces(string $userId, int $maxPeople = 12, int $maxFaces = 400): array {
+		if (!$this->isAvailable()) {
+			return [];
+		}
+		try {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('c.id', 'c.title')
+				->selectAlias($qb->func()->count('d.id'), 'detections')
+				->from('recognize_face_clusters', 'c')
+				->innerJoin('c', 'recognize_face_detections', 'd', $qb->expr()->andX(
+					$qb->expr()->eq('d.cluster_id', 'c.id'),
+					$qb->expr()->eq('d.user_id', 'c.user_id')
+				))
+				->where($qb->expr()->eq('c.user_id', $qb->createNamedParameter($userId)))
+				->groupBy('c.id', 'c.title')
+				->orderBy('detections', 'DESC')
+				->setMaxResults($maxPeople);
+			$result = $qb->executeQuery();
+			$people = [];
+			while ($row = $result->fetch()) {
+				$people[] = ['id' => (int)$row['id'], 'title' => (string)$row['title'], 'faces' => []];
+			}
+			$result->closeCursor();
+
+			foreach ($people as &$person) {
+				$qb = $this->db->getQueryBuilder();
+				$qb->select('file_id', 'x', 'y', 'width', 'height')
+					->from('recognize_face_detections')
+					->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+					->andWhere($qb->expr()->eq('cluster_id', $qb->createNamedParameter($person['id'], IQueryBuilder::PARAM_INT)))
+					->orderBy('height', 'DESC')
+					->setMaxResults($maxFaces);
+				$result = $qb->executeQuery();
+				while ($row = $result->fetch()) {
+					// the largest detection of a file comes first and stays
+					$person['faces'][(int)$row['file_id']] ??= [
+						'x' => (float)$row['x'],
+						'y' => (float)$row['y'],
+						'w' => (float)$row['width'],
+						'h' => (float)$row['height'],
+					];
+				}
+				$result->closeCursor();
+			}
+			unset($person);
+			return $people;
+		} catch (\Throwable $e) {
+			$this->logger->warning('Chronos: Cannot read Recognize people: ' . $e->getMessage());
+			return [];
+		}
+	}
+
 	private function coverFileId(string $userId, int $clusterId): ?int {
 		try {
 			$qb = $this->db->getQueryBuilder();

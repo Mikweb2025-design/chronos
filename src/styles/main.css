@@ -74,6 +74,13 @@
 	color: var(--chronos-amber);
 }
 
+.chronos-nav__links {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
 .chronos-nav__link {
 	padding: 8px 14px;
 	border-radius: var(--border-radius-pill, 999px);
@@ -2439,17 +2446,23 @@ a.chronos-card:focus-visible {
 		gap: 4px;
 	}
 
+	/* one row: a long name breaks into two lines instead of pushing a link out */
+	.chronos-nav__links {
+		width: 100%;
+		gap: 2px;
+	}
+
 	.chronos-nav__brand {
 		width: 100%;
 		padding: 2px 8px 6px;
 	}
 
 	.chronos-nav .chronos-nav__link {
-		flex: 1 1 0;
-		min-width: 0;
+		flex: 1 1 auto;
 		text-align: center;
-		padding: 9px 6px;
-		font-size: 0.85rem;
+		line-height: 1.25;
+		padding: 9px 5px;
+		font-size: 0.79rem;
 	}
 
 	.chronos-hero {

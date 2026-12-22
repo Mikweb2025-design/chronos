@@ -50,12 +50,12 @@ class StreamController extends Controller {
 
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
-	public function frame(int $fileId, int $width = 960, int $height = 540): Response {
+	public function frame(int $fileId, int $width = 960, int $height = 540, bool $crop = true): Response {
 		$file = $this->fileFor($fileId);
 		$width = max(64, min(2560, $width));
 		$height = max(64, min(2560, $height));
 		try {
-			$preview = $this->preview->getPreview($file, $width, $height, true);
+			$preview = $this->preview->getPreview($file, $width, $height, $crop);
 		} catch (\Throwable $e) {
 			return new DataResponse(['error' => 'No preview available'], 404);
 		}

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.9.0 — 2026-12-22
+
+- **New: Then & now.** A new page finds photos you took at the same place at least a year apart and
+  lays them over each other, with a line you drag by mouse, touch or arrow keys and the years large on both
+  sides. Suggestions prefer the same framing (a small outline of the preview, computed on the server) and
+  show each place once; a place with several years becomes a strip you can walk through. With Recognize,
+  people with photos from different years are suggested too, and any two photos can be compared by hand.
+- The two photos are lined up automatically when the match is clear. Shift, zoom and rotation can be
+  fine-tuned and are remembered per pair. Pairs, places and people can be hidden, undone and brought back.
+- Save a comparison as a picture (side by side or split, with or without the years) next to your films, or
+  put it into a capsule that is not sealed yet.
+- Location stays on the server: no coordinates in any answer, no map service, no metadata of the photos in a
+  saved picture. No database migration. New endpoints under `/api/v1/thennow`; pure rules in
+  `lib/ThenNow/`. Italian, German and English.
+- The navigation stays on one row on phones, also with longer names.
+
 ## 1.8.1 — 2026-12-20
 
 - **Fix: the Calendar tab showed "Something went wrong."** The memory calendar called a date method on the

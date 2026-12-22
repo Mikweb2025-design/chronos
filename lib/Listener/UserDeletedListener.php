@@ -17,6 +17,7 @@ use OCA\Chronos\Db\FilmLinkMapper;
 use OCA\Chronos\Service\ContributionStorage;
 use OCA\Chronos\Service\MediaIndexService;
 use OCA\Chronos\Service\OnThisDayService;
+use OCA\Chronos\Service\ThenNowService;
 use OCA\Chronos\Service\YearFilmService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -41,6 +42,7 @@ class UserDeletedListener implements IEventListener {
 		private YearFilmService $yearFilm,
 		private OnThisDayService $onThisDay,
 		private FilmLinkMapper $filmLinks,
+		private ThenNowService $thenNow,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -68,6 +70,12 @@ class UserDeletedListener implements IEventListener {
 			$this->onThisDay->forgetUser($userId);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Chronos: Could not clear the on this day settings of a deleted user: ' . $e->getMessage());
+		}
+
+		try {
+			$this->thenNow->forgetUser($userId);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Chronos: Could not clear the then and now data of a deleted user: ' . $e->getMessage());
 		}
 
 		// Year film setting, the auto films and their rendered files

@@ -14,6 +14,7 @@ export const router = createRouter({
 		{ path: '/capsules/:id(\\d+)', name: 'capsule', component: () => import('@/views/CapsuleDetailView.vue'), props: true },
 		{ path: '/onthisday', name: 'onthisday', component: () => import('@/views/OnThisDayView.vue') },
 		{ path: '/calendar', name: 'calendar', component: () => import('@/views/CalendarView.vue') },
+		{ path: '/then-and-now', name: 'thennow', component: () => import('@/views/ThenNowView.vue') },
 		{ path: '/films', name: 'films', component: () => import('@/views/FilmsView.vue') },
 		{ path: '/timelapse', name: 'timelapse', component: () => import('@/views/TimelapseView.vue') },
 		{ path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },
