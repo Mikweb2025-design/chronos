@@ -2464,7 +2464,6 @@ a.chronos-card:focus-visible {
 		padding: 9px 5px;
 		font-size: 0.79rem;
 	}
-
 	.chronos-hero {
 		padding: 44px 20px 40px;
 		min-height: 0;
@@ -4488,5 +4487,13 @@ a.chronos-card:focus-visible {
 @media (forced-colors: active) {
 	.chronos-decor {
 		display: none;
+	}
+}
+
+/* six sections: two even rows of three on a phone */
+@media (max-width: 480px) {
+	.chronos-nav__links {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }

@@ -12,6 +12,7 @@
 * **Retrospective film** – turn your own photos and videos into a film with music: a year, a period, an album, a person or a place. Preview it in the browser, cuts land on the beat.
 * **Timelapse** – find every photo of a person over the years and align them so a face grows up in front of you.
 * **Then & now** – Chronos finds photos you took at the same place years apart and lays them over each other, with a line you can drag from one year to the other.
+* **Traditions** – Chronos notices what you do again every year, shows your years as a wheel and counts down to the next time.
 
 Everything stays on your own server. No external services, no CDN, no cloud face recognition. Rendering uses ffmpeg on the server or the optional ExApp `chronos_engine`; without either, capsules work fully and films/timelapses are browser previews.]]></description>
 	<description lang="de"><![CDATA[Chronos versammelt, was mit Zeit zu tun hat:
@@ -20,9 +21,10 @@ Everything stays on your own server. No external services, no CDN, no cloud face
 * **Rückblick-Film** – aus eigenen Fotos und Videos automatisch einen Film mit Musik erstellen: Jahresrückblick, Zeitraum, Album, Person oder Ort.
 * **Zeitraffer** – alle Fotos einer Person über Jahre finden und zu einem Zeitraffer ausrichten, der ein Gesicht altern lässt.
 * **Damals & heute** – Chronos findet Fotos, die du mit Jahren Abstand am selben Ort gemacht hast, und legt sie übereinander, mit einer Linie, die du von einem Jahr ins andere ziehst.
+* **Traditionen** – Chronos merkt, was bei dir jedes Jahr wiederkommt, zeigt deine Jahre als Rad und zählt die Tage bis zum nächsten Mal.
 
 Alles bleibt auf dem eigenen Server. Keine externen Dienste, kein CDN, keine Gesichtserkennung in der Cloud.]]></description>
-	<version>1.9.0</version>
+	<version>1.10.0</version>
 	<licence>agpl</licence>
 	<author homepage="https://github.com/Mikweb2025-design/chronos">Chronos contributors</author>
 	<namespace>Chronos</namespace>
@@ -32,10 +34,10 @@ Alles bleibt auf dem eigenen Server. Keine externen Dienste, kein CDN, keine Ges
 	<bugs>https://github.com/Mikweb2025-design/chronos/issues</bugs>
 	<repository type="git">https://github.com/Mikweb2025-design/chronos.git</repository>
 	<screenshot small-thumbnail="https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/store-hero.png">https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/store-hero.png</screenshot>
+	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/traditions.jpg</screenshot>
 	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/then-and-now.jpg</screenshot>
 	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/unseal.png</screenshot>
 	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/capsule-sealed.png</screenshot>
-	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/home.png</screenshot>
 	<screenshot>https://github.com/Mikweb2025-design/chronos/raw/main/docs/screenshots/capsules.png</screenshot>
 	<dependencies>
 		<php min-version="8.3" max-version="8.5"/>

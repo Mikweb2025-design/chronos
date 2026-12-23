@@ -82,6 +82,13 @@ return [
 		['name' => 'thenNow#align', 'url' => '/api/v1/thennow/align', 'verb' => 'PUT'],
 		['name' => 'thenNow#save', 'url' => '/api/v1/thennow/save', 'verb' => 'POST'],
 
+		// Traditions (what comes back every year)
+		['name' => 'tradition#index', 'url' => '/api/v1/traditions', 'verb' => 'GET'],
+		['name' => 'tradition#restore', 'url' => '/api/v1/traditions/restore', 'verb' => 'POST'],
+		['name' => 'tradition#hide', 'url' => '/api/v1/traditions/{id}/hide', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+		['name' => 'tradition#rename', 'url' => '/api/v1/traditions/{id}/name', 'verb' => 'PUT', 'requirements' => ['id' => '\d+']],
+		['name' => 'tradition#film', 'url' => '/api/v1/traditions/{id}/film', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+
 		// On this day
 		['name' => 'onThisDay#show', 'url' => '/api/v1/onthisday', 'verb' => 'GET'],
 		['name' => 'onThisDay#save', 'url' => '/api/v1/onthisday', 'verb' => 'PUT'],

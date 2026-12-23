@@ -184,7 +184,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import CapsuleCard from '@/components/CapsuleCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import OccasionPicker from '@/components/OccasionPicker.vue'
@@ -193,6 +193,7 @@ import { useCapsulesStore } from '@/stores/capsules'
 
 const store = useCapsulesStore()
 const router = useRouter()
+const route = useRoute()
 const showForm = ref(false)
 const saving = ref(false)
 const error = ref<string | null>(null)
@@ -260,6 +261,14 @@ async function create(): Promise<void> {
 }
 
 onMounted(() => {
+	// "Traditions" links here with the next date already filled in
+	const { title, at } = route.query
+	if (typeof at === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at)) {
+		form.mode = 'fixed'
+		form.at = at
+		form.title = typeof title === 'string' ? title.slice(0, 120) : ''
+		showForm.value = true
+	}
 	void store.load()
 })
 </script>

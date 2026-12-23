@@ -444,6 +444,43 @@ class MediaMapper extends QBMapper {
 	}
 
 	/**
+	 * Every photo of one user as light arrays, oldest first; when there are
+	 * more than $limit the newest ones are kept. Positions stay on the server.
+	 *
+	 * @param callable(string): bool $allowed decides by path; rejected rows are not kept in memory
+	 * @return list<array{id: int, takenAt: int, mtime: int, lat: ?float, lon: ?float, quality: float, favorite: bool, path: string}>
+	 */
+	public function findDated(string $userId, callable $allowed, int $limit = 50000): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('file_id', 'taken_at', 'mtime', 'lat', 'lon', 'quality', 'favorite', 'path')
+			->from($this->tableName)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('kind', $qb->createNamedParameter('image')))
+			->orderBy('taken_at', 'DESC')
+			->addOrderBy('file_id', 'DESC')
+			->setMaxResults($limit);
+		$result = $qb->executeQuery();
+		$rows = [];
+		while ($row = $result->fetch()) {
+			if (!$allowed((string)$row['path'])) {
+				continue;
+			}
+			$rows[] = [
+				'id' => (int)$row['file_id'],
+				'takenAt' => (int)$row['taken_at'],
+				'mtime' => (int)$row['mtime'],
+				'lat' => $row['lat'] === null || $row['lon'] === null ? null : (float)$row['lat'],
+				'lon' => $row['lat'] === null || $row['lon'] === null ? null : (float)$row['lon'],
+				'quality' => (float)$row['quality'],
+				'favorite' => (bool)$row['favorite'],
+				'path' => (string)$row['path'],
+			];
+		}
+		$result->closeCursor();
+		return array_reverse($rows);
+	}
+
+	/**
 	 * Cheap answer to "did the photos change?": every index update inserts a
 	 * new row, so the highest id moves; a removal changes the count.
 	 *

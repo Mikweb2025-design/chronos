@@ -18,6 +18,8 @@ recognition.
 - **Then & now** — photos you took at the same place years apart, lined up and laid over
   each other with a line you can drag. Walk through the years of a place, fine-tune the
   alignment, or compare any two photos by hand.
+- **Traditions** — what comes back every year, found in your photos: a wheel of your years, a countdown to
+  the next time, and one click to a capsule or a film through the years.
 - **Echoes** — open a capsule and see your own photos and videos from the same day in
   other years, only yours, only after it is open.
 - **Retrospective film** — turn a year, a period, a person, a place or a folder

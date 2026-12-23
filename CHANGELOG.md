@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.10.0 — 2026-12-23
+
+- **New: Traditions.** Chronos finds what you do again every year — the week at the lake every June, the
+  same festival, Christmas at home — from the days and places of your own photos. A year wheel shows one
+  ring per year with every day you took photos, and draws each tradition as a golden beam across the years.
+  It counts the days to the next time, says which year was skipped and which traditions have lapsed.
+- One click prepares a time capsule that opens on the next date, or a film with the best photos of every
+  year. Traditions can be renamed, dismissed and brought back.
+- A tradition needs at least three years; places you are at all the time claim nothing. Location stays on the
+  server: no coordinates in any answer, no map service, no AI. No database migration. New endpoints under
+  `/api/v1/traditions`; pure rules in `lib/Traditions/`. Italian, German and English.
+
 ## 1.9.0 — 2026-12-22
 
 - **New: Then & now.** A new page finds photos you took at the same place at least a year apart and

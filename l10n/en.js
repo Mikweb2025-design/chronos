@@ -724,6 +724,57 @@ OC.L10N.register(
         "“%s” is larger than %s and was left out.": "“%s” is larger than %s and was left out.",
         "“%s” is not a photo and was left out.": "“%s” is not a photo and was left out.",
         "“%s” is not a photo or video and was left out.": "“%s” is not a photo or video and was left out.",
-        "“%s” was opened": "“%s” was opened"
+        "“%s” was opened": "“%s” was opened",
+        "Traditions": "Traditions",
+        "What you do again every year, found in your own photos.": "What you do again every year, found in your own photos.",
+        "Reading your years…": "Reading your years…",
+        "There are no photos in your index yet. Choose your photo folders on the overview page.": "There are no photos in your index yet. Choose your photo folders on the overview page.",
+        "Name": "Name",
+        "No photos in %s": "No photos in %s",
+        "Seal a capsule for next time": "Seal a capsule for next time",
+        "Film through the years": "Film through the years",
+        "Rename": "Rename",
+        "Not a tradition": "Not a tradition",
+        "No tradition found yet": "No tradition found yet",
+        "A tradition needs photos from at least three different years.": "A tradition needs photos from at least three different years.",
+        "Nothing in your photos comes back at the same time in three years. Chronos only shows what it can prove.": "Nothing in your photos comes back at the same time in three years. Chronos only shows what it can prove.",
+        "Your photos carry no location, so only days with unusually many photos can be compared.": "Your photos carry no location, so only days with unusually many photos can be compared.",
+        "Year by year": "Year by year",
+        "No photos this year": "No photos this year",
+        "All traditions": "All traditions",
+        "Bring back": "Bring back",
+        "years of photos": "years of photos",
+        "last time": "last time",
+        "around %s": "around %s",
+        "At home around %s": "At home around %s",
+        "Out around %s": "Out around %s",
+        "Not since %s": "Not since %s",
+        "It is that time of the year": "It is that time of the year",
+        "Kept this time.": "Kept this time.",
+        "Tradition not found": "Tradition not found",
+        "_%n photo_::_%n photos_": [
+            "%n photo",
+            "%n photos"
+        ],
+        "_%n year in a row_::_%n years in a row_": [
+            "%n year in a row",
+            "%n years in a row"
+        ],
+        "_%n hidden tradition_::_%n hidden traditions_": [
+            "%n hidden tradition",
+            "%n hidden traditions"
+        ],
+        "_Due again in %n day_::_Due again in %n days_": [
+            "Due again in %n day",
+            "Due again in %n days"
+        ],
+        "_Wheel of your years with %n tradition. The list below describes it._::_Wheel of your years with %n traditions. The list below describes them._": [
+            "Wheel of your years with %n tradition. The list below describes it.",
+            "Wheel of your years with %n traditions. The list below describes them."
+        ],
+        "_day to go_::_days to go_": [
+            "day to go",
+            "days to go"
+        ]
     },
 "nplurals=2; plural=(n != 1);");

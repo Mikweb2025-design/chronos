@@ -843,7 +843,58 @@
         "“%s” is larger than %s and was left out.": "“%s” supera %s ed è stata esclusa.",
         "“%s” is not a photo and was left out.": "“%s” non è una foto ed è stata esclusa.",
         "“%s” is not a photo or video and was left out.": "“%s” non è una foto né un video ed è stato escluso.",
-        "“%s” was opened": "«%s» è stata aperta"
+        "“%s” was opened": "«%s» è stata aperta",
+        "Traditions": "Tradizioni",
+        "What you do again every year, found in your own photos.": "Ciò che rifai ogni anno, trovato nelle tue foto.",
+        "Reading your years…": "Lettura dei tuoi anni…",
+        "There are no photos in your index yet. Choose your photo folders on the overview page.": "Il tuo indice non contiene ancora foto. Scegli le cartelle delle foto nella panoramica.",
+        "Name": "Nome",
+        "No photos in %s": "Nessuna foto nel %s",
+        "Seal a capsule for next time": "Sigilla una capsula per la prossima volta",
+        "Film through the years": "Film attraverso gli anni",
+        "Rename": "Rinomina",
+        "Not a tradition": "Non è una tradizione",
+        "No tradition found yet": "Nessuna tradizione trovata",
+        "A tradition needs photos from at least three different years.": "Una tradizione richiede foto di almeno tre anni diversi.",
+        "Nothing in your photos comes back at the same time in three years. Chronos only shows what it can prove.": "Nelle tue foto nulla si ripete nello stesso periodo per tre anni. Chronos mostra solo ciò che può dimostrare.",
+        "Your photos carry no location, so only days with unusually many photos can be compared.": "Le tue foto non hanno una posizione, quindi si confrontano solo i giorni con insolitamente molte foto.",
+        "Year by year": "Anno per anno",
+        "No photos this year": "Nessuna foto quest’anno",
+        "All traditions": "Tutte le tradizioni",
+        "Bring back": "Ripristina",
+        "years of photos": "anni di foto",
+        "last time": "ultima volta",
+        "around %s": "intorno al %s",
+        "At home around %s": "A casa intorno al %s",
+        "Out around %s": "Fuori intorno al %s",
+        "Not since %s": "Non più dal %s",
+        "It is that time of the year": "È di nuovo quel periodo dell’anno",
+        "Kept this time.": "Questa volta già fatto.",
+        "Tradition not found": "Tradizione non trovata",
+        "_%n photo_::_%n photos_": [
+            "%n foto",
+            "%n foto"
+        ],
+        "_%n year in a row_::_%n years in a row_": [
+            "%n anno di fila",
+            "%n anni di fila"
+        ],
+        "_%n hidden tradition_::_%n hidden traditions_": [
+            "%n tradizione nascosta",
+            "%n tradizioni nascoste"
+        ],
+        "_Due again in %n day_::_Due again in %n days_": [
+            "Di nuovo tra %n giorno",
+            "Di nuovo tra %n giorni"
+        ],
+        "_Wheel of your years with %n tradition. The list below describes it._::_Wheel of your years with %n traditions. The list below describes them._": [
+            "Ruota dei tuoi anni con %n tradizione. L’elenco sotto la descrive.",
+            "Ruota dei tuoi anni con %n tradizioni. L’elenco sotto le descrive."
+        ],
+        "_day to go_::_days to go_": [
+            "giorno mancante",
+            "giorni mancanti"
+        ]
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

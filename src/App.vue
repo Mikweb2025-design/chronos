@@ -23,6 +23,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<RouterLink to="/calendar" class="chronos-nav__link" activeClass="is-active">
 					{{ t('Calendar') }}
 				</RouterLink>
+				<RouterLink to="/traditions" class="chronos-nav__link" activeClass="is-active">
+					{{ t('Traditions') }}
+				</RouterLink>
 				<RouterLink to="/then-and-now" class="chronos-nav__link" activeClass="is-active">
 					{{ t('Then & now') }}
 				</RouterLink>
@@ -74,6 +77,8 @@ const announcement = computed(() => {
 			return t('Timelapse')
 		case 'calendar':
 			return t('Memory calendar')
+		case 'traditions':
+			return t('Traditions')
 		case 'thennow':
 			return t('Then & now')
 		default:
