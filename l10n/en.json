@@ -774,6 +774,54 @@
         "_day to go_::_days to go_": [
             "day to go",
             "days to go"
+        ],
+        "Life in weeks": "Life in weeks",
+        "Every week is one tile, in the colour of its best photo.": "Every week is one tile, in the colour of its best photo.",
+        "Your birth date": "Your birth date",
+        "One row is one year of your life. Only you can see this date.": "One row is one year of your life. Only you can see this date.",
+        "Optional. Without it, one row is one calendar year.": "Optional. Without it, one row is one calendar year.",
+        "Reading your weeks…": "Reading your weeks…",
+        "Weeks with photos": "Weeks with photos",
+        "of %s": "of %s",
+        "Fullest week": "Fullest week",
+        "Longest silence": "Longest silence",
+        "Next capsule": "Next capsule",
+        "This week": "This week",
+        "Your weeks as a grid. Arrow keys move by week and year.": "Your weeks as a grid. Arrow keys move by week and year.",
+        "No photos": "No photos",
+        "Time capsule": "Time capsule",
+        "Still to come": "Still to come",
+        "Download as poster": "Download as poster",
+        "Previous week": "Previous week",
+        "Next week": "Next week",
+        "Time capsule “%s” opened %s": "Time capsule “%s” opened %s",
+        "Time capsule “%s” opens %s": "Time capsule “%s” opens %s",
+        "Film of this week": "Film of this week",
+        "Seal a capsule that opens this week": "Seal a capsule that opens this week",
+        "No photos from this week.": "No photos from this week.",
+        "Age %s, week %s": "Age %s, week %s",
+        "%s, week %s": "%s, week %s",
+        "Week not found": "Week not found",
+        "Please enter a valid birth date": "Please enter a valid birth date",
+        "_%n week_::_%n weeks_": [
+            "%n week",
+            "%n weeks"
+        ],
+        "_in %n week_::_in %n weeks_": [
+            "in %n week",
+            "in %n weeks"
+        ],
+        "_Colouring %n more week…_::_Colouring %n more weeks…_": [
+            "Colouring %n more week…",
+            "Colouring %n more weeks…"
+        ],
+        "_and %n more photo_::_and %n more photos_": [
+            "and %n more photo",
+            "and %n more photos"
+        ],
+        "_%n photo is dated before your birth date, before 1900 or in the future and is not shown._::_%n photos are dated before your birth date, before 1900 or in the future and are not shown._": [
+            "%n photo is dated before your birth date, before 1900 or in the future and is not shown.",
+            "%n photos are dated before your birth date, before 1900 or in the future and are not shown."
         ]
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"

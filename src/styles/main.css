@@ -4490,10 +4490,10 @@ a.chronos-card:focus-visible {
 	}
 }
 
-/* six sections: two even rows of three on a phone */
+/* seven sections: two rows of four on a phone */
 @media (max-width: 480px) {
 	.chronos-nav__links {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 }

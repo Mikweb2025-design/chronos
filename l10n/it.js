@@ -895,6 +895,54 @@ OC.L10N.register(
         "_day to go_::_days to go_": [
             "giorno mancante",
             "giorni mancanti"
+        ],
+        "Life in weeks": "La vita in settimane",
+        "Every week is one tile, in the colour of its best photo.": "Ogni settimana è una tessera, del colore della sua foto migliore.",
+        "Your birth date": "La tua data di nascita",
+        "One row is one year of your life. Only you can see this date.": "Ogni riga è un anno della tua vita. Solo tu vedi questa data.",
+        "Optional. Without it, one row is one calendar year.": "Facoltativa. Senza, ogni riga è un anno solare.",
+        "Reading your weeks…": "Lettura delle tue settimane…",
+        "Weeks with photos": "Settimane con foto",
+        "of %s": "su %s",
+        "Fullest week": "Settimana più ricca",
+        "Longest silence": "Silenzio più lungo",
+        "Next capsule": "Prossima capsula",
+        "This week": "Questa settimana",
+        "Your weeks as a grid. Arrow keys move by week and year.": "Le tue settimane in griglia. Le frecce spostano di settimana e di anno.",
+        "No photos": "Nessuna foto",
+        "Time capsule": "Capsula del tempo",
+        "Still to come": "Ancora da venire",
+        "Download as poster": "Scarica come poster",
+        "Previous week": "Settimana precedente",
+        "Next week": "Settimana successiva",
+        "Time capsule “%s” opened %s": "Capsula del tempo “%s”, aperta il %s",
+        "Time capsule “%s” opens %s": "La capsula del tempo “%s” si apre il %s",
+        "Film of this week": "Film di questa settimana",
+        "Seal a capsule that opens this week": "Sigilla una capsula che si apre in questa settimana",
+        "No photos from this week.": "Nessuna foto di questa settimana.",
+        "Age %s, week %s": "Età %s, settimana %s",
+        "%s, week %s": "%s, settimana %s",
+        "Week not found": "Settimana non trovata",
+        "Please enter a valid birth date": "Inserisci una data di nascita valida",
+        "_%n week_::_%n weeks_": [
+            "%n settimana",
+            "%n settimane"
+        ],
+        "_in %n week_::_in %n weeks_": [
+            "tra %n settimana",
+            "tra %n settimane"
+        ],
+        "_Colouring %n more week…_::_Colouring %n more weeks…_": [
+            "Ancora %n settimana da colorare…",
+            "Ancora %n settimane da colorare…"
+        ],
+        "_and %n more photo_::_and %n more photos_": [
+            "e %n altra foto",
+            "e altre %n foto"
+        ],
+        "_%n photo is dated before your birth date, before 1900 or in the future and is not shown._::_%n photos are dated before your birth date, before 1900 or in the future and are not shown._": [
+            "%n foto ha una data precedente alla tua nascita, al 1900 o futura e non è mostrata.",
+            "%n foto hanno una data precedente alla tua nascita, al 1900 o futura e non sono mostrate."
         ]
     },
 "nplurals=2; plural=(n != 1);");

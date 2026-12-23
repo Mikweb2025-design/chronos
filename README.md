@@ -18,6 +18,8 @@ recognition.
 - **Then & now** — photos you took at the same place years apart, lined up and laid over
   each other with a line you can drag. Walk through the years of a place, fine-tune the
   alignment, or compare any two photos by hand.
+- **Life in weeks** — every week of your life as one tile in the colour of its best photo, the weeks your
+  sealed capsules will open, and a poster to download.
 - **Traditions** — what comes back every year, found in your photos: a wheel of your years, a countdown to
   the next time, and one click to a capsule or a film through the years.
 - **Echoes** — open a capsule and see your own photos and videos from the same day in

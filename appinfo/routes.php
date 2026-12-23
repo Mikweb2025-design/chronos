@@ -89,6 +89,13 @@ return [
 		['name' => 'tradition#rename', 'url' => '/api/v1/traditions/{id}/name', 'verb' => 'PUT', 'requirements' => ['id' => '\d+']],
 		['name' => 'tradition#film', 'url' => '/api/v1/traditions/{id}/film', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
 
+		// Life in weeks
+		['name' => 'week#index', 'url' => '/api/v1/weeks', 'verb' => 'GET'],
+		['name' => 'week#paint', 'url' => '/api/v1/weeks/paint', 'verb' => 'POST'],
+		['name' => 'week#birthday', 'url' => '/api/v1/weeks/birthday', 'verb' => 'PUT'],
+		['name' => 'week#show', 'url' => '/api/v1/weeks/{cell}', 'verb' => 'GET', 'requirements' => ['cell' => '\d+']],
+		['name' => 'week#film', 'url' => '/api/v1/weeks/{cell}/film', 'verb' => 'POST', 'requirements' => ['cell' => '\d+']],
+
 		// On this day
 		['name' => 'onThisDay#show', 'url' => '/api/v1/onthisday', 'verb' => 'GET'],
 		['name' => 'onThisDay#save', 'url' => '/api/v1/onthisday', 'verb' => 'PUT'],

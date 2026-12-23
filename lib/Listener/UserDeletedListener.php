@@ -45,6 +45,7 @@ class UserDeletedListener implements IEventListener {
 		private FilmLinkMapper $filmLinks,
 		private ThenNowService $thenNow,
 		private TraditionService $traditions,
+		private \OCA\Chronos\Service\WeekService $weeks,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -84,6 +85,12 @@ class UserDeletedListener implements IEventListener {
 			$this->traditions->forgetUser($userId);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Chronos: Could not clear the traditions of a deleted user: ' . $e->getMessage());
+		}
+
+		try {
+			$this->weeks->forgetUser($userId);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Chronos: Could not clear the life in weeks data of a deleted user: ' . $e->getMessage());
 		}
 
 		// Year film setting, the auto films and their rendered files

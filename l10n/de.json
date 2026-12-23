@@ -894,6 +894,54 @@
         "_day to go_::_days to go_": [
             "Tag bis dahin",
             "Tage bis dahin"
+        ],
+        "Life in weeks": "Leben in Wochen",
+        "Every week is one tile, in the colour of its best photo.": "Jede Woche ist eine Kachel, in der Farbe ihres besten Fotos.",
+        "Your birth date": "Dein Geburtsdatum",
+        "One row is one year of your life. Only you can see this date.": "Eine Zeile ist ein Lebensjahr. Nur du siehst dieses Datum.",
+        "Optional. Without it, one row is one calendar year.": "Freiwillig. Ohne Datum ist eine Zeile ein Kalenderjahr.",
+        "Reading your weeks…": "Deine Wochen werden gelesen …",
+        "Weeks with photos": "Wochen mit Fotos",
+        "of %s": "von %s",
+        "Fullest week": "Vollste Woche",
+        "Longest silence": "Längste Stille",
+        "Next capsule": "Nächste Kapsel",
+        "This week": "Diese Woche",
+        "Your weeks as a grid. Arrow keys move by week and year.": "Deine Wochen als Raster. Pfeiltasten wechseln Woche und Jahr.",
+        "No photos": "Keine Fotos",
+        "Time capsule": "Zeitkapsel",
+        "Still to come": "Kommt noch",
+        "Download as poster": "Als Poster herunterladen",
+        "Previous week": "Vorige Woche",
+        "Next week": "Nächste Woche",
+        "Time capsule “%s” opened %s": "Zeitkapsel „%s“, geöffnet am %s",
+        "Time capsule “%s” opens %s": "Zeitkapsel „%s“ öffnet sich am %s",
+        "Film of this week": "Film dieser Woche",
+        "Seal a capsule that opens this week": "Kapsel versiegeln, die in dieser Woche aufgeht",
+        "No photos from this week.": "Keine Fotos aus dieser Woche.",
+        "Age %s, week %s": "Alter %s, Woche %s",
+        "%s, week %s": "%s, Woche %s",
+        "Week not found": "Woche nicht gefunden",
+        "Please enter a valid birth date": "Bitte gib ein gültiges Geburtsdatum ein",
+        "_%n week_::_%n weeks_": [
+            "%n Woche",
+            "%n Wochen"
+        ],
+        "_in %n week_::_in %n weeks_": [
+            "in %n Woche",
+            "in %n Wochen"
+        ],
+        "_Colouring %n more week…_::_Colouring %n more weeks…_": [
+            "Noch %n Woche wird eingefärbt …",
+            "Noch %n Wochen werden eingefärbt …"
+        ],
+        "_and %n more photo_::_and %n more photos_": [
+            "und %n weiteres Foto",
+            "und %n weitere Fotos"
+        ],
+        "_%n photo is dated before your birth date, before 1900 or in the future and is not shown._::_%n photos are dated before your birth date, before 1900 or in the future and are not shown._": [
+            "%n Foto ist vor deinem Geburtsdatum, vor 1900 oder in der Zukunft datiert und wird nicht gezeigt.",
+            "%n Fotos sind vor deinem Geburtsdatum, vor 1900 oder in der Zukunft datiert und werden nicht gezeigt."
         ]
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"

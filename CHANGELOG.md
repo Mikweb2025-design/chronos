@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.11.0 — 2026-12-23
+
+- **New: Life in weeks.** A new page shows every week as one tile — one row per year — in the colour taken
+  from that week's best photo. Add your birth date (optional, only visible to you) and the rows become the
+  years of your life. Sealed time capsules glow in the weeks ahead, and the page names your
+  fullest week, your longest silence and how many weeks are left to the next capsule.
+- Pick any week (mouse, touch or arrow keys) to see its photos, make a film of it, or seal a capsule that
+  opens in a week still to come. The whole grid can be downloaded as a poster, made in your browser.
+- Colours are read from previews a few seconds at a time when you open the page, then kept. No external
+  service, no database migration. New endpoints under `/api/v1/weeks`; pure rules in `lib/Weeks/`.
+  Italian, German and English.
+
 ## 1.10.0 — 2026-12-23
 
 - **New: Traditions.** Chronos finds what you do again every year — the week at the lake every June, the
