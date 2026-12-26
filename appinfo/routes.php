@@ -96,6 +96,10 @@ return [
 		['name' => 'week#show', 'url' => '/api/v1/weeks/{cell}', 'verb' => 'GET', 'requirements' => ['cell' => '\d+']],
 		['name' => 'week#film', 'url' => '/api/v1/weeks/{cell}/film', 'verb' => 'POST', 'requirements' => ['cell' => '\d+']],
 
+		// One day (every photo on one 24 hour clock)
+		['name' => 'oneDay#index', 'url' => '/api/v1/oneday', 'verb' => 'GET'],
+		['name' => 'oneDay#film', 'url' => '/api/v1/oneday/film', 'verb' => 'POST'],
+
 		// On this day
 		['name' => 'onThisDay#show', 'url' => '/api/v1/onthisday', 'verb' => 'GET'],
 		['name' => 'onThisDay#save', 'url' => '/api/v1/onthisday', 'verb' => 'PUT'],

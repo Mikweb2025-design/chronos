@@ -942,6 +942,31 @@
         "_%n photo is dated before your birth date, before 1900 or in the future and is not shown._::_%n photos are dated before your birth date, before 1900 or in the future and are not shown._": [
             "%n foto ha una data precedente alla tua nascita, al 1900 o futura e non è mostrata.",
             "%n foto hanno una data precedente alla tua nascita, al 1900 o futura e non sono mostrate."
+        ],
+        "One day": "Un giorno",
+        "All your years, folded into a single day: every photo at the time on the camera clock.": "Tutti i tuoi anni piegati in un solo giorno: ogni foto all'ora segnata dalla fotocamera.",
+        "Winding your clock…": "Carico il tuo orologio…",
+        "Your clock is still empty": "Il tuo orologio è ancora vuoto",
+        "A photo needs the time the camera wrote into it. Choose your photo folders on the overview page, then come back.": "Serve l'ora che la fotocamera ha scritto nella foto. Scegli le cartelle delle foto nella panoramica, poi torna qui.",
+        "Time of day. Arrow keys move by a quarter of an hour.": "Ora del giorno. Le frecce spostano di un quarto d'ora.",
+        "No photo": "Nessuna foto",
+        "of 96 quarter hours of your day have a photo": "quarti d'ora su 96 della tua giornata hanno una foto",
+        "Play the day": "Riproduci il giorno",
+        "Another day": "Un altro giorno",
+        "Film of this day": "Film di questo giorno",
+        "You have never taken a photo at this time.": "A quest'ora non hai mai scattato una foto.",
+        "Busiest hour": "Ora più ricca",
+        "Earliest morning": "La mattina più presto",
+        "Latest night": "La notte più tarda",
+        "Never photographed": "Mai fotografato",
+        "No full hour is missing.": "Non manca nessuna ora intera.",
+        "_from %n year_::_from %n different years_": [
+            "da %n anno",
+            "da %n anni diversi"
+        ],
+        "_%n photo has no camera time and is not on the clock._::_%n photos have no camera time and are not on the clock._": [
+            "%n foto non ha l'ora di scatto e non è sull'orologio.",
+            "%n foto non hanno l'ora di scatto e non sono sull'orologio."
         ]
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"

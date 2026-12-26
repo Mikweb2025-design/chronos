@@ -20,6 +20,8 @@ recognition.
   alignment, or compare any two photos by hand.
 - **Life in weeks** — every week of your life as one tile in the colour of its best photo, the weeks your
   sealed capsules will open, and a poster to download.
+- **One day** — every photo of all your years on one 24 hour dial: turn the hand, play the day from morning
+  to night, see the hours you have never photographed, make a film of it.
 - **Traditions** — what comes back every year, found in your photos: a wheel of your years, a countdown to
   the next time, and one click to a capsule or a film through the years.
 - **Echoes** — open a capsule and see your own photos and videos from the same day in

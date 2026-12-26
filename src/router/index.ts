@@ -16,6 +16,7 @@ export const router = createRouter({
 		{ path: '/calendar', name: 'calendar', component: () => import('@/views/CalendarView.vue') },
 		{ path: '/then-and-now', name: 'thennow', component: () => import('@/views/ThenNowView.vue') },
 		{ path: '/traditions', name: 'traditions', component: () => import('@/views/TraditionsView.vue') },
+		{ path: '/one-day', name: 'oneday', component: () => import('@/views/OneDayView.vue') },
 		{ path: '/weeks', name: 'weeks', component: () => import('@/views/WeeksView.vue') },
 		{ path: '/films', name: 'films', component: () => import('@/views/FilmsView.vue') },
 		{ path: '/timelapse', name: 'timelapse', component: () => import('@/views/TimelapseView.vue') },

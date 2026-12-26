@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Chronos\Storyboard;
 
+use OCA\Chronos\OneDay\OneDayRules;
+
 /**
  * Pure, deterministic film selection.
  *
@@ -39,11 +41,19 @@ class FilmSelector {
 		$cuts = $this->clipStarts($grid, $style, $targetMs);
 		$wanted = count($cuts);
 
-		$filtered = $this->filter($candidates, $options);
-		$deduped = $this->dedupeBursts($filtered);
-		$ranked = $this->rank($deduped);
-		$picked = $this->distribute($ranked, $wanted, $targetMs);
-		$ordered = $this->narrate($picked, $ranked);
+		// "clock": the caller chose the photos and their order (a day from morning to night)
+		$clock = ($options['order'] ?? '') === 'clock';
+		if ($clock) {
+			$filtered = $deduped = $this->asGiven($candidates, (array)($options['fileIds'] ?? []));
+			// keep morning and night, thin out evenly in between
+			$ordered = OneDayRules::thin($filtered, $wanted);
+		} else {
+			$filtered = $this->filter($candidates, $options);
+			$deduped = $this->dedupeBursts($filtered);
+			$ranked = $this->rank($deduped);
+			$picked = $this->distribute($ranked, $wanted, $targetMs);
+			$ordered = $this->narrate($picked, $ranked);
+		}
 
 		$clips = [];
 		foreach ($ordered as $i => $media) {
@@ -64,6 +74,22 @@ class FilmSelector {
 				'durationMs' => $targetMs,
 			],
 		];
+	}
+
+	/**
+	 * @param array<int, array<string, mixed>> $candidates
+	 * @param array<int, mixed> $fileIds
+	 * @return array<int, array<string, mixed>> the candidates in the order of $fileIds
+	 */
+	private function asGiven(array $candidates, array $fileIds): array {
+		$byId = array_column($candidates, null, 'fileId');
+		$out = [];
+		foreach ($fileIds as $id) {
+			if (isset($byId[(int)$id])) {
+				$out[] = $byId[(int)$id];
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -447,7 +473,8 @@ class FilmSelector {
 				continue;
 			}
 			$date = new \DateTimeImmutable('@' . (int)$media['takenAt']);
-			$label = $this->chapterLabel($date, $locale);
+			// a day film is chaptered by the hour on the camera clock
+			$label = ($options['order'] ?? '') === 'clock' ? $date->format('H') . ':00' : $this->chapterLabel($date, $locale);
 			if ($label !== $lastLabel && $i > 0) {
 				$overlays[] = [
 					'type' => 'chapter',

@@ -107,6 +107,8 @@ class StoryboardService {
 			'credits' => $this->l10n->t('Made with Chronos'),
 			'from' => $range['from'],
 			'to' => $range['to'],
+			'order' => (string)($params['order'] ?? ''),
+			'fileIds' => ($params['order'] ?? '') === 'clock' ? (array)($params['fileIds'] ?? []) : [],
 		], $grid);
 
 		$storyboard = [

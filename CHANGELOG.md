@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.12.0 — 2026-12-26
+
+- **New: One day.** A new page folds all your years into a single day: every photo sits on a 24 hour dial
+  at the time on the camera clock, one bar per quarter hour in the colour of its photo. Turn the hand or
+  press "Play the day" and your life runs from morning to night, one year after the other. The page names
+  your busiest hour, your earliest morning, your latest night and the hours you have never photographed.
+- "Another day" puts other photos in front, and one click makes a film that runs through the day with the
+  hours as chapters.
+- Only photos with a camera time count; the others are named, not guessed. No external service, no database
+  migration. New endpoints under `/api/v1/oneday`; pure rules in `lib/OneDay/`. Italian, German and English.
+
 ## 1.11.0 — 2026-12-23
 
 - **New: Life in weeks.** A new page shows every week as one tile — one row per year — in the colour taken
