@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.13.0 — 2026-12-30
+
+- **New: Journeys.** Chronos finds every time you left home in your own photos and draws them all around it:
+  each loop is one journey, in its true compass direction, the colour telling the year. See how many
+  kilometres you travelled at least, how often that is around the Earth, your farthest and longest trip and a
+  logbook by year. "Replay my journeys" draws them one after the other; one click makes a film of a journey.
+- Home is the place with photos on the most days (a year in another place gets its own home). A journey is time
+  more than 60 km away; distances are straight lines between the places photographed. Photos need a location.
+- No coordinates in any answer, no map service, no external service, no database migration. New endpoints
+  under `/api/v1/journeys`; pure rules in `lib/Journeys/`. Italian, German and English.
+- On a phone the navigation is now a grid of three by three.
+- The package check allows the project's own donation address in the README.
+
 ## 1.12.0 — 2026-12-26
 
 - **New: One day.** A new page folds all your years into a single day: every photo sits on a 24 hour dial

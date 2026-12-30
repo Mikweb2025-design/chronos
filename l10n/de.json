@@ -967,6 +967,65 @@
         "_%n photo has no camera time and is not on the clock._::_%n photos have no camera time and are not on the clock._": [
             "%n Foto hat keine Aufnahmezeit und steht nicht auf der Uhr.",
             "%n Fotos haben keine Aufnahmezeit und stehen nicht auf der Uhr."
+        ],
+        "Journeys": "Reisen",
+        "Every time you left home, drawn from where your photos were taken: each loop is one journey, in its true direction.": "Jedes Mal, wenn du fort warst, gezeichnet aus den Orten deiner Fotos: Jede Schleife ist eine Reise, in ihrer echten Richtung.",
+        "Retracing your steps…": "Deine Wege werden nachgezeichnet…",
+        "A journey needs photos with a location. Switch on location in your camera, or choose the folders that have it on the overview page.": "Eine Reise braucht Fotos mit Standort. Schalte den Standort in der Kamera ein oder wähle auf der Übersicht die Ordner, deren Fotos ihn haben.",
+        "No places yet": "Noch keine Orte",
+        "No journey yet": "Noch keine Reise",
+        "Still looking for your home": "Dein Zuhause wird noch gesucht",
+        "All your located photos are within 60 km of home, or too few were taken away to call it a journey.": "Alle Fotos mit Standort liegen höchstens 60 km von zu Hause entfernt, oder unterwegs waren es zu wenige für eine Reise.",
+        "Home is found once one place has photos on at least 10 different days.": "Dein Zuhause steht fest, sobald ein Ort Fotos von mindestens 10 verschiedenen Tagen hat.",
+        "Home is in the middle. The farther out, the more the distances are squeezed together.": "Zuhause ist in der Mitte. Je weiter außen, desto enger rücken die Entfernungen zusammen.",
+        "km, at least, on your journeys": "km mindestens auf deinen Reisen",
+        "Times around the Earth: %s": "Erdumrundungen: %s",
+        "Replay my journeys": "Meine Reisen abspielen",
+        "Farthest: %s km": "Am weitesten: %s km",
+        "farthest point %s km %s": "weitester Punkt %s km %s",
+        "north": "nördlich",
+        "northeast": "nordöstlich",
+        "east": "östlich",
+        "southeast": "südöstlich",
+        "south": "südlich",
+        "southwest": "südwestlich",
+        "west": "westlich",
+        "northwest": "nordwestlich",
+        "Off to the north": "Ab in den Norden",
+        "Off to the northeast": "Ab in den Nordosten",
+        "Off to the east": "Ab in den Osten",
+        "Off to the southeast": "Ab in den Südosten",
+        "Off to the south": "Ab in den Süden",
+        "Off to the southwest": "Ab in den Südwesten",
+        "Off to the west": "Ab in den Westen",
+        "Off to the northwest": "Ab in den Nordwesten",
+        "N": "N",
+        "E": "O",
+        "S": "S",
+        "W": "W",
+        "%s km": "%s km",
+        "Open a photo of this journey": "Ein Foto dieser Reise öffnen",
+        "Film of this journey": "Film dieser Reise",
+        "Logbook": "Logbuch",
+        "Older journeys count in the totals but are not listed.": "Ältere Reisen zählen in den Summen mit, sind aber nicht aufgeführt.",
+        "Home is the place with photos on the most days. A journey is time spent more than 60 km from it; distances are straight lines between the places photographed.": "Zuhause ist der Ort mit Fotos an den meisten Tagen. Eine Reise ist Zeit mehr als 60 km davon entfernt; Entfernungen sind Luftlinien zwischen den fotografierten Orten.",
+        "Chart of your journeys around home. The logbook below lists each one.": "Diagramm deiner Reisen rund um dein Zuhause. Das Logbuch darunter führt jede einzeln auf.",
+        "Journey not found": "Reise nicht gefunden",
+        "_%s of your %n photo carries a location._::_%s of your %n photos carry a location._": [
+            "%s von %n Foto hat einen Standort.",
+            "%s von %n Fotos haben einen Standort."
+        ],
+        "_%n journey_::_%n journeys_": [
+            "%n Reise",
+            "%n Reisen"
+        ],
+        "_%n day away_::_%n days away_": [
+            "%n Tag unterwegs",
+            "%n Tage unterwegs"
+        ],
+        "_Longest: %n day_::_Longest: %n days_": [
+            "Am längsten: %n Tag",
+            "Am längsten: %n Tage"
         ]
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -29,6 +29,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<RouterLink to="/one-day" class="chronos-nav__link" activeClass="is-active">
 					{{ t('One day') }}
 				</RouterLink>
+				<RouterLink to="/journeys" class="chronos-nav__link" activeClass="is-active">
+					{{ t('Journeys') }}
+				</RouterLink>
 				<RouterLink to="/traditions" class="chronos-nav__link" activeClass="is-active">
 					{{ t('Traditions') }}
 				</RouterLink>
@@ -87,6 +90,8 @@ const announcement = computed(() => {
 			return t('Life in weeks')
 		case 'oneday':
 			return t('One day')
+		case 'journeys':
+			return t('Journeys')
 		case 'traditions':
 			return t('Traditions')
 		case 'thennow':

@@ -26,6 +26,8 @@ recognition.
   sealed capsules will open, and a poster to download.
 - **One day** — every photo of all your years on one 24 hour dial: turn the hand, play the day from morning
   to night, see the hours you have never photographed, make a film of it.
+- **Journeys** — every time you left home, found in your photos and drawn around it in its true direction, with
+  distances, a logbook, a replay and a film of each trip.
 - **Traditions** — what comes back every year, found in your photos: a wheel of your years, a countdown to
   the next time, and one click to a capsule or a film through the years.
 - **Echoes** — open a capsule and see your own photos and videos from the same day in

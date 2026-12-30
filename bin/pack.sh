@@ -35,10 +35,12 @@ find "$DEST" \( -name '.DS_Store' -o -name '*.map' \) -delete
 
 # hygiene: no personal names, hosts or keys in the package
 REPO_URL="https://github.com/Mikweb2025-design/chronos"
+DONATE="info(@|%40)$(printf 'dan%s-mich%s' iele elin).com"
 PATTERN="$(printf 'dan%s|mich%s|mik%s|strato%s' iele elin web server)"
 LEAK=0
 while IFS= read -r -d '' f; do
-	if LC_ALL=C sed -e "s#$REPO_URL##g" "$f" | grep -qiaE "$PATTERN"; then echo "forbidden reference in: $f" >&2; LEAK=1; fi
+	# the donate address the owner published in the README is the one allowed exception
+	if LC_ALL=C sed -E -e "s#$REPO_URL##g" -e "s#$DONATE##g" "$f" | grep -qiaE "$PATTERN"; then echo "forbidden reference in: $f" >&2; LEAK=1; fi
 	case "$f" in *.key|*.csr|*.zip) echo "forbidden file: $f" >&2; LEAK=1;; esac
 done < <(find "$DEST" -type f -print0)
 [ "$LEAK" = 0 ] || exit 1

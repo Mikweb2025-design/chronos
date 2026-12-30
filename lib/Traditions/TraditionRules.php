@@ -52,7 +52,7 @@ final class TraditionRules {
 	/** Days before the usual date from which a tradition is "coming up". */
 	public const SOON_DAYS = 45;
 	private const M_PER_DEGREE = 111_320.0;
-	private const GENERIC_FOLDER = '/^(photos?|fotos?|foto|bilder|pictures|immagini|images|media|dcim|uploads?|instantupload|backup|sync|handy|phone|iphone|android|neuer ordner|new folder|[0-9]{1,4}([-_ .]?[0-9]{1,2}){0,2}|.*camera.*|.*kamera.*|.*fotocamera.*|[0-9]{3}[a-z_]+)$/iu';
+	public const GENERIC_FOLDER = '/^(photos?|fotos?|foto|bilder|pictures|immagini|images|media|dcim|uploads?|instantupload|backup|sync|handy|phone|iphone|android|neuer ordner|new folder|[0-9]{1,4}([-_ .]?[0-9]{1,2}){0,2}|.*camera.*|.*kamera.*|.*fotocamera.*|[0-9]{3}[a-z_]+)$/iu';
 
 	/** Day of the year 0..364 in a fixed non-leap year; 29 February counts as 1 March. */
 	public static function dayOfYear(int $date): int {

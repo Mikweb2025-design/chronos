@@ -100,6 +100,10 @@ return [
 		['name' => 'oneDay#index', 'url' => '/api/v1/oneday', 'verb' => 'GET'],
 		['name' => 'oneDay#film', 'url' => '/api/v1/oneday/film', 'verb' => 'POST'],
 
+		// Journeys (every time away from home)
+		['name' => 'journey#index', 'url' => '/api/v1/journeys', 'verb' => 'GET'],
+		['name' => 'journey#film', 'url' => '/api/v1/journeys/{id}/film', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+
 		// On this day
 		['name' => 'onThisDay#show', 'url' => '/api/v1/onthisday', 'verb' => 'GET'],
 		['name' => 'onThisDay#save', 'url' => '/api/v1/onthisday', 'verb' => 'PUT'],
