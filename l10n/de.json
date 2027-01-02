@@ -1026,6 +1026,67 @@
         "_Longest: %n day_::_Longest: %n days_": [
             "Am längsten: %n Tag",
             "Am längsten: %n Tage"
+        ],
+        "Tapestry": "Wandteppich",
+        "The colours of your life, woven from your photos: every row is a year, every thread a week in its real colours.": "Die Farben deines Lebens, aus deinen Fotos gewebt: Jede Reihe ist ein Jahr, jeder Faden eine Woche in ihren echten Farben.",
+        "Setting up the loom…": "Der Webstuhl wird eingerichtet…",
+        "Weeks woven": "Gewebte Wochen",
+        "Your tapestry. Arrow keys move by week and year.": "Dein Wandteppich. Mit den Pfeiltasten gehst du wochen- und jahresweise.",
+        "The warp is ready": "Die Kettfäden sind gespannt",
+        "Start weaving": "Weben starten",
+        "Show the whole cloth": "Ganzen Teppich zeigen",
+        "Woven": "Gewebt",
+        "Photos, no colours yet": "Fotos, noch ohne Farben",
+        "No photos: bare warp": "Keine Fotos: nackte Kettfäden",
+        "%s of %s photos read": "%s von %s Fotos gelesen",
+        "Continue weaving": "Weiterweben",
+        "Weave it again": "Noch einmal weben",
+        "Preparing the poster…": "Poster wird vorbereitet…",
+        "Your seasons": "Deine Jahreszeiten",
+        "%s: show the weeks with this colour": "%s: Wochen mit dieser Farbe zeigen",
+        "The colours come from these %s of %s photos, from different days where possible.": "Die Farben stammen aus diesen %s von %s Fotos, möglichst von verschiedenen Tagen.",
+        "The colours come from these photos.": "Die Farben stammen aus diesen Fotos.",
+        "Open photo: %s": "Foto öffnen: %s",
+        "Open photo": "Foto öffnen",
+        "red": "Rot",
+        "orange": "Orange",
+        "yellow": "Gelb",
+        "green": "Grün",
+        "teal": "Türkis",
+        "blue": "Blau",
+        "purple": "Violett",
+        "pink": "Rosa",
+        "brown": "Braun",
+        "beige": "Beige",
+        "white": "Weiß",
+        "grey": "Grau",
+        "black": "Schwarz",
+        "Winter": "Winter",
+        "Spring": "Frühling",
+        "Summer": "Sommer",
+        "Autumn": "Herbst",
+        "Bluest summer": "Blauester Sommer",
+        "%s blue": "%s Blau",
+        "Your year turns green": "Dein Jahr wird grün",
+        "Brightest week": "Hellste Woche",
+        "Most colourful week": "Farbigste Woche",
+        "Still to be woven": "Wird noch gewebt",
+        "no colours yet": "noch keine Farben",
+        "_Chronos takes the colours from a small preview of %n photo, on this server. You can stop at any time and go on later._::_Chronos takes the colours from small previews of %n photos, on this server. You can stop at any time and go on later._": [
+            "Chronos nimmt die Farben aus einer kleinen Vorschau von %n Foto, auf diesem Server. Du kannst jederzeit anhalten und später weitermachen.",
+            "Chronos nimmt die Farben aus kleinen Vorschauen von %n Fotos, auf diesem Server. Du kannst jederzeit anhalten und später weitermachen."
+        ],
+        "_%n photo has no readable preview and gave no colour._::_%n photos have no readable preview and gave no colour._": [
+            "%n Foto hat keine lesbare Vorschau und gab keine Farbe.",
+            "%n Fotos haben keine lesbare Vorschau und gaben keine Farbe."
+        ],
+        "_%n photo is dated before 1900 or in the future and is not shown._::_%n photos are dated before 1900 or in the future and are not shown._": [
+            "%n Foto ist vor 1900 oder in der Zukunft datiert und wird nicht gezeigt.",
+            "%n Fotos sind vor 1900 oder in der Zukunft datiert und werden nicht gezeigt."
+        ],
+        "_%n week woven from my photos_::_%n weeks woven from my photos_": [
+            "%n Woche, gewebt aus meinen Fotos",
+            "%n Wochen, gewebt aus meinen Fotos"
         ]
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"

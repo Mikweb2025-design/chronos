@@ -907,6 +907,67 @@
         "_Longest: %n day_::_Longest: %n days_": [
             "Longest: %n day",
             "Longest: %n days"
+        ],
+        "Tapestry": "Tapestry",
+        "The colours of your life, woven from your photos: every row is a year, every thread a week in its real colours.": "The colours of your life, woven from your photos: every row is a year, every thread a week in its real colours.",
+        "Setting up the loom…": "Setting up the loom…",
+        "Weeks woven": "Weeks woven",
+        "Your tapestry. Arrow keys move by week and year.": "Your tapestry. Arrow keys move by week and year.",
+        "The warp is ready": "The warp is ready",
+        "Start weaving": "Start weaving",
+        "Show the whole cloth": "Show the whole cloth",
+        "Woven": "Woven",
+        "Photos, no colours yet": "Photos, no colours yet",
+        "No photos: bare warp": "No photos: bare warp",
+        "%s of %s photos read": "%s of %s photos read",
+        "Continue weaving": "Continue weaving",
+        "Weave it again": "Weave it again",
+        "Preparing the poster…": "Preparing the poster…",
+        "Your seasons": "Your seasons",
+        "%s: show the weeks with this colour": "%s: show the weeks with this colour",
+        "The colours come from these %s of %s photos, from different days where possible.": "The colours come from these %s of %s photos, from different days where possible.",
+        "The colours come from these photos.": "The colours come from these photos.",
+        "Open photo: %s": "Open photo: %s",
+        "Open photo": "Open photo",
+        "red": "red",
+        "orange": "orange",
+        "yellow": "yellow",
+        "green": "green",
+        "teal": "teal",
+        "blue": "blue",
+        "purple": "purple",
+        "pink": "pink",
+        "brown": "brown",
+        "beige": "beige",
+        "white": "white",
+        "grey": "grey",
+        "black": "black",
+        "Winter": "Winter",
+        "Spring": "Spring",
+        "Summer": "Summer",
+        "Autumn": "Autumn",
+        "Bluest summer": "Bluest summer",
+        "%s blue": "%s blue",
+        "Your year turns green": "Your year turns green",
+        "Brightest week": "Brightest week",
+        "Most colourful week": "Most colourful week",
+        "Still to be woven": "Still to be woven",
+        "no colours yet": "no colours yet",
+        "_Chronos takes the colours from a small preview of %n photo, on this server. You can stop at any time and go on later._::_Chronos takes the colours from small previews of %n photos, on this server. You can stop at any time and go on later._": [
+            "Chronos takes the colours from a small preview of %n photo, on this server. You can stop at any time and go on later.",
+            "Chronos takes the colours from small previews of %n photos, on this server. You can stop at any time and go on later."
+        ],
+        "_%n photo has no readable preview and gave no colour._::_%n photos have no readable preview and gave no colour._": [
+            "%n photo has no readable preview and gave no colour.",
+            "%n photos have no readable preview and gave no colour."
+        ],
+        "_%n photo is dated before 1900 or in the future and is not shown._::_%n photos are dated before 1900 or in the future and are not shown._": [
+            "%n photo is dated before 1900 or in the future and is not shown.",
+            "%n photos are dated before 1900 or in the future and are not shown."
+        ],
+        "_%n week woven from my photos_::_%n weeks woven from my photos_": [
+            "%n week woven from my photos",
+            "%n weeks woven from my photos"
         ]
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"

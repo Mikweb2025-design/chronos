@@ -104,6 +104,11 @@ return [
 		['name' => 'journey#index', 'url' => '/api/v1/journeys', 'verb' => 'GET'],
 		['name' => 'journey#film', 'url' => '/api/v1/journeys/{id}/film', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
 
+		// Tapestry (the colours of every week, woven year by year)
+		['name' => 'tapestry#index', 'url' => '/api/v1/tapestry', 'verb' => 'GET'],
+		['name' => 'tapestry#weave', 'url' => '/api/v1/tapestry/weave', 'verb' => 'POST'],
+		['name' => 'tapestry#show', 'url' => '/api/v1/tapestry/{cell}', 'verb' => 'GET', 'requirements' => ['cell' => '\d+']],
+
 		// On this day
 		['name' => 'onThisDay#show', 'url' => '/api/v1/onthisday', 'verb' => 'GET'],
 		['name' => 'onThisDay#save', 'url' => '/api/v1/onthisday', 'verb' => 'PUT'],

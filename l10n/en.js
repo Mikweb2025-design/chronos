@@ -614,106 +614,31 @@ OC.L10N.register(
         "Your year in review is on": "Your year in review is on",
         "Your year, made into a film": "Your year, made into a film",
         "Zoom": "Zoom",
-        "_%n character left_::_%n characters left_": [
-            "%n character left",
-            "%n characters left"
-        ],
-        "_%n day in between_::_%n days in between_": [
-            "%n day in between",
-            "%n days in between"
-        ],
-        "_%n day_::_%n days_": [
-            "%n day",
-            "%n days"
-        ],
-        "_%n file was copied to %s_::_%n files were copied to %s_": [
-            "%n file was copied to %s",
-            "%n files were copied to %s"
-        ],
-        "_%n frame was skipped._::_%n frames were skipped._": [
-            "%n frame was skipped.",
-            "%n frames were skipped."
-        ],
-        "_%n item_::_%n items_": [
-            "%n item",
-            "%n items"
-        ],
-        "_%n memory waiting_::_%n memories waiting_": [
-            "%n memory waiting",
-            "%n memories waiting"
-        ],
-        "_%n month in between_::_%n months in between_": [
-            "%n month in between",
-            "%n months in between"
-        ],
-        "_%n photo indexed_::_%n photos indexed_": [
-            "%n photo indexed",
-            "%n photos indexed"
-        ],
-        "_%n photo is still being compared in the background. Come back later for better pairs._::_%n photos are still being compared in the background. Come back later for better pairs._": [
-            "%n photo is still being compared in the background. Come back later for better pairs.",
-            "%n photos are still being compared in the background. Come back later for better pairs."
-        ],
-        "_%n photo or video from this day_::_%n photos and videos from this day_": [
-            "%n photo or video from this day",
-            "%n photos and videos from this day"
-        ],
-        "_%n photo or video_::_%n photos and videos_": [
-            "%n photo or video",
-            "%n photos and videos"
-        ],
-        "_%n visit_::_%n visits_": [
-            "%n visit",
-            "%n visits"
-        ],
-        "_%n year ago today_::_%n years ago today_": [
-            "%n year ago today",
-            "%n years ago today"
-        ],
-        "_%n year ago_::_%n years ago_": [
-            "%n year ago",
-            "%n years ago"
-        ],
-        "_%n year in between_::_%n years in between_": [
-            "%n year in between",
-            "%n years in between"
-        ],
-        "_%n year to walk through_::_%n years to walk through_": [
-            "%n year to walk through",
-            "%n years to walk through"
-        ],
-        "_%n year_::_%n years_": [
-            "%n year",
-            "%n years"
-        ],
-        "_And %n more from this year_::_And %n more from this year_": [
-            "And %n more from this year",
-            "And %n more from this year"
-        ],
-        "_Comparing how your photos are framed: %n to go._::_Comparing how your photos are framed: %n left._": [
-            "Comparing how your photos are framed: %n to go.",
-            "Comparing how your photos are framed: %n left."
-        ],
-        "_On this day: memories from %n year_::_On this day: memories from %n different years_": [
-            "On this day: memories from %n year",
-            "On this day: memories from %n different years"
-        ],
-        "_One place, %n year apart_::_One place, %n years apart_": [
-            "One place, %n year apart",
-            "One place, %n years apart"
-        ],
-        "_You can make one film per hour. Available again in %n minute._::_You can make one film per hour. Available again in %n minutes._": [
-            "You can make one film per hour. Available again in %n minute.",
-            "You can make one film per hour. Available again in %n minutes."
-        ],
-        "_You have %n photo or video from this day. Open them and make a film._::_You have %n photos and videos from this day. Open them and make a film._": [
-            "You have %n photo or video from this day. Open them and make a film.",
-            "You have %n photos and videos from this day. Open them and make a film."
-        ],
-        "_{name}, %n year apart_::_{name}, %n years apart_": [
-            "{name}, %n year apart",
-            "{name}, %n years apart"
-        ],
+        "_%n character left_::_%n characters left_": ["%n character left", "%n characters left"],
+        "_%n day in between_::_%n days in between_": ["%n day in between", "%n days in between"],
+        "_%n day_::_%n days_": ["%n day", "%n days"],
+        "_%n file was copied to %s_::_%n files were copied to %s_": ["%n file was copied to %s", "%n files were copied to %s"],
+        "_%n frame was skipped._::_%n frames were skipped._": ["%n frame was skipped.", "%n frames were skipped."],
+        "_%n item_::_%n items_": ["%n item", "%n items"],
+        "_%n memory waiting_::_%n memories waiting_": ["%n memory waiting", "%n memories waiting"],
+        "_%n month in between_::_%n months in between_": ["%n month in between", "%n months in between"],
+        "_%n photo indexed_::_%n photos indexed_": ["%n photo indexed", "%n photos indexed"],
+        "_%n photo is still being compared in the background. Come back later for better pairs._::_%n photos are still being compared in the background. Come back later for better pairs._": ["%n photo is still being compared in the background. Come back later for better pairs.", "%n photos are still being compared in the background. Come back later for better pairs."],
+        "_%n photo or video from this day_::_%n photos and videos from this day_": ["%n photo or video from this day", "%n photos and videos from this day"],
+        "_%n photo or video_::_%n photos and videos_": ["%n photo or video", "%n photos and videos"],
+        "_%n visit_::_%n visits_": ["%n visit", "%n visits"],
+        "_%n year ago today_::_%n years ago today_": ["%n year ago today", "%n years ago today"],
+        "_%n year ago_::_%n years ago_": ["%n year ago", "%n years ago"],
+        "_%n year in between_::_%n years in between_": ["%n year in between", "%n years in between"],
+        "_%n year to walk through_::_%n years to walk through_": ["%n year to walk through", "%n years to walk through"],
+        "_%n year_::_%n years_": ["%n year", "%n years"],
+        "_And %n more from this year_::_And %n more from this year_": ["And %n more from this year", "And %n more from this year"],
+        "_Comparing how your photos are framed: %n to go._::_Comparing how your photos are framed: %n left._": ["Comparing how your photos are framed: %n to go.", "Comparing how your photos are framed: %n left."],
+        "_On this day: memories from %n year_::_On this day: memories from %n different years_": ["On this day: memories from %n year", "On this day: memories from %n different years"],
+        "_One place, %n year apart_::_One place, %n years apart_": ["One place, %n year apart", "One place, %n years apart"],
+        "_You can make one film per hour. Available again in %n minute._::_You can make one film per hour. Available again in %n minutes._": ["You can make one film per hour. Available again in %n minute.", "You can make one film per hour. Available again in %n minutes."],
+        "_You have %n photo or video from this day. Open them and make a film._::_You have %n photos and videos from this day. Open them and make a film._": ["You have %n photo or video from this day. Open them and make a film.", "You have %n photos and videos from this day. Open them and make a film."],
+        "_{name}, %n year apart_::_{name}, %n years apart_": ["{name}, %n year apart", "{name}, %n years apart"],
         "a special day": "a special day",
         "ffmpeg binary": "ffmpeg binary",
         "in your time zone (%s)": "in your time zone (%s)",
@@ -752,30 +677,12 @@ OC.L10N.register(
         "It is that time of the year": "It is that time of the year",
         "Kept this time.": "Kept this time.",
         "Tradition not found": "Tradition not found",
-        "_%n photo_::_%n photos_": [
-            "%n photo",
-            "%n photos"
-        ],
-        "_%n year in a row_::_%n years in a row_": [
-            "%n year in a row",
-            "%n years in a row"
-        ],
-        "_%n hidden tradition_::_%n hidden traditions_": [
-            "%n hidden tradition",
-            "%n hidden traditions"
-        ],
-        "_Due again in %n day_::_Due again in %n days_": [
-            "Due again in %n day",
-            "Due again in %n days"
-        ],
-        "_Wheel of your years with %n tradition. The list below describes it._::_Wheel of your years with %n traditions. The list below describes them._": [
-            "Wheel of your years with %n tradition. The list below describes it.",
-            "Wheel of your years with %n traditions. The list below describes them."
-        ],
-        "_day to go_::_days to go_": [
-            "day to go",
-            "days to go"
-        ],
+        "_%n photo_::_%n photos_": ["%n photo", "%n photos"],
+        "_%n year in a row_::_%n years in a row_": ["%n year in a row", "%n years in a row"],
+        "_%n hidden tradition_::_%n hidden traditions_": ["%n hidden tradition", "%n hidden traditions"],
+        "_Due again in %n day_::_Due again in %n days_": ["Due again in %n day", "Due again in %n days"],
+        "_Wheel of your years with %n tradition. The list below describes it._::_Wheel of your years with %n traditions. The list below describes them._": ["Wheel of your years with %n tradition. The list below describes it.", "Wheel of your years with %n traditions. The list below describes them."],
+        "_day to go_::_days to go_": ["day to go", "days to go"],
         "Life in weeks": "Life in weeks",
         "Every week is one tile, in the colour of its best photo.": "Every week is one tile, in the colour of its best photo.",
         "Your birth date": "Your birth date",
@@ -804,26 +711,11 @@ OC.L10N.register(
         "%s, week %s": "%s, week %s",
         "Week not found": "Week not found",
         "Please enter a valid birth date": "Please enter a valid birth date",
-        "_%n week_::_%n weeks_": [
-            "%n week",
-            "%n weeks"
-        ],
-        "_in %n week_::_in %n weeks_": [
-            "in %n week",
-            "in %n weeks"
-        ],
-        "_Colouring %n more week…_::_Colouring %n more weeks…_": [
-            "Colouring %n more week…",
-            "Colouring %n more weeks…"
-        ],
-        "_and %n more photo_::_and %n more photos_": [
-            "and %n more photo",
-            "and %n more photos"
-        ],
-        "_%n photo is dated before your birth date, before 1900 or in the future and is not shown._::_%n photos are dated before your birth date, before 1900 or in the future and are not shown._": [
-            "%n photo is dated before your birth date, before 1900 or in the future and is not shown.",
-            "%n photos are dated before your birth date, before 1900 or in the future and are not shown."
-        ],
+        "_%n week_::_%n weeks_": ["%n week", "%n weeks"],
+        "_in %n week_::_in %n weeks_": ["in %n week", "in %n weeks"],
+        "_Colouring %n more week…_::_Colouring %n more weeks…_": ["Colouring %n more week…", "Colouring %n more weeks…"],
+        "_and %n more photo_::_and %n more photos_": ["and %n more photo", "and %n more photos"],
+        "_%n photo is dated before your birth date, before 1900 or in the future and is not shown._::_%n photos are dated before your birth date, before 1900 or in the future and are not shown._": ["%n photo is dated before your birth date, before 1900 or in the future and is not shown.", "%n photos are dated before your birth date, before 1900 or in the future and are not shown."],
         "One day": "One day",
         "All your years, folded into a single day: every photo at the time on the camera clock.": "All your years, folded into a single day: every photo at the time on the camera clock.",
         "Winding your clock…": "Winding your clock…",
@@ -842,14 +734,8 @@ OC.L10N.register(
         "Latest night": "Latest night",
         "Never photographed": "Never photographed",
         "No full hour is missing.": "No full hour is missing.",
-        "_from %n year_::_from %n different years_": [
-            "from %n year",
-            "from %n different years"
-        ],
-        "_%n photo has no camera time and is not on the clock._::_%n photos have no camera time and are not on the clock._": [
-            "%n photo has no camera time and is not on the clock.",
-            "%n photos have no camera time and are not on the clock."
-        ],
+        "_from %n year_::_from %n different years_": ["from %n year", "from %n different years"],
+        "_%n photo has no camera time and is not on the clock._::_%n photos have no camera time and are not on the clock._": ["%n photo has no camera time and is not on the clock.", "%n photos have no camera time and are not on the clock."],
         "Journeys": "Journeys",
         "Every time you left home, drawn from where your photos were taken: each loop is one journey, in its true direction.": "Every time you left home, drawn from where your photos were taken: each loop is one journey, in its true direction.",
         "Retracing your steps…": "Retracing your steps…",
@@ -896,6 +782,55 @@ OC.L10N.register(
         "_%s of your %n photo carries a location._::_%s of your %n photos carry a location._": ["%s of your %n photo carries a location.", "%s of your %n photos carry a location."],
         "_%n journey_::_%n journeys_": ["%n journey", "%n journeys"],
         "_%n day away_::_%n days away_": ["%n day away", "%n days away"],
-        "_Longest: %n day_::_Longest: %n days_": ["Longest: %n day", "Longest: %n days"]
+        "_Longest: %n day_::_Longest: %n days_": ["Longest: %n day", "Longest: %n days"],
+        "Tapestry": "Tapestry",
+        "The colours of your life, woven from your photos: every row is a year, every thread a week in its real colours.": "The colours of your life, woven from your photos: every row is a year, every thread a week in its real colours.",
+        "Setting up the loom…": "Setting up the loom…",
+        "Weeks woven": "Weeks woven",
+        "Your tapestry. Arrow keys move by week and year.": "Your tapestry. Arrow keys move by week and year.",
+        "The warp is ready": "The warp is ready",
+        "Start weaving": "Start weaving",
+        "Show the whole cloth": "Show the whole cloth",
+        "Woven": "Woven",
+        "Photos, no colours yet": "Photos, no colours yet",
+        "No photos: bare warp": "No photos: bare warp",
+        "%s of %s photos read": "%s of %s photos read",
+        "Continue weaving": "Continue weaving",
+        "Weave it again": "Weave it again",
+        "Preparing the poster…": "Preparing the poster…",
+        "Your seasons": "Your seasons",
+        "%s: show the weeks with this colour": "%s: show the weeks with this colour",
+        "The colours come from these %s of %s photos, from different days where possible.": "The colours come from these %s of %s photos, from different days where possible.",
+        "The colours come from these photos.": "The colours come from these photos.",
+        "Open photo: %s": "Open photo: %s",
+        "Open photo": "Open photo",
+        "red": "red",
+        "orange": "orange",
+        "yellow": "yellow",
+        "green": "green",
+        "teal": "teal",
+        "blue": "blue",
+        "purple": "purple",
+        "pink": "pink",
+        "brown": "brown",
+        "beige": "beige",
+        "white": "white",
+        "grey": "grey",
+        "black": "black",
+        "Winter": "Winter",
+        "Spring": "Spring",
+        "Summer": "Summer",
+        "Autumn": "Autumn",
+        "Bluest summer": "Bluest summer",
+        "%s blue": "%s blue",
+        "Your year turns green": "Your year turns green",
+        "Brightest week": "Brightest week",
+        "Most colourful week": "Most colourful week",
+        "Still to be woven": "Still to be woven",
+        "no colours yet": "no colours yet",
+        "_Chronos takes the colours from a small preview of %n photo, on this server. You can stop at any time and go on later._::_Chronos takes the colours from small previews of %n photos, on this server. You can stop at any time and go on later._": ["Chronos takes the colours from a small preview of %n photo, on this server. You can stop at any time and go on later.", "Chronos takes the colours from small previews of %n photos, on this server. You can stop at any time and go on later."],
+        "_%n photo has no readable preview and gave no colour._::_%n photos have no readable preview and gave no colour._": ["%n photo has no readable preview and gave no colour.", "%n photos have no readable preview and gave no colour."],
+        "_%n photo is dated before 1900 or in the future and is not shown._::_%n photos are dated before 1900 or in the future and are not shown._": ["%n photo is dated before 1900 or in the future and is not shown.", "%n photos are dated before 1900 or in the future and are not shown."],
+        "_%n week woven from my photos_::_%n weeks woven from my photos_": ["%n week woven from my photos", "%n weeks woven from my photos"]
     },
 "nplurals=2; plural=(n != 1);");

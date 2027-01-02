@@ -4490,15 +4490,24 @@ a.chronos-card:focus-visible {
 	}
 }
 
-/* nine sections: three rows of three on a phone */
+/* ten sections: rows of three, three and four on a phone */
 @media (max-width: 480px) {
 	.chronos-nav__links {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+	}
+
+	.chronos-nav__links .chronos-nav__link {
+		grid-column: span 4;
+		padding-inline: 2px;
+	}
+
+	.chronos-nav__links .chronos-nav__link:nth-child(n + 7) {
+		grid-column: span 3;
 	}
 }
 
-/* keep the nine sections next to the brand on a laptop screen, also with long names */
+/* keep the ten sections next to the brand on a laptop screen, also with long names */
 @media (min-width: 481px) and (max-width: 1400px) {
 	.chronos-nav .chronos-nav__link {
 		padding-inline: 8px;

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.14.0 — 2027-01-02
+
+- **New: Tapestry.** The colours of your life, woven from your own photos: one row per year, one thread per
+  week, each in the colours its photos really have. Colours are grouped the way the eye sees them (OKLab), so
+  a red coat in the snow stays red and white instead of turning pink. Weeks without photos stay bare warp.
+- Pick a week (mouse, touch or arrow keys) to see the photos its colours come from. The cloth names your
+  bluest summer, your brightest and most colourful week and when your year turns green; every answer, and
+  every colour of your four season palettes, lights up the weeks behind it.
+- "Download as poster" makes a print of 18 × 24 inches (46 × 61 cm) in your browser.
+- Opening the page reads no photo. You start the weaving, it runs in short batches with real progress, can be
+  paused and goes on where it stopped. Up to four photos a week are read, from small previews, and kept;
+  photos you cannot open are left out. No external service, no database migration. New endpoints under
+  `/api/v1/tapestry`; pure rules in `lib/Tapestry/`. Italian, German and English.
+
 ## 1.13.0 — 2026-12-30
 
 - **New: Journeys.** Chronos finds every time you left home in your own photos and draws them all around it:

@@ -46,6 +46,7 @@ class UserDeletedListener implements IEventListener {
 		private ThenNowService $thenNow,
 		private TraditionService $traditions,
 		private \OCA\Chronos\Service\WeekService $weeks,
+		private \OCA\Chronos\Service\TapestryService $tapestry,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -91,6 +92,12 @@ class UserDeletedListener implements IEventListener {
 			$this->weeks->forgetUser($userId);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Chronos: Could not clear the life in weeks data of a deleted user: ' . $e->getMessage());
+		}
+
+		try {
+			$this->tapestry->forgetUser($userId);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Chronos: Could not clear the tapestry of a deleted user: ' . $e->getMessage());
 		}
 
 		// Year film setting, the auto films and their rendered files

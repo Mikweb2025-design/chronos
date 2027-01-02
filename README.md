@@ -24,6 +24,8 @@ recognition.
   alignment, or compare any two photos by hand.
 - **Life in weeks** — every week of your life as one tile in the colour of its best photo, the weeks your
   sealed capsules will open, and a poster to download.
+- **Tapestry** — the colours of your life as one woven cloth: a row per year, a thread per week in the real colours
+  of its photos, your bluest summer, when your year turns green, and a poster to print.
 - **One day** — every photo of all your years on one 24 hour dial: turn the hand, play the day from morning
   to night, see the hours you have never photographed, make a film of it.
 - **Journeys** — every time you left home, found in your photos and drawn around it in its true direction, with

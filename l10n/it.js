@@ -707,122 +707,35 @@ OC.L10N.register(
         "Your year in review is on": "Il riepilogo dell’anno è attivo",
         "Your year, made into a film": "Il tuo anno, in un film",
         "Zoom": "Zoom",
-        "_%n character left_::_%n characters left_": [
-            "%n carattere rimasto",
-            "%n caratteri rimasti"
-        ],
-        "_%n clip_::_%n clips_": [
-            "%n clip",
-            "%n clip"
-        ],
-        "_%n day in between_::_%n days in between_": [
-            "%n giorno di distanza",
-            "%n giorni di distanza"
-        ],
-        "_%n day_::_%n days_": [
-            "%n giorno",
-            "%n giorni"
-        ],
-        "_%n file was copied to %s_::_%n files were copied to %s_": [
-            "%n file è stato copiato in %s",
-            "%n file sono stati copiati in %s"
-        ],
-        "_%n frame was skipped._::_%n frames were skipped._": [
-            "%n fotogramma è stato saltato.",
-            "%n fotogrammi sono stati saltati."
-        ],
-        "_%n frame_::_%n frames_": [
-            "%n fotogramma",
-            "%n fotogrammi"
-        ],
-        "_%n item comes out of the capsule._::_%n items come out of the capsule._": [
-            "%n elemento esce dalla capsula.",
-            "%n elementi escono dalla capsula."
-        ],
-        "_%n item_::_%n items_": [
-            "%n elemento",
-            "%n elementi"
-        ],
-        "_%n memory waiting_::_%n memories waiting_": [
-            "%n ricordo in attesa",
-            "%n ricordi in attesa"
-        ],
-        "_%n month in between_::_%n months in between_": [
-            "%n mese di distanza",
-            "%n mesi di distanza"
-        ],
-        "_%n photo indexed_::_%n photos indexed_": [
-            "%n foto indicizzata",
-            "%n foto indicizzate"
-        ],
-        "_%n photo is still being compared in the background. Come back later for better pairs._::_%n photos are still being compared in the background. Come back later for better pairs._": [
-            "%n foto è ancora in fase di confronto in background. Torna più tardi per coppie migliori.",
-            "%n foto sono ancora in fase di confronto in background. Torna più tardi per coppie migliori."
-        ],
-        "_%n photo or video from this day_::_%n photos and videos from this day_": [
-            "%n foto o video di questo giorno",
-            "%n foto e video di questo giorno"
-        ],
-        "_%n photo or video_::_%n photos and videos_": [
-            "%n foto o video",
-            "%n foto e video"
-        ],
-        "_%n visit_::_%n visits_": [
-            "%n visita",
-            "%n visite"
-        ],
-        "_%n year ago today_::_%n years ago today_": [
-            "Oggi, %n anno fa",
-            "Oggi, %n anni fa"
-        ],
-        "_%n year ago_::_%n years ago_": [
-            "%n anno fa",
-            "%n anni fa"
-        ],
-        "_%n year in between_::_%n years in between_": [
-            "%n anno di distanza",
-            "%n anni di distanza"
-        ],
-        "_%n year to walk through_::_%n years to walk through_": [
-            "%n anno da ripercorrere",
-            "%n anni da ripercorrere"
-        ],
-        "_%n year_::_%n years_": [
-            "%n anno",
-            "%n anni"
-        ],
-        "_And %n more from this year_::_And %n more from this year_": [
-            "E %n altro di quest’anno",
-            "E altri %n di quest’anno"
-        ],
-        "_Comparing how your photos are framed: %n to go._::_Comparing how your photos are framed: %n left._": [
-            "Confronto delle inquadrature: manca %n foto.",
-            "Confronto delle inquadrature: mancano %n foto."
-        ],
-        "_On this day: memories from %n year_::_On this day: memories from %n different years_": [
-            "Un giorno come oggi: ricordi di %n anno",
-            "Un giorno come oggi: ricordi di %n anni diversi"
-        ],
-        "_One place, %n year apart_::_One place, %n years apart_": [
-            "Un luogo, %n anno dopo",
-            "Un luogo, %n anni dopo"
-        ],
-        "_Use %n folder_::_Use %n folders_": [
-            "Usa %n cartella",
-            "Usa %n cartelle"
-        ],
-        "_You can make one film per hour. Available again in %n minute._::_You can make one film per hour. Available again in %n minutes._": [
-            "Puoi creare un film all’ora. Di nuovo disponibile tra %n minuto.",
-            "Puoi creare un film all’ora. Di nuovo disponibile tra %n minuti."
-        ],
-        "_You have %n photo or video from this day. Open them and make a film._::_You have %n photos and videos from this day. Open them and make a film._": [
-            "Hai %n foto o video di questo giorno. Aprili e fai un film.",
-            "Hai %n foto e video di questo giorno. Aprili e fai un film."
-        ],
-        "_{name}, %n year apart_::_{name}, %n years apart_": [
-            "{name}, %n anno dopo",
-            "{name}, %n anni dopo"
-        ],
+        "_%n character left_::_%n characters left_": ["%n carattere rimasto", "%n caratteri rimasti"],
+        "_%n clip_::_%n clips_": ["%n clip", "%n clip"],
+        "_%n day in between_::_%n days in between_": ["%n giorno di distanza", "%n giorni di distanza"],
+        "_%n day_::_%n days_": ["%n giorno", "%n giorni"],
+        "_%n file was copied to %s_::_%n files were copied to %s_": ["%n file è stato copiato in %s", "%n file sono stati copiati in %s"],
+        "_%n frame was skipped._::_%n frames were skipped._": ["%n fotogramma è stato saltato.", "%n fotogrammi sono stati saltati."],
+        "_%n frame_::_%n frames_": ["%n fotogramma", "%n fotogrammi"],
+        "_%n item comes out of the capsule._::_%n items come out of the capsule._": ["%n elemento esce dalla capsula.", "%n elementi escono dalla capsula."],
+        "_%n item_::_%n items_": ["%n elemento", "%n elementi"],
+        "_%n memory waiting_::_%n memories waiting_": ["%n ricordo in attesa", "%n ricordi in attesa"],
+        "_%n month in between_::_%n months in between_": ["%n mese di distanza", "%n mesi di distanza"],
+        "_%n photo indexed_::_%n photos indexed_": ["%n foto indicizzata", "%n foto indicizzate"],
+        "_%n photo is still being compared in the background. Come back later for better pairs._::_%n photos are still being compared in the background. Come back later for better pairs._": ["%n foto è ancora in fase di confronto in background. Torna più tardi per coppie migliori.", "%n foto sono ancora in fase di confronto in background. Torna più tardi per coppie migliori."],
+        "_%n photo or video from this day_::_%n photos and videos from this day_": ["%n foto o video di questo giorno", "%n foto e video di questo giorno"],
+        "_%n photo or video_::_%n photos and videos_": ["%n foto o video", "%n foto e video"],
+        "_%n visit_::_%n visits_": ["%n visita", "%n visite"],
+        "_%n year ago today_::_%n years ago today_": ["Oggi, %n anno fa", "Oggi, %n anni fa"],
+        "_%n year ago_::_%n years ago_": ["%n anno fa", "%n anni fa"],
+        "_%n year in between_::_%n years in between_": ["%n anno di distanza", "%n anni di distanza"],
+        "_%n year to walk through_::_%n years to walk through_": ["%n anno da ripercorrere", "%n anni da ripercorrere"],
+        "_%n year_::_%n years_": ["%n anno", "%n anni"],
+        "_And %n more from this year_::_And %n more from this year_": ["E %n altro di quest’anno", "E altri %n di quest’anno"],
+        "_Comparing how your photos are framed: %n to go._::_Comparing how your photos are framed: %n left._": ["Confronto delle inquadrature: manca %n foto.", "Confronto delle inquadrature: mancano %n foto."],
+        "_On this day: memories from %n year_::_On this day: memories from %n different years_": ["Un giorno come oggi: ricordi di %n anno", "Un giorno come oggi: ricordi di %n anni diversi"],
+        "_One place, %n year apart_::_One place, %n years apart_": ["Un luogo, %n anno dopo", "Un luogo, %n anni dopo"],
+        "_Use %n folder_::_Use %n folders_": ["Usa %n cartella", "Usa %n cartelle"],
+        "_You can make one film per hour. Available again in %n minute._::_You can make one film per hour. Available again in %n minutes._": ["Puoi creare un film all’ora. Di nuovo disponibile tra %n minuto.", "Puoi creare un film all’ora. Di nuovo disponibile tra %n minuti."],
+        "_You have %n photo or video from this day. Open them and make a film._::_You have %n photos and videos from this day. Open them and make a film._": ["Hai %n foto o video di questo giorno. Aprili e fai un film.", "Hai %n foto e video di questo giorno. Aprili e fai un film."],
+        "_{name}, %n year apart_::_{name}, %n years apart_": ["{name}, %n anno dopo", "{name}, %n anni dopo"],
         "a special day": "un giorno speciale",
         "available": "disponibile",
         "connected": "collegato",
@@ -872,30 +785,12 @@ OC.L10N.register(
         "It is that time of the year": "È di nuovo quel periodo dell’anno",
         "Kept this time.": "Questa volta già fatto.",
         "Tradition not found": "Tradizione non trovata",
-        "_%n photo_::_%n photos_": [
-            "%n foto",
-            "%n foto"
-        ],
-        "_%n year in a row_::_%n years in a row_": [
-            "%n anno di fila",
-            "%n anni di fila"
-        ],
-        "_%n hidden tradition_::_%n hidden traditions_": [
-            "%n tradizione nascosta",
-            "%n tradizioni nascoste"
-        ],
-        "_Due again in %n day_::_Due again in %n days_": [
-            "Di nuovo tra %n giorno",
-            "Di nuovo tra %n giorni"
-        ],
-        "_Wheel of your years with %n tradition. The list below describes it._::_Wheel of your years with %n traditions. The list below describes them._": [
-            "Ruota dei tuoi anni con %n tradizione. L’elenco sotto la descrive.",
-            "Ruota dei tuoi anni con %n tradizioni. L’elenco sotto le descrive."
-        ],
-        "_day to go_::_days to go_": [
-            "giorno mancante",
-            "giorni mancanti"
-        ],
+        "_%n photo_::_%n photos_": ["%n foto", "%n foto"],
+        "_%n year in a row_::_%n years in a row_": ["%n anno di fila", "%n anni di fila"],
+        "_%n hidden tradition_::_%n hidden traditions_": ["%n tradizione nascosta", "%n tradizioni nascoste"],
+        "_Due again in %n day_::_Due again in %n days_": ["Di nuovo tra %n giorno", "Di nuovo tra %n giorni"],
+        "_Wheel of your years with %n tradition. The list below describes it._::_Wheel of your years with %n traditions. The list below describes them._": ["Ruota dei tuoi anni con %n tradizione. L’elenco sotto la descrive.", "Ruota dei tuoi anni con %n tradizioni. L’elenco sotto le descrive."],
+        "_day to go_::_days to go_": ["giorno mancante", "giorni mancanti"],
         "Life in weeks": "La vita in settimane",
         "Every week is one tile, in the colour of its best photo.": "Ogni settimana è una tessera, del colore della sua foto migliore.",
         "Your birth date": "La tua data di nascita",
@@ -924,26 +819,11 @@ OC.L10N.register(
         "%s, week %s": "%s, settimana %s",
         "Week not found": "Settimana non trovata",
         "Please enter a valid birth date": "Inserisci una data di nascita valida",
-        "_%n week_::_%n weeks_": [
-            "%n settimana",
-            "%n settimane"
-        ],
-        "_in %n week_::_in %n weeks_": [
-            "tra %n settimana",
-            "tra %n settimane"
-        ],
-        "_Colouring %n more week…_::_Colouring %n more weeks…_": [
-            "Ancora %n settimana da colorare…",
-            "Ancora %n settimane da colorare…"
-        ],
-        "_and %n more photo_::_and %n more photos_": [
-            "e %n altra foto",
-            "e altre %n foto"
-        ],
-        "_%n photo is dated before your birth date, before 1900 or in the future and is not shown._::_%n photos are dated before your birth date, before 1900 or in the future and are not shown._": [
-            "%n foto ha una data precedente alla tua nascita, al 1900 o futura e non è mostrata.",
-            "%n foto hanno una data precedente alla tua nascita, al 1900 o futura e non sono mostrate."
-        ],
+        "_%n week_::_%n weeks_": ["%n settimana", "%n settimane"],
+        "_in %n week_::_in %n weeks_": ["tra %n settimana", "tra %n settimane"],
+        "_Colouring %n more week…_::_Colouring %n more weeks…_": ["Ancora %n settimana da colorare…", "Ancora %n settimane da colorare…"],
+        "_and %n more photo_::_and %n more photos_": ["e %n altra foto", "e altre %n foto"],
+        "_%n photo is dated before your birth date, before 1900 or in the future and is not shown._::_%n photos are dated before your birth date, before 1900 or in the future and are not shown._": ["%n foto ha una data precedente alla tua nascita, al 1900 o futura e non è mostrata.", "%n foto hanno una data precedente alla tua nascita, al 1900 o futura e non sono mostrate."],
         "One day": "Un giorno",
         "All your years, folded into a single day: every photo at the time on the camera clock.": "Tutti i tuoi anni piegati in un solo giorno: ogni foto all'ora segnata dalla fotocamera.",
         "Winding your clock…": "Carico il tuo orologio…",
@@ -961,14 +841,8 @@ OC.L10N.register(
         "Latest night": "La notte più tarda",
         "Never photographed": "Mai fotografato",
         "No full hour is missing.": "Non manca nessuna ora intera.",
-        "_from %n year_::_from %n different years_": [
-            "da %n anno",
-            "da %n anni diversi"
-        ],
-        "_%n photo has no camera time and is not on the clock._::_%n photos have no camera time and are not on the clock._": [
-            "%n foto non ha l'ora di scatto e non è sull'orologio.",
-            "%n foto non hanno l'ora di scatto e non sono sull'orologio."
-        ],
+        "_from %n year_::_from %n different years_": ["da %n anno", "da %n anni diversi"],
+        "_%n photo has no camera time and is not on the clock._::_%n photos have no camera time and are not on the clock._": ["%n foto non ha l'ora di scatto e non è sull'orologio.", "%n foto non hanno l'ora di scatto e non sono sull'orologio."],
         "Journeys": "Viaggi",
         "Every time you left home, drawn from where your photos were taken: each loop is one journey, in its true direction.": "Ogni volta che sei partito, disegnata dai luoghi delle tue foto: ogni anello è un viaggio, nella sua vera direzione.",
         "Retracing your steps…": "Ripercorro i tuoi passi…",
@@ -1015,6 +889,55 @@ OC.L10N.register(
         "_%s of your %n photo carries a location._::_%s of your %n photos carry a location._": ["%s foto su %n ha la posizione.", "%s foto su %n hanno la posizione."],
         "_%n journey_::_%n journeys_": ["%n viaggio", "%n viaggi"],
         "_%n day away_::_%n days away_": ["%n giorno fuori casa", "%n giorni fuori casa"],
-        "_Longest: %n day_::_Longest: %n days_": ["Il più lungo: %n giorno", "Il più lungo: %n giorni"]
+        "_Longest: %n day_::_Longest: %n days_": ["Il più lungo: %n giorno", "Il più lungo: %n giorni"],
+        "Tapestry": "Arazzo",
+        "The colours of your life, woven from your photos: every row is a year, every thread a week in its real colours.": "I colori della tua vita, tessuti dalle tue foto: ogni riga è un anno, ogni filo una settimana nei suoi veri colori.",
+        "Setting up the loom…": "Preparo il telaio…",
+        "Weeks woven": "Settimane tessute",
+        "Your tapestry. Arrow keys move by week and year.": "Il tuo arazzo. Con le frecce ti sposti di settimana e di anno.",
+        "The warp is ready": "L'ordito è pronto",
+        "Start weaving": "Inizia a tessere",
+        "Show the whole cloth": "Mostra tutto l'arazzo",
+        "Woven": "Tessuto",
+        "Photos, no colours yet": "Foto, ancora senza colori",
+        "No photos: bare warp": "Nessuna foto: ordito nudo",
+        "%s of %s photos read": "%s foto lette su %s",
+        "Continue weaving": "Continua a tessere",
+        "Weave it again": "Tessilo di nuovo",
+        "Preparing the poster…": "Preparo il poster…",
+        "Your seasons": "Le tue stagioni",
+        "%s: show the weeks with this colour": "%s: mostra le settimane con questo colore",
+        "The colours come from these %s of %s photos, from different days where possible.": "I colori vengono da queste %s foto su %s, di giorni diversi quando possibile.",
+        "The colours come from these photos.": "I colori vengono da queste foto.",
+        "Open photo: %s": "Apri la foto: %s",
+        "Open photo": "Apri la foto",
+        "red": "rosso",
+        "orange": "arancione",
+        "yellow": "giallo",
+        "green": "verde",
+        "teal": "turchese",
+        "blue": "blu",
+        "purple": "viola",
+        "pink": "rosa",
+        "brown": "marrone",
+        "beige": "beige",
+        "white": "bianco",
+        "grey": "grigio",
+        "black": "nero",
+        "Winter": "Inverno",
+        "Spring": "Primavera",
+        "Summer": "Estate",
+        "Autumn": "Autunno",
+        "Bluest summer": "L'estate più blu",
+        "%s blue": "%s di blu",
+        "Your year turns green": "Il tuo anno diventa verde",
+        "Brightest week": "La settimana più luminosa",
+        "Most colourful week": "La settimana più colorata",
+        "Still to be woven": "Ancora da tessere",
+        "no colours yet": "ancora senza colori",
+        "_Chronos takes the colours from a small preview of %n photo, on this server. You can stop at any time and go on later._::_Chronos takes the colours from small previews of %n photos, on this server. You can stop at any time and go on later._": ["Chronos prende i colori da una piccola anteprima di %n foto, su questo server. Puoi fermarti quando vuoi e riprendere più tardi.", "Chronos prende i colori da piccole anteprime di %n foto, su questo server. Puoi fermarti quando vuoi e riprendere più tardi."],
+        "_%n photo has no readable preview and gave no colour._::_%n photos have no readable preview and gave no colour._": ["%n foto non ha un'anteprima leggibile e non ha dato colori.", "%n foto non hanno un'anteprima leggibile e non hanno dato colori."],
+        "_%n photo is dated before 1900 or in the future and is not shown._::_%n photos are dated before 1900 or in the future and are not shown._": ["%n foto ha una data prima del 1900 o nel futuro e non viene mostrata.", "%n foto hanno una data prima del 1900 o nel futuro e non vengono mostrate."],
+        "_%n week woven from my photos_::_%n weeks woven from my photos_": ["%n settimana tessuta dalle mie foto", "%n settimane tessute dalle mie foto"]
     },
 "nplurals=2; plural=(n != 1);");
